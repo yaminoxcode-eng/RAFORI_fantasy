@@ -2476,10 +2476,10 @@ class Input{
   axis(){
     const kx=(this.has("KeyD","ArrowRight")?1:0)-(this.has("KeyQ","ArrowLeft")?1:0);
     const kz=(this.has("KeyZ","KeyW","ArrowUp")?1:0)-(this.has("KeyS","ArrowDown")?1:0);
-    return {
-      x: Math.abs(this.touchAxis.x) > 0.05 ? this.touchAxis.x : kx,
-      z: Math.abs(this.touchAxis.z) > 0.05 ? this.touchAxis.z : kz
-    };
+    // Zone morte + courbe progressive : petits gestes précis, course complète en bord de joystick.
+    const analog=v=>{const a=Math.abs(v);if(a<=0.10)return 0;return Math.sign(v)*Math.pow((a-0.10)/0.90,1.18);};
+    const tx=analog(this.touchAxis.x),tz=analog(this.touchAxis.z);
+    return {x:Math.abs(tx)>0.001?tx:kx,z:Math.abs(tz)>0.001?tz:kz};
   }
   consumeLook(){const r={dx:this.dx,dy:this.dy,wheel:this.wheel};this.dx=this.dy=this.wheel=0;return r;}
   setupTouchControls(dom){
@@ -2490,9 +2490,9 @@ class Input{
     // Joystick tactile
     const joyZone = document.createElement('div');
     joyZone.id = 'rafMobileJoystick';
-    joyZone.style.cssText = 'position:fixed;bottom:24px;left:24px;width:120px;height:120px;border-radius:50%;background:rgba(10,20,30,0.5);border:2px solid rgba(255,220,150,0.3);z-index:20;touch-action:none;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,0.5);';
+    joyZone.style.cssText = 'position:fixed;bottom:calc(18px + env(safe-area-inset-bottom, 0px));left:16px;width:clamp(96px, 19vw, 120px);height:clamp(96px, 19vw, 120px);border-radius:50%;background:rgba(10,20,30,0.48);border:2px solid rgba(255,220,150,0.34);z-index:20;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,0.42);';
     const joyKnob = document.createElement('div');
-    joyKnob.style.cssText = 'width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,#e8c77a,#b88b32);box-shadow:0 2px 8px rgba(0,0,0,0.6);pointer-events:none;transform:translate(0,0);transition:transform 0.05s ease-out;';
+    joyKnob.style.cssText = 'width:clamp(42px, 8vw, 52px);height:clamp(42px, 8vw, 52px);border-radius:50%;background:radial-gradient(circle,#f1d58d,#b88b32);border:1px solid rgba(255,255,255,0.35);box-shadow:0 2px 8px rgba(0,0,0,0.55);pointer-events:none;transform:translate(0,0);transition:transform 0.035s linear;';
     joyZone.appendChild(joyKnob);
     document.body.appendChild(joyZone);
 
@@ -2554,8 +2554,9 @@ class Input{
         if(t.identifier === lookTouchId){
           const dx = t.clientX - lastLookX;
           const dy = t.clientY - lastLookY;
-          this.dx += dx * 1.6;
-          this.dy += dy * 1.6;
+          // Sensibilité tactile adoucie pour éviter les rotations brusques.
+          this.dx += dx * 1.25;
+          this.dy += dy * 1.25;
           lastLookX = t.clientX;
           lastLookY = t.clientY;
           break;
@@ -2578,9 +2579,9 @@ class Input{
     // sont construits par « RAFORI Mobile HUD v2 » (bloc <script> en fin de fichier).
   }
   updateJoystick(cx, cy, knob){
-    const maxR = 45;
     const joyEl = document.getElementById('rafMobileJoystick');
     if(!joyEl) return;
+    const maxR = Math.max(34, Math.min(45, joyEl.getBoundingClientRect().width * 0.36));
     const r = joyEl.getBoundingClientRect();
     const midX = r.left + r.width/2;
     const midY = r.top + r.height/2;
@@ -3183,7 +3184,20 @@ class Player{
 
 class ThirdPersonCamera{
   constructor(cam){this.cam=cam;this.yaw=0;this.pitch=0.35;this.dist=CONFIG.camera.dist;this.look=new THREE.Vector3();}
-  update(dt,input,target){const C=CONFIG.camera,l=input.consumeLook();this.yaw-=l.dx*C.sens;this.pitch=Math.min(1.2,Math.max(-0.1,this.pitch+l.dy*C.sens));this.dist=Math.min(C.maxDist,Math.max(C.minDist,this.dist+l.wheel*0.8));const focus=new THREE.Vector3(target.x,target.y+1.6,target.z);const off=new THREE.Vector3(Math.sin(this.yaw)*Math.cos(this.pitch),Math.sin(this.pitch),Math.cos(this.yaw)*Math.cos(this.pitch)).multiplyScalar(this.dist);const want=focus.clone().add(off);want.y=Math.max(want.y,heightAt(want.x,want.z)+1);this.cam.position.lerp(want,1-Math.exp(-14*dt));this.look.lerp(focus,1-Math.exp(-20*dt));this.cam.lookAt(this.look);}
+  update(dt,input,target){
+    const C=CONFIG.camera,l=input.consumeLook();
+    this.yaw-=l.dx*C.sens;
+    this.pitch=Math.min(1.15,Math.max(-0.22,this.pitch+l.dy*C.sens));
+    // Zoom par paliers plus fins à la molette.
+    this.dist=Math.min(C.maxDist,Math.max(C.minDist,this.dist+l.wheel*0.58));
+    const focus=new THREE.Vector3(target.x,target.y+1.6,target.z);
+    const off=new THREE.Vector3(Math.sin(this.yaw)*Math.cos(this.pitch),Math.sin(this.pitch),Math.cos(this.yaw)*Math.cos(this.pitch)).multiplyScalar(this.dist);
+    const want=focus.clone().add(off);
+    want.y=Math.max(want.y,heightAt(want.x,want.z)+1);
+    this.cam.position.lerp(want,1-Math.exp(-12*dt));
+    this.look.lerp(focus,1-Math.exp(-17*dt));
+    this.cam.lookAt(this.look);
+  }
 }
 
 /* ===================== MONSTRES : modèles procéduraux + animations ===================== */
