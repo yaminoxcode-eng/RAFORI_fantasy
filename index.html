@@ -14,7 +14,7 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
-<title>RAFORI FANTASY V32.8.6</title>
+<title>RAFORI FANTASY V32.8.7</title>
 <style>
 :root{--ink:#1d2a2a;--panel:rgba(250,246,232,.96);--accent:#2f7d5b;--hud:#fffbe8;--danger:#d6453a;--gold:#f2c14e;--pro-border:rgba(255,220,150,.28);}
 *{box-sizing:border-box}
@@ -10517,7 +10517,7 @@ window.addEventListener("load",()=>{
       r.recordAction && r.recordAction("attack");
       sfx(isBow ? "bow" : "swing");
 
-      var yaw = (this.cam && Number.isFinite(this.cam.yaw)) ? this.cam.yaw + Math.PI : (Number.isFinite(this.player.facing) ? this.player.facing : Math.PI);
+      var yaw = Number.isFinite(this.player.facing) ? this.player.facing : ((this.cam && Number.isFinite(this.cam.yaw)) ? this.cam.yaw + Math.PI : Math.PI);
 
       // Slash VFX
       if(!isBow){
@@ -10570,7 +10570,7 @@ window.addEventListener("load",()=>{
           var dx = e.mesh.position.x - p.x;
           var dz = e.mesh.position.z - p.z;
           var dist = Math.hypot(dx, dz);
-          if(dist > range || dist < 0.01) continue;
+          if(dist > range || dist < 0.01 || Math.abs((e.mesh.position.y+0.8)-(p.y+1.0)) > 3.2) continue;
           var ang = Math.atan2(dx, dz);
           var dang = ang - yaw;
           while(dang > Math.PI) dang -= Math.PI * 2;
@@ -10590,7 +10590,7 @@ window.addEventListener("load",()=>{
             var adist=Math.hypot(adx,adz), aang=Math.atan2(adx,adz), adiff=aang-yaw;
             while(adiff>Math.PI)adiff-=Math.PI*2;
             while(adiff<-Math.PI)adiff+=Math.PI*2;
-            if(adist<range*0.95 && (Math.abs(adiff)<=1.25 || adist<1.55)){
+            if(adist<range*0.95 && Math.abs((a.group.position.y+0.7)-(p.y+1.0))<2.8 && (Math.abs(adiff)<=1.25 || adist<1.55)){
               a.hp -= Math.max(2, r.st.atk*0.48+r.level*0.65+((w&&w.dmg)||0));
               a.flashT=0.15;hitAny=true;
             }
@@ -16488,7 +16488,7 @@ body.touch-device #rafMobileRunBtn{display:block}
 (function(){
  "use strict";
  if(window.__rafPatch3286Installed)return;window.__rafPatch3286Installed=true;
- window.RAFORI_BUILD_VERSION="32.8.6";
+ window.RAFORI_BUILD_VERSION="32.8.7";
  function installRunButton(){
    if(!document.body||document.getElementById("rafMobileRunBtn"))return;
    const b=document.createElement("button");b.id="rafMobileRunBtn";b.type="button";b.textContent="⚡ COURIR";
@@ -16496,7 +16496,7 @@ body.touch-device #rafMobileRunBtn{display:block}
    let active=false,game=null;
    const set=(on)=>{active=on;game=window.__game||game;try{const keys=game&&game.input&&game.input.keys;if(keys){if(on)keys.add("ShiftLeft");else{keys.delete("ShiftLeft");keys.delete("ShiftRight");}}}catch(_){}b.classList.toggle("active",on);};
    b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();try{b.setPointerCapture(e.pointerId)}catch(_){}set(true)});
-   ["pointerup","pointercancel","lostpointercapture","pointerleave"].forEach(n=>b.addEventListener(n,e=>{if(active)set(false)}));
+   ["pointerup","pointercancel","lostpointercapture"].forEach(n=>b.addEventListener(n,e=>{if(active)set(false)}));
    document.addEventListener("visibilitychange",()=>{if(document.hidden)set(false)});
  }
  function installMeleeFallback(){
