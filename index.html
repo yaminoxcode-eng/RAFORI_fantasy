@@ -16335,11 +16335,16 @@ function targetFor(g,q){
 function ensureUI(){
  if(tracker)return;
  tracker=document.createElement("section");tracker.id="rafQuestTracker";
- tracker.innerHTML='<div class="rq-head"><span>📜 JOURNAL DE ROUTE</span><button type="button" id="rqHide" aria-label="Masquer">−</button></div><div id="rqMain"></div><div id="rqSide"></div><div class="rq-foot">U · Journal des quêtes</div>';
+ tracker.innerHTML='<div class="rq-head"><span>📜 JOURNAL DE ROUTE</span><div class="rq-tools"><button type="button" id="rqSize" aria-label="Réduire la taille" title="Réduire / agrandir">↔</button><button type="button" id="rqHide" aria-label="Masquer">−</button></div></div><div id="rqMain"></div><div id="rqSide"></div><div class="rq-foot">U · Journal des quêtes</div>';
  document.body.appendChild(tracker);
  const st=document.createElement("style");st.textContent=`
  #rafQuestTracker{position:fixed;z-index:75;top:92px;left:16px;width:min(320px,calc(100vw - 32px));max-height:42vh;overflow:auto;color:#f5f0df;background:linear-gradient(145deg,rgba(10,20,31,.92),rgba(23,31,42,.88));border:1px solid rgba(224,184,96,.62);border-radius:11px;box-shadow:0 8px 26px #0007;font:12px/1.45 system-ui;backdrop-filter:blur(7px);pointer-events:auto}
  #rafQuestTracker .rq-head{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;color:#f1ce82;font-weight:900;letter-spacing:1px;font-size:10px;border-bottom:1px solid #d5b66b55}
+ #rafQuestTracker .rq-tools{display:flex;gap:5px}
+ #rafQuestTracker{resize:both;min-width:190px;min-height:38px;max-width:calc(100vw - 16px)}
+ #rafQuestTracker.compact{width:205px!important;max-height:22vh!important}
+ #rafQuestTracker.compact .rq-card{padding:4px 7px}
+ #rafQuestTracker.compact .rq-desc{font-size:10px}
  #rafQuestTracker button{background:#263548;color:#f8e7bd;border:1px solid #b68e4d;border-radius:5px;padding:1px 8px;cursor:pointer}
  #rafQuestTracker .rq-card{padding:8px 10px;border-bottom:1px solid #ffffff18}
  #rafQuestTracker .rq-card:last-child{border-bottom:0}
@@ -16354,6 +16359,7 @@ function ensureUI(){
  @media(max-width:700px){#rafQuestTracker{top:72px;left:8px;width:min(270px,calc(100vw - 16px));max-height:32vh}}
  `;document.head.appendChild(st);
  $("rqHide").onclick=()=>tracker.classList.toggle("collapsed");
+ $("rqSize").onclick=()=>{tracker.classList.toggle("compact");tracker.classList.remove("collapsed");};
 }
 function activeMain(r){
  const order=["q_first_blood","q_gather_wood","q_craft_sword","q_prologue_analysis","q_prologue_guardian","q_four_peoples","q_world_tree"];
@@ -16470,6 +16476,7 @@ window.addEventListener("load",()=>{if(install())return;const iv=setInterval(()=
   #rafQuestTracker .raf-qt-list{max-height:27vh!important;padding:6px 8px!important}
   #rafQuestTracker .rq-head{padding:6px 9px!important}
   #rafQuestTracker .rq-card{padding:6px 8px!important}
+ #rafQuestTracker.compact{width:min(205px,calc(100vw - 20px))!important;max-height:20vh!important}
 }
 #rafMobileRunBtn{position:fixed;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(130px + env(safe-area-inset-bottom,0px));z-index:90;
   width:66px;height:42px;border-radius:22px;border:2px solid #d7b66a;background:rgba(12,24,37,.9);color:#ffe6a5;
@@ -16488,11 +16495,13 @@ body.touch-device #rafMobileRunBtn{display:block}
 (function(){
  "use strict";
  if(window.__rafPatch3286Installed)return;window.__rafPatch3286Installed=true;
- window.RAFORI_BUILD_VERSION="32.8.7";
+ window.RAFORI_BUILD_VERSION="32.8.8";
  function installRunButton(){
    if(!document.body||document.getElementById("rafMobileRunBtn"))return;
    const b=document.createElement("button");b.id="rafMobileRunBtn";b.type="button";b.textContent="⚡ COURIR";
    document.body.appendChild(b);
+   const touch=(()=>{try{return ("ontouchstart" in window)||navigator.maxTouchPoints>0||matchMedia("(pointer:coarse)").matches}catch(_){return false}})();
+   if(touch){b.style.display="block";document.body.classList.add("touch-device");}
    let active=false,game=null;
    const set=(on)=>{active=on;game=window.__game||game;try{const keys=game&&game.input&&game.input.keys;if(keys){if(on)keys.add("ShiftLeft");else{keys.delete("ShiftLeft");keys.delete("ShiftRight");}}}catch(_){}b.classList.toggle("active",on);};
    b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();try{b.setPointerCapture(e.pointerId)}catch(_){}set(true)});
@@ -16508,7 +16517,7 @@ body.touch-device #rafMobileRunBtn{display:block}
      let result;try{result=prev.apply(this,arguments)}catch(err){console.warn("[RAFORI melee]",err)}
      const changed=enemies.some(e=>e.hp<before.get(e));
      if(!changed&&this.player&&this.player.position){
-       const p=this.player.position, yaw=(this.cam&&Number.isFinite(this.cam.yaw)?this.cam.yaw:(this.player.facing||0));
+       const p=this.player.position, yaw=Number.isFinite(this.player.facing)?this.player.facing:((this.cam&&Number.isFinite(this.cam.yaw))?this.cam.yaw+Math.PI:0);
        const fx=Math.sin(yaw),fz=Math.cos(yaw),weapon=this.rpg&&this.rpg.equip&&this.rpg.equip.weapon;
        const item=weapon&&window.ITEMS?window.ITEMS[weapon]:null,wtype=item&&item.wtype||"sword";
        const range=wtype==="spear"?4.6:(wtype==="dagger"?2.9:3.7);
@@ -16516,7 +16525,7 @@ body.touch-device #rafMobileRunBtn{display:block}
        for(const e of enemies){
          const ep=e.mesh.position,dx=ep.x-p.x,dz=ep.z-p.z,d=Math.hypot(dx,dz);
          const dot=d>0?(dx*fx+dz*fz)/d:1;
-         if(d<=best&&dot>-0.35){best=d;target=e;}
+         if(d<=best&&dot>-0.35&&Math.abs((ep.y+0.8)-(p.y+1.0))<=3.2){best=d;target=e;}
        }
        if(target){
          const stats=this.rpg&&this.rpg.st||{},dmg=Math.max(5,(stats.atk||8)+(item&&item.dmg||3)+(this.rpg&&this.rpg.level||1)*0.8);
