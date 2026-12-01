@@ -8201,14 +8201,14 @@ window.addEventListener("load",()=>{
           }catch(_){}
           for(const e of g.enemies||[]){
             if(!e||e.hp<=0||!e.mesh) continue;
-            if(e.mesh.position.distanceTo(this.mesh.position)<1.6){
+            if(Math.hypot(e.mesh.position.x-this.mesh.position.x,e.mesh.position.z-this.mesh.position.z)<1.9 && Math.abs((e.mesh.position.y+0.8)-this.mesh.position.y)<4.2){
               if(this.onHit) this.onHit(e, this.mesh.position.clone());
               this.dispose(); return true;
             }
           }
           for(const a of g.wildlife||[]){
             if(!a||a.hp<=0||!a.group) continue;
-            if(a.group.position.distanceTo(this.mesh.position)<1.6){
+            if(Math.hypot(a.group.position.x-this.mesh.position.x,a.group.position.z-this.mesh.position.z)<1.8 && Math.abs((a.group.position.y+0.8)-this.mesh.position.y)<3.2){
               if(this.onHit) this.onHit(a, this.mesh.position.clone());
               this.dispose(); return true;
             }
@@ -8242,6 +8242,16 @@ window.addEventListener("load",()=>{
     const origin = g.player.position.clone(); origin.y+=1.25;
     const yaw = g.cam?.yaw || g.player.facing || 0;
     const dir = new THREE.Vector3(Math.sin(yaw), 0.05, Math.cos(yaw));
+    // Viser le centre du premier ennemi proche, même s'il vole ou se trouve sur un relief différent.
+    try{
+      let target=null,best=28;
+      for(const enemy of (g.enemies||[])){
+        if(!enemy||enemy.hp<=0||!enemy.mesh)continue;
+        const ep=enemy.mesh.position,dx=ep.x-origin.x,dz=ep.z-origin.z,hd=Math.hypot(dx,dz);
+        if(hd<best){best=hd;target=ep;}
+      }
+      if(target){dir.set(target.x-origin.x,(target.y+0.8)-origin.y,target.z-origin.z).normalize();}
+    }catch(_){}
     // Onde magique au point d'impact : expansion visible, puis disparition propre.
     const rafImpactWave=(scene,pos,color,radius)=>{
       try{
@@ -16447,6 +16457,114 @@ window.addEventListener("load",()=>{if(install())return;const iv=setInterval(()=
 })();
 </script>
 
+
+<!-- RAFORI PATCH 32.8.6 : combat, sprint tactile, journal redimensionnable et mises à jour -->
+<style id="rafPatch3286Style">
+#rafQuestTracker{resize:both;overflow:auto;min-width:190px;max-width:min(520px,96vw);max-height:58vh;min-height:38px}
+#rafQuestTracker.collapsed{min-height:0;height:auto!important;resize:horizontal}
+@media(max-width:700px){
+  #rafQuestTracker{top:calc(10px + env(safe-area-inset-top,0px))!important;left:50%!important;right:auto!important;
+    width:min(300px,calc(100vw - 20px))!important;max-width:calc(100vw - 20px)!important;
+    max-height:34vh!important;min-width:0!important;font-size:11px!important}
+  #rafQuestTracker .raf-qt-header{padding:6px 9px!important;font-size:11px!important}
+  #rafQuestTracker .raf-qt-list{max-height:27vh!important;padding:6px 8px!important}
+  #rafQuestTracker .rq-head{padding:6px 9px!important}
+  #rafQuestTracker .rq-card{padding:6px 8px!important}
+}
+#rafMobileRunBtn{position:fixed;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(130px + env(safe-area-inset-bottom,0px));z-index:90;
+  width:66px;height:42px;border-radius:22px;border:2px solid #d7b66a;background:rgba(12,24,37,.9);color:#ffe6a5;
+  font:800 11px system-ui;letter-spacing:.5px;box-shadow:0 3px 12px #0008;touch-action:none;display:none}
+body.touch-device #rafMobileRunBtn{display:block}
+#rafUpdateNotice{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(3,8,15,.72);padding:18px;font-family:system-ui}
+#rafUpdateNotice.show{display:flex}
+#rafUpdateNotice .card{width:min(380px,100%);padding:22px;border:1px solid #d7b66a;border-radius:16px;background:linear-gradient(145deg,#142438,#07111e);color:#fff3d0;box-shadow:0 18px 60px #000b;text-align:center}
+#rafUpdateNotice h2{margin:0 0 8px;color:#f3d38b;font:700 22px Georgia,serif}
+#rafUpdateNotice p{margin:8px 0 18px;color:#d7e0e8;font-size:14px;line-height:1.5}
+#rafUpdateNotice .actions{display:flex;gap:10px}
+#rafUpdateNotice button{flex:1;min-height:44px;border-radius:9px;border:1px solid #caa65b;font-weight:800}
+#rafUpdateNow{background:#c99b48;color:#17120a}#rafUpdateLater{background:#1d3044;color:#fff0c8}
+</style>
+<script>
+(function(){
+ "use strict";
+ if(window.__rafPatch3286Installed)return;window.__rafPatch3286Installed=true;
+ window.RAFORI_BUILD_VERSION="32.8.6";
+ function installRunButton(){
+   if(!document.body||document.getElementById("rafMobileRunBtn"))return;
+   const b=document.createElement("button");b.id="rafMobileRunBtn";b.type="button";b.textContent="⚡ COURIR";
+   document.body.appendChild(b);
+   let active=false,game=null;
+   const set=(on)=>{active=on;game=window.__game||game;try{const keys=game&&game.input&&game.input.keys;if(keys){if(on)keys.add("ShiftLeft");else{keys.delete("ShiftLeft");keys.delete("ShiftRight");}}}catch(_){}b.classList.toggle("active",on);};
+   b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();try{b.setPointerCapture(e.pointerId)}catch(_){}set(true)});
+   ["pointerup","pointercancel","lostpointercapture","pointerleave"].forEach(n=>b.addEventListener(n,e=>{if(active)set(false)}));
+   document.addEventListener("visibilitychange",()=>{if(document.hidden)set(false)});
+ }
+ function installMeleeFallback(){
+   const g=window.__game;if(!g||typeof g.rafDoAttack!=="function"||g.rafDoAttack.__rafDamageFallback)return;
+   const prev=g.rafDoAttack.bind(g);
+   const wrapped=function(){
+     const enemies=(this.enemies||[]).filter(e=>e&&e.hp>0&&e.mesh&&e.mesh.position);
+     const before=new Map(enemies.map(e=>[e,e.hp]));
+     let result;try{result=prev.apply(this,arguments)}catch(err){console.warn("[RAFORI melee]",err)}
+     const changed=enemies.some(e=>e.hp<before.get(e));
+     if(!changed&&this.player&&this.player.position){
+       const p=this.player.position, yaw=(this.cam&&Number.isFinite(this.cam.yaw)?this.cam.yaw:(this.player.facing||0));
+       const fx=Math.sin(yaw),fz=Math.cos(yaw),weapon=this.rpg&&this.rpg.equip&&this.rpg.equip.weapon;
+       const item=weapon&&window.ITEMS?window.ITEMS[weapon]:null,wtype=item&&item.wtype||"sword";
+       const range=wtype==="spear"?4.6:(wtype==="dagger"?2.9:3.7);
+       let target=null,best=range;
+       for(const e of enemies){
+         const ep=e.mesh.position,dx=ep.x-p.x,dz=ep.z-p.z,d=Math.hypot(dx,dz);
+         const dot=d>0?(dx*fx+dz*fz)/d:1;
+         if(d<=best&&dot>-0.35){best=d;target=e;}
+       }
+       if(target){
+         const stats=this.rpg&&this.rpg.st||{},dmg=Math.max(5,(stats.atk||8)+(item&&item.dmg||3)+(this.rpg&&this.rpg.level||1)*0.8);
+         target.hp=Math.max(0,target.hp-dmg);target.flashT=.22;target._hurtT=.18;
+         try{target.hpBarEl&&(target.hpBarEl.style.width=Math.max(0,target.hp/target.hpMax*100)+"%")}catch(_){}
+         try{this.rpg&&this.rpg.recordAction&&this.rpg.recordAction("attack")}catch(_){}
+         try{this.rpg&&this.rpg.toast&&this.rpg.toast("⚔️ "+Math.round(dmg)+" dégâts")}catch(_){}
+       }
+     }
+     return result===undefined?true:result;
+   };
+   wrapped.__rafDamageFallback=true;g.rafDoAttack=wrapped;if(!g.doAttack)g.doAttack=wrapped;
+ }
+ function installUpdateNotice(){
+   if(document.getElementById("rafUpdateNotice"))return;
+   const el=document.createElement("div");el.id="rafUpdateNotice";
+   el.innerHTML='<div class="card"><h2>✨ Mise à jour disponible</h2><p id="rafUpdateText">Une nouvelle version de RAFORI FANTASY est prête. Tu peux la télécharger maintenant ou continuer ta partie et le faire plus tard.</p><div class="actions"><button id="rafUpdateNow">Télécharger</button><button id="rafUpdateLater">Plus tard</button></div></div>';
+   document.body.appendChild(el);
+   el.querySelector("#rafUpdateLater").addEventListener("click",()=>{const v=el.dataset.version||"";try{localStorage.setItem("rafUpdateLater",v)}catch(_){}el.classList.remove("show")});
+   el.querySelector("#rafUpdateNow").addEventListener("click",async()=>{
+     const b=el.querySelector("#rafUpdateNow");b.disabled=true;b.textContent="Préparation…";
+     try{if(window.__game&&window.__game.rpg&&typeof window.__game.rpg.save==="function")window.__game.rpg.save(true)}catch(_){}
+     try{const reg=await navigator.serviceWorker?.getRegistration();if(reg)await reg.update()}catch(_){}
+     const u=new URL(location.href);u.searchParams.set("rafUpdate",Date.now().toString());location.replace(u.toString());
+   });
+ }
+ async function checkUpdate(){
+   try{
+     const res=await fetch("./version.json?check="+Date.now(),{cache:"no-store"});if(!res.ok)return;
+     const info=await res.json(),latest=String(info.version||"");
+     if(!latest||latest===window.RAFORI_BUILD_VERSION)return;
+     const el=document.getElementById("rafUpdateNotice");if(!el)return;
+     let later="";try{later=localStorage.getItem("rafUpdateLater")||""}catch(_){}
+     if(later===latest)return;
+     el.dataset.version=latest;
+     const text=el.querySelector("#rafUpdateText");
+     text.textContent="La version "+latest+" est disponible. "+(info.message||"Une mise à jour améliore le jeu.")+" Tu peux la télécharger maintenant ou continuer ta partie et le faire plus tard.";
+     el.classList.add("show");
+   }catch(_){}
+ }
+ function boot(){
+   installRunButton();installUpdateNotice();
+   let attempts=0;const t=setInterval(()=>{installMeleeFallback();attempts++;if(window.__game&&window.__game.rafDoAttack&&window.__game.rafDoAttack.__rafDamageFallback||attempts>80)clearInterval(t)},500);
+   checkUpdate();setInterval(checkUpdate,90000);
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
+})();
+</script>
 </body>
 </html><script>
 /* ============================================================
