@@ -1,4 +1,4 @@
 {
-  "version": "32.8.6",
-  "message": "Combat physique restauré, sorts mieux dirigés, bouton COURIR mobile et journal redimensionnable."
+  "version": "32.8.7",
+  "message": "Attaques physiques mieux orientées selon le héros, détection des impacts sur ennemis en hauteur et correction du maintien du bouton COURIR sur mobile."
 }
