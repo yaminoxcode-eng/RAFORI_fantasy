@@ -8179,6 +8179,14 @@ window.addEventListener("load",()=>{
         // hit ennemis
         const g=window.__game;
         if(g){
+          // Collision balayée entre deux images : évite qu’un sort traverse une cible entre deux frames.
+          const segmentHit=(target,radius,vertical)=>{
+            const ax=previousPosition.x,az=previousPosition.z,bx=this.mesh.position.x,bz=this.mesh.position.z;
+            const vx=bx-ax,vz=bz-az,vv=vx*vx+vz*vz;
+            const t=vv>1e-8?Math.max(0,Math.min(1,((target.x-ax)*vx+(target.z-az)*vz)/vv)):0;
+            const x=ax+vx*t,z=az+vz*t,y=previousPosition.y+(this.mesh.position.y-previousPosition.y)*t;
+            return Math.hypot(target.x-x,target.z-z)<radius && Math.abs((target.y+0.8)-y)<vertical;
+          };
           // Obstacles connus du monde (murs, palissades, portes et bâtiments).
           // On teste le segment parcouru par le projectile pour éviter les traversées rapides.
           try{
@@ -8201,14 +8209,14 @@ window.addEventListener("load",()=>{
           }catch(_){}
           for(const e of g.enemies||[]){
             if(!e||e.hp<=0||!e.mesh) continue;
-            if(Math.hypot(e.mesh.position.x-this.mesh.position.x,e.mesh.position.z-this.mesh.position.z)<1.9 && Math.abs((e.mesh.position.y+0.8)-this.mesh.position.y)<4.2){
+            if(segmentHit(e.mesh.position,1.9,4.2)){
               if(this.onHit) this.onHit(e, this.mesh.position.clone());
               this.dispose(); return true;
             }
           }
           for(const a of g.wildlife||[]){
             if(!a||a.hp<=0||!a.group) continue;
-            if(Math.hypot(a.group.position.x-this.mesh.position.x,a.group.position.z-this.mesh.position.z)<1.8 && Math.abs((a.group.position.y+0.8)-this.mesh.position.y)<3.2){
+            if(segmentHit(a.group.position,1.8,3.2)){
               if(this.onHit) this.onHit(a, this.mesh.position.clone());
               this.dispose(); return true;
             }
