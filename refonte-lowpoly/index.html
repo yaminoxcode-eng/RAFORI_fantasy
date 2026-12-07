@@ -367,7 +367,7 @@ for(const sx of [-13,13]){
  const frame1=mesh(new THREE.BoxGeometry(1.5,.18,.28),gold,castleGroup);frame1.position.set(sx,13.5,12);
  const frame2=mesh(new THREE.BoxGeometry(.18,3,.28),gold,castleGroup);frame2.position.set(sx,12,12);
 }
-door(castleGroup,0,0,12.75,4.4,6.4);
+door(castleGroup,0,3.2,12.75,4.4,6.4);
 const keepRoof=mesh(new THREE.ConeGeometry(23,12,4),roofDark,castleGroup);keepRoof.position.set(0,24,-1);keepRoof.rotation.y=Math.PI/4;
 for(let i=0;i<4;i++){
  const a=i*Math.PI/2;
