@@ -1,35 +1,34 @@
 # RAFORI FANTASY — Refonte low-poly
 
-## Direction artistique retenue
-- Fantasy + nature sauvage (ambiance mixte).
+## Direction artistique
+- Fantasy médiévale magique, entre nature sauvage et civilisation.
 - Caméra à la troisième personne.
-- Monde insulaire continu, entouré d'océan.
-- Architecture, végétation, reliefs et ruines stylisés low-poly.
+- Grande île continue avec trois régions lisibles à distance.
 
-## Prototype 0.2 — Île explorable et premier rig du héros
-Ouvrir `index.html` dans un navigateur moderne avec accès Internet (Three.js est chargé depuis un CDN).
+## Prototype 0.3 — Les Trois Terres
+Le fichier `index.html` s’ouvre dans un navigateur moderne. Three.js est chargé depuis un CDN : une connexion Internet est nécessaire.
 
-### Monde déjà présent
-- Île procédurale avec relief, plages, collines et hauts sommets.
-- Océan, rivière, chute d'eau, sentiers, rochers et végétation.
-- Petit village, tour et ruines.
-- Caméra troisième personne orientable à la souris ou au toucher.
-- Commandes clavier ZQSD/WASD, course avec Maj, saut avec Espace.
-- Commandes tactiles de déplacement et de saut sur petit écran.
+### Les trois régions
+1. **Forêt dense — Les Bois Anciens :** grands feuillus, conifères, bouleaux, fougères, buissons, fleurs, arbres géants et sanctuaire ancien.
+2. **Montagne volcanique — Le Cratère des Anciens :** grand cône volcanique, cratère, lac de lave lumineux, fumée, roches basaltiques et coulées rocheuses.
+3. **Prairie royale — La Cité du Château :** prairies fleuries, chemins, maisons à colombages, portes et fenêtres détaillées, place de marché, fontaine, ponts, remparts, tours, porte fortifiée et donjon magique.
 
-### Personnage et animations
-- Silhouette humanoïde low-poly enrichie : tête, visage, tunique, cape, ceinture, sac, bras, jambes et bottes.
-- Hiérarchie d'os Three.js (bassin, tronc, tête, épaules, coudes, hanches, genoux et chevilles).
-- Les pièces du corps sont rattachées aux os pour permettre leur articulation.
-- Animations procédurales de marche, course et saut.
-- Appuyer sur **R** pour afficher/masquer les os du personnage.
-- Orientation de la caméra corrigée pour qu'elle suive le personnage depuis l'arrière.
+### Personnage et commandes
+- Héros réduit à une échelle proche d’un humain par rapport aux portes et bâtiments.
+- Proportions retravaillées : tête moins volumineuse, torse plus naturel, épaules, bras, mains, jambes, genoux et bottes.
+- Squelette articulé conservé ; touche **R** pour afficher ses os.
+- Déplacements avec accélération et ralentissement, virages progressifs, marche, course et saut.
+- Clavier : ZQSD/WASD, Maj pour courir, Espace pour sauter.
+- Souris ou glissement pour orienter la caméra.
+- Sur mobile : joystick et bouton de saut.
 
-### Limites à connaître
-Ce n'est pas encore le modèle artistique final. Le squelette est une première base articulée : le corps est constitué de pièces séparées attachées aux os, et non d'un maillage humanoïde unique avec skinning et déformation de peau. Les animations restent procédurales et devront être remplacées ou affinées avec des animations de qualité. Les éléments du décor sont générés procéduralement et devront être remplacés progressivement par des assets artistiques cohérents.
+### Optimisation et limites
+- La végétation répétitive utilise des instances Three.js afin de limiter le nombre d’appels de rendu.
+- Le décor reste un prototype procédural low-poly. Les bâtiments, arbres et héros doivent encore recevoir des modèles artistiques plus poussés, des textures cohérentes, des collisions, des intérieurs et des animations de qualité.
+- Le squelette organise les articulations, mais le corps est encore composé de pièces attachées aux os ; il ne s’agit pas encore d’un maillage humanoïde continu avec skinning.
 
-### Prochaines étapes
-1. Tester caméra, déplacements, saut et affichage du squelette sur PC et mobile.
-2. Construire le personnage final avec maillage continu, skinning, proportions détaillées et animations fluides.
-3. Ajouter des zones distinctes, des points d'intérêt, des chemins, des bâtiments et des intérieurs.
-4. Optimiser le rendu (LOD, instancing, ombres et chargement par zones) avant d'agrandir le monde.
+### Étapes suivantes
+1. Tester l’échelle, les trois régions et les déplacements sur PC et téléphone.
+2. Affiner les formes, textures, collisions et transitions du héros.
+3. Ajouter des PNJ, animaux, créatures, intérieurs, quêtes et effets magiques.
+4. Optimiser les zones lointaines et le chargement progressif pour les machines modestes.
