@@ -322,13 +322,19 @@ function crenellatedWall(x,z,length,thickness,height,alongX=true){
 const castleGroup=new THREE.Group();castleGroup.position.set(castle.x,terrainHeight(castle.x,castle.z),castle.z);scene.add(castleGroup);
 function cmesh(geo,material,x,y,z){const m=mesh(geo,material,castleGroup);m.position.set(x,y,z);return m;}
 const wallH=9.5,halfW=39,halfD=29,front=halfD;
-crenellatedWall(-halfW/2,0,halfW,3.4,wallH,true); // left and right sides are placed below
-// Replace the far side with a continuous curtain; front is split to form the gate.
-crenellatedWall(0,-halfD,halfW,3.4,wallH,true);
-crenellatedWall(-halfW,0,halfD*2,3.4,wallH,false);
-crenellatedWall(halfW,0,halfD*2,3.4,wallH,false);
-crenellatedWall(-19,halfD,20,3.4,wallH,true);
-crenellatedWall(19,halfD,20,3.4,wallH,true);
+function localCastleWall(x,z,length,thickness,height,alongX=true){
+ const body=cmesh(new THREE.BoxGeometry(alongX?length:thickness,height,alongX?thickness:length),townWallMat,x,height/2,z);
+ const top=cmesh(new THREE.BoxGeometry(alongX?length:thickness,.65,alongX?thickness:length),stoneLight,x,height+.1,z);
+ for(let i=0;i<Math.floor(length/3);i++){
+  const p=-length/2+1.5+i*3;
+  cmesh(new THREE.BoxGeometry(alongX?1.25:thickness+.2,1.25,alongX?thickness+.2:1.25),stoneLight,alongX?x+p:x,height+.95,alongX?z:z+p);
+ }
+}
+localCastleWall(0,-halfD,halfW*2,3.4,wallH,true);
+localCastleWall(-halfW,0,halfD*2,3.4,wallH,false);
+localCastleWall(halfW,0,halfD*2,3.4,wallH,false);
+localCastleWall(-24,halfD,30,3.4,wallH,true);
+localCastleWall(24,halfD,30,3.4,wallH,true);
 for(const sx of [-halfW,halfW])for(const sz of [-halfD,halfD])tower(castle.x+sx,castle.z+sz,5.2,18);
 // Gate arch with a real opening and heavy double timber doors.
 const arch=new THREE.Shape();
@@ -417,7 +423,8 @@ for(let i=0;i<7;i++){
 const shrine=new THREE.Group();shrine.position.set(forest.x+25,terrainHeight(forest.x+25,forest.z+42),forest.z+42);scene.add(shrine);
 for(let i=0;i<4;i++){const col=mesh(new THREE.CylinderGeometry(.7,.85,6,7),stoneLight,shrine);col.position.set(Math.cos(i*Math.PI/2)*5,3,Math.sin(i*Math.PI/2)*5);}
 const shrineRoof=mesh(new THREE.ConeGeometry(8,3,4),roofDark,shrine);shrineRoof.position.y=7.4;
-const shrineCrystal=mesh(new THREE.OctahedronGeometry(1.8),magic,shrine);shrineCrystal.position.y=4.4;
+const shrineCrystal=mesh(new THREE.OctahedronGeometry(1.8),magic,shrine).position.y=4.4;
+flushBatches();
 
 // Natural river flowing from the mountain region toward the royal plain.
 const riverPoints=[];
