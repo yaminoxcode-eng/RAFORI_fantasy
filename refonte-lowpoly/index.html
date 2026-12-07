@@ -423,7 +423,7 @@ for(let i=0;i<7;i++){
 const shrine=new THREE.Group();shrine.position.set(forest.x+25,terrainHeight(forest.x+25,forest.z+42),forest.z+42);scene.add(shrine);
 for(let i=0;i<4;i++){const col=mesh(new THREE.CylinderGeometry(.7,.85,6,7),stoneLight,shrine);col.position.set(Math.cos(i*Math.PI/2)*5,3,Math.sin(i*Math.PI/2)*5);}
 const shrineRoof=mesh(new THREE.ConeGeometry(8,3,4),roofDark,shrine);shrineRoof.position.y=7.4;
-const shrineCrystal=mesh(new THREE.OctahedronGeometry(1.8),magic,shrine).position.y=4.4;
+const shrineCrystal=mesh(new THREE.OctahedronGeometry(1.8),magic,shrine);shrineCrystal.position.y=4.4;
 flushBatches();
 
 // Natural river flowing from the mountain region toward the royal plain.
