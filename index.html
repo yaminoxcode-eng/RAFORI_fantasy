@@ -14,7 +14,7 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
-<title>RAFORI FANTASY V32.8.12</title>
+<title>RAFORI FANTASY V32.8.13</title>
 <style>
 :root{--ink:#1d2a2a;--panel:rgba(250,246,232,.96);--accent:#2f7d5b;--hud:#fffbe8;--danger:#d6453a;--gold:#f2c14e;--pro-border:rgba(255,220,150,.28);}
 *{box-sizing:border-box}
@@ -2877,7 +2877,7 @@ class RPG{
     this.menuTab="stats";this.menuOpen=false;
     this.notifications=[];this.quests=[];this.campaignIntroSeen=false;
     this.unlockedSkills["analysis"]=true;
-    this.inv[0]={id:"dagger_wood",q:1};this.add("potion");this.add("potion");this.add("bread");
+    this.inv[0]={id:"sword_wood",q:1};this.add("potion");this.add("potion");this.add("bread");
     this._initQuests();
     $("mClose").onclick=()=>game.closeMenu();
     $("mTabs").onclick=e=>{const t=e.target.closest("[data-tab]");if(t){this.menuTab=t.dataset.tab;this.renderMenu();}};
@@ -3435,20 +3435,18 @@ class Player{
 }
 
 class ThirdPersonCamera{
-  constructor(cam){this.cam=cam;this.yaw=0;this.pitch=0.35;this.dist=CONFIG.camera.dist;this.look=new THREE.Vector3();}
+  constructor(cam){this.cam=cam;this.yaw=0;this.pitch=0.35;this.dist=CONFIG.camera.dist;this.look=new THREE.Vector3();this.recenterDelay=0;}
   update(dt,input,target){
     const C=CONFIG.camera,l=input.consumeLook();
-    this.yaw-=l.dx*C.sens;
+    if(Math.abs(l.dx)>0.001){this.yaw-=l.dx*C.sens;this.recenterDelay=1.45;}else this.recenterDelay=Math.max(0,this.recenterDelay-dt);
     this.pitch=Math.min(1.15,Math.max(-0.22,this.pitch+l.dy*C.sens));
-    // Zoom progressif commun à la molette PC et au pincement mobile.
+    if(this.recenterDelay<=0&&target&&Number.isFinite(target.facing)){const desired=target.facing+Math.PI,diff=Math.atan2(Math.sin(desired-this.yaw),Math.cos(desired-this.yaw));this.yaw+=diff*(1-Math.exp(-2.8*dt));}
     this.dist=Math.min(C.maxDist,Math.max(C.minDist,this.dist+l.wheel*0.58));
-    const focus=new THREE.Vector3(target.x,target.y+1.6,target.z);
-    const off=new THREE.Vector3(Math.sin(this.yaw)*Math.cos(this.pitch),Math.sin(this.pitch),Math.cos(this.yaw)*Math.cos(this.pitch)).multiplyScalar(this.dist);
-    const want=focus.clone().add(off);
-    want.y=Math.max(want.y,heightAt(want.x,want.z)+1);
-    this.cam.position.lerp(want,1-Math.exp(-12*dt));
-    this.look.lerp(focus,1-Math.exp(-17*dt));
-    this.cam.lookAt(this.look);
+    const scale=CONFIG.worldScale||1,focusLocal=new THREE.Vector3(target.x,target.y+1.6,target.z);
+    const offLocal=new THREE.Vector3(Math.sin(this.yaw)*Math.cos(this.pitch),Math.sin(this.pitch),Math.cos(this.yaw)*Math.cos(this.pitch)).multiplyScalar(this.dist);
+    const wantLocal=focusLocal.clone().add(offLocal);wantLocal.y=Math.max(wantLocal.y,heightAt(wantLocal.x,wantLocal.z)+1);
+    const focus=focusLocal.multiplyScalar(scale),want=wantLocal.multiplyScalar(scale);
+    this.cam.position.lerp(want,1-Math.exp(-12*dt));this.look.lerp(focus,1-Math.exp(-17*dt));this.cam.lookAt(this.look);
   }
 }
 
@@ -4124,7 +4122,7 @@ class Game{
     const sky=new THREE.Color(0x9fcff0);
     // La brume commence loin du joueur : elle ne doit plus blanchir les arbres ni le terrain proche.
     this.scene.fog=new THREE.Fog(0xa8d4e8,CONFIG.chunkSize*(CONFIG.viewRadius+0.45)*(CONFIG.worldScale||0.5),CONFIG.chunkSize*(CONFIG.viewRadius+2.0)*(CONFIG.worldScale||0.5));
-    this.camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.05,450);this.worldScaleRoot.add(this.camera);
+    this.camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.05,450);THREE.Object3D.prototype.add.call(this.scene,this.camera);
     this.hemi=new THREE.HemisphereLight(0xd4ecff,0x5a7a3a,0.72);this.scene.add(this.hemi);
     this.sun=new THREE.DirectionalLight(0xfff4d6,1.0);this.sun.castShadow=!lowMemoryDevice;
     this.rimLight=new THREE.DirectionalLight(0xa080ff,0.2);this.rimLight.position.set(-50,30,-80);this.scene.add(this.rimLight);
@@ -11338,7 +11336,7 @@ window.addEventListener("load",()=>{
 
   /* ---- Branding runtime ---- */
   try{
-    document.title = "RAFORI FANTASY V32.8.11 — Terres vivantes";
+    document.title = "RAFORI FANTASY V32.8.13 — Terres vivantes";
     var el = document.getElementById("studioTitle") || document.querySelector(".studio-title, #studioIntro h1");
     if(el) el.textContent = "RAFORI FANTASY";
   }catch(_){}
@@ -16841,6 +16839,7 @@ Game.prototype.initWorld=function(){
   const hadSave=(()=>{try{return !!localStorage.getItem(CONFIG.saveKey);}catch(_){return false;}})();
   const result=oldInitWorld.apply(this,arguments);
   const g=this;
+  if(g.rpg&&!g.rpg.equip.weapon){const slot=g.rpg.inv.findIndex(v=>v&&ITEMS[v.id]&&ITEMS[v.id].s==="weapon");if(slot>=0){g.rpg.equip.weapon=g.rpg.inv[slot].id;g.rpg.inv[slot]=null;}else g.rpg.equip.weapon="sword_wood";g.rpg.refresh();}
   [1800,3800,6500].forEach(ms=>setTimeout(()=>ensureStarterHorse(g),ms));
   /* Dépose le petit équipement de départ au sol uniquement lors d'une première partie.
      Chaque emplacement reçoit son premier équipement de base disponible dans ITEMS. */
@@ -16850,7 +16849,7 @@ Game.prototype.initWorld=function(){
       g._rafStarterGroundKitDone=true;
       const bySlot={};
       for(const [id,it] of Object.entries(ITEMS||{})){
-        if(it&&it.t==="equip"&&it.s&&!bySlot[it.s])bySlot[it.s]=id;
+        if(it&&it.t==="equip"&&it.s&&it.s!=="weapon"&&!bySlot[it.s])bySlot[it.s]=id;
       }
       const chosen=Object.values(bySlot);
       const p=g.player.position;
@@ -17410,6 +17409,20 @@ function setActive(g,n,on,home){if(n._rafPoolActive===on){if(on&&home&&n._rafHom
 function updateResidents(g,dt,p,w){for(const n of g.npcs||[]){if(!n||!n.mesh||n._rafPoolActive===false)continue;const v=n.mesh.position,d=Math.hypot(v.x-p.x,v.z-p.z);n._rafAILevel=d<60?"complete":"rail";n.mesh.visible=d<125;if(n.type==="guard"&&d<60){const target=(g.enemies||[]).filter(e=>e&&e.hp>0&&e.mesh).sort((a,b)=>v.distanceTo(a.mesh.position)-v.distanceTo(b.mesh.position))[0]||null;n._rafNavTimer=(n._rafNavTimer||0)-dt;if(target&&n._rafNavTimer<=0){n._rafNavWaypoint=findPath(v,target.mesh.position,w);n._rafNavTimer=0.8;}else if(!target)n._rafNavWaypoint=null;}else if(d>=60){n._rafNavWaypoint=null;if(!n._rafRail){const h=n.guardOrigin||n._rafHome||{x:n.x||v.x,z:n.z||v.z};n._rafRail={x:h.x,z:h.z,phase:Math.random()*6.28};}const q=n._rafRail;q.phase+=dt*0.24;const x=q.x+Math.sin(q.phase)*3.1,z=q.z+Math.sin(q.phase*0.5)*1.35,dx=x-v.x,dz=z-v.z,dist=Math.hypot(dx,dz),m=Math.min(dist,0.72*dt);if(dist>0.05){v.x+=dx/dist*m;v.z+=dz/dist*m;n.mesh.rotation.y=Math.atan2(dx,dz);v.y=heightAt(v.x,v.z);}}}}
 function updatePopulation(dt,g,p){const st=ensure(g);if(!st.ready)return;st.spawnTimer-=dt;const period=g.isNight&&g.isNight()?"night":"day",ctx=context(g,p),cfg=(POP[ctx.zone]&&POP[ctx.zone][period])||POP.plains[period];let merchants=cfg.merchants||0,guards=cfg.guards||0,home=ctx.village;if((ctx.zone==="village"||ctx.zone==="tavern")&&nearCapital(p)){merchants=0;guards=0;}if(!home){merchants=0;guards=0;}let m=0,k=0;for(const n of st.residents){const on=n._rafPoolKind==="marchand"?m++<merchants:k++<guards;setActive(g,n,on,home?{x:home.x+(n._rafPoolKind==="guard"?-7+2*n._rafPoolIndex:4+3*n._rafPoolIndex),z:home.z+(n._rafPoolKind==="guard"?3+3*n._rafPoolIndex:-3+4*n._rafPoolIndex)}:p);}if(g.interior||st.spawnTimer>0)return;const max=ctx.zone==="dungeon"?7:((ctx.zone==="tavern"||ctx.zone==="village")?0:6);if(g.enemies.length>=max||!cfg.monsters||!cfg.monsters.length)return;st.spawnTimer=ctx.zone==="dungeon"?3.5+Math.random()*1.7:4.8+Math.random()*2.5;for(let i=0;i<5;i++){const a=Math.random()*6.28,r=ctx.zone==="dungeon"?12+Math.random()*18:32+Math.random()*20,x=p.x+Math.cos(a)*r,z=p.z+Math.sin(a)*r;if(heightAt(x,z)<=CONFIG.waterLevel+0.65)continue;if(ctx.zone!=="dungeon"&&!isFarFromVillages(x,z,10))continue;const options=cfg.monsters.filter(id=>ENEMY_TYPES[id]&&st.pools.has(modelKey(ENEMY_TYPES[id])));if(!options.length)return;const id=options[Math.floor(Math.random()*options.length)],d=ENEMY_TYPES[id];if(d.minLv&&g.rpg&&g.rpg.level<d.minLv)continue;if(activateEnemy(g,st,x,z,id))return;}}
 window.RAFORI_POP_CYCLE=POP;window.RAFORI_ECOLOGY={updateResidents,updatePopulation,prepareEnemy,release:(g,e)=>release(e),findPath,getState:g=>g&&g._rafPopulationState||null};let tries=0;const timer=setInterval(()=>{const g=window.__game;if(g&&g.scene&&g.enemies){ensure(g);clearInterval(timer);}if(++tries>80)clearInterval(timer);},350);
+})();
+</script>
+<script>
+/* RAFORI V32.8.13 — arme en main, combos visuels et chevaux réutilisables */
+(function(){
+"use strict";
+function removePivot(p){const v=p&&p._rafWeaponPivot;if(!v)return;const w=p.weaponMesh;if(w&&w.parent===v){v.remove(w);if(p.h&&p.h.aR&&p.h.aR.low){p.h.aR.low.add(w);w.position.copy(v.position);w.rotation.copy(v.rotation);}}if(v.parent)v.parent.remove(v);p._rafWeaponPivot=null;p._rafWeaponBase=null;}
+function mountWeapon(p){if(!p||!p.weaponMesh||!p.h||!p.h.aR||!p.h.aR.low)return null;if(p._rafWeaponPivot&&p._rafWeaponPivot.parent)return p._rafWeaponPivot;const w=p.weaponMesh,parent=w.parent||p.h.aR.low,v=new THREE.Group();v.name="RAFORI_WEAPON_HAND_PIVOT";v.position.copy(w.position);v.rotation.copy(w.rotation);parent.remove(w);w.position.set(0,0,0);w.rotation.set(0,0,0);v.add(w);parent.add(v);p._rafWeaponPivot=v;p._rafWeaponBase={position:v.position.clone(),rotation:v.rotation.clone()};return v;}
+function installSword(g){if(!g||!g.player||!g.rpg||g._rafSwordSystemInstalled)return false;g._rafSwordSystemInstalled=true;const p=g.player,oldSetGear=p.setGear&&p.setGear.bind(p);if(oldSetGear)p.setGear=function(eq){removePivot(this);const out=oldSetGear(eq);mountWeapon(this);return out;};mountWeapon(p);const oldUpdate=p.update.bind(p);p.update=function(dt,input,yaw,world){const out=oldUpdate(dt,input,yaw,world),v=mountWeapon(this),b=this._rafWeaponBase;if(v&&b&&this.attackT<=0){const k=1-Math.exp(-Math.min(1,dt*10));v.rotation.x+=(b.rotation.x-v.rotation.x)*k;v.rotation.y+=(b.rotation.y-v.rotation.y)*k;v.rotation.z+=(b.rotation.z-v.rotation.z)*k;v.position.z+=(b.position.z-v.position.z)*k;}return out;};
+if(!g.rpg.equip.weapon){const idx=g.rpg.inv.findIndex(v=>v&&ITEMS[v.id]&&ITEMS[v.id].s==="weapon");if(idx>=0){g.rpg.equip.weapon=g.rpg.inv[idx].id;g.rpg.inv[idx]=null;}else g.rpg.equip.weapon="sword_wood";g.rpg.refresh();mountWeapon(p);}return true;}
+function findHorseSite(g,p,recycle){for(let i=0;i<56;i++){const a=Math.random()*Math.PI*2,d=(recycle?24:13)+Math.random()*(recycle?18:13),x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;if(heightAt(x,z)<=CONFIG.waterLevel+1)continue;if(typeof isFarFromVillages==="function"&&!isFarFromVillages(x,z,2))continue;return{x,z};}for(let i=0;i<24;i++){const a=Math.random()*Math.PI*2,d=9+Math.random()*19,x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;if(heightAt(x,z)>CONFIG.waterLevel+1)return{x,z};}return null;}
+function ensureHorse(g){if(!g||!g.player||!g.horses||typeof MountableHorse!=="function"||g.player.mounted)return false;const p=g.player.position;if(g.horses.some(h=>h&&!h.tamed&&h.group&&h.group.position.distanceTo(p)<38))return true;let h=null;if(g.horses.length>=5){h=g.horses.filter(q=>q&&!q.tamed&&!q.mounted&&q!==g.mountedHorse).sort((a,b)=>b.group.position.distanceTo(p)-a.group.position.distanceTo(p))[0]||null;if(h&&h.group.position.distanceTo(p)<90)h=null;}const site=findHorseSite(g,p,!!h);if(!site)return false;if(!h){if(g.horses.length>=7)return false;h=new MountableHorse(site.x,site.z);g.horses.push(h);g.scene.add(h.group);}else{h.group.position.set(site.x,heightAt(site.x,site.z),site.z);h.group.rotation.y=Math.random()*Math.PI*2;h.heading=h.yaw=h.group.rotation.y;h.v=0;h.hp=h.hpMax=100;h.mode="idle";h.modeT=2+Math.random()*3;h._threat=false;h.tamed=false;if(h.hpBar)h.hpBar.style.display="none";}if(g.rpg&&g.rpg.toast&&!g._rafHorseNotice){g._rafHorseNotice=true;g.rpg.toast("🐎 Un cheval sauvage broute non loin de toi.");setTimeout(()=>{g._rafHorseNotice=false;},4500);}return true;}
+function install(g){if(!g||!g.player||!g.rpg||g._rafV813Systems)return false;g._rafV813Systems=true;installSword(g);const prev=g.step.bind(g);g.step=function(dt){const out=prev(dt);if(this.started&&!this.menuOpen&&!this.interior&&!this.dungeonRun&&!this.caveRun&&!this.guardianArena&&!this.ancestralFight){this._rafHorseSpawnT=(this._rafHorseSpawnT||0)+dt;if(this._rafHorseSpawnT>=9){this._rafHorseSpawnT=0;ensureHorse(this);}}return out;};ensureHorse(g);console.info("[RAFORI V32.8.13] Épée attachée à la main, combos, chevaux réutilisables.");return true;}
+let tries=0;const timer=setInterval(()=>{const g=window.__game;if(g&&install(g))clearInterval(timer);if(++tries>90)clearInterval(timer);},350);
 })();
 </script>
 </body>
