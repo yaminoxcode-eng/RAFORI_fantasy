@@ -62,7 +62,7 @@ canvas{display:block;}#gameCanvas{position:absolute;top:0;left:0;z-index:1;image
 .pro-loading .pct{margin-top:10px;color:#e8c77a;font:700 14px system-ui;}
 .race-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
 .race-card{position:relative;border-radius:14px;border:2px solid var(--pro-border);background:radial-gradient(ellipse at 50% 30%,#1e3040,#0a1218);overflow:hidden;cursor:pointer;transition:all .25s;}
-.race-card:hover{border-color:rgba(232,199,122,.7);transform:translateY(-3px);}
+.race-card:hover{border-color:rgba(232,199,122,.7);transform:translateY(-3px);}.race-card.raf-race-locked{opacity:.72;filter:saturate(.65);border-style:dashed;}.race-card.raf-race-locked:hover{transform:none;border-color:var(--pro-border);}
 .race-card.selected{border-color:#f6df9a;box-shadow:0 0 0 3px rgba(246,223,154,.25),0 0 30px rgba(246,223,154,.35);}
 .race-card canvas{width:100%!important;aspect-ratio:1;display:block;}
 .race-card .info{padding:10px 12px;background:rgba(0,0,0,.5);border-top:1px solid var(--pro-border);}
@@ -3384,6 +3384,15 @@ class Game{
       });
       grid.appendChild(card);
     });
+    // Race Dragon visible dans le codex de création, mais verrouillée pour cette version.
+    const dragonCard=document.createElement("div");
+    dragonCard.className="race-card raf-race-locked";
+    dragonCard.dataset.race="dragon";
+    dragonCard.innerHTML='<div style="height:150px;display:grid;place-items:center;font-size:76px;filter:drop-shadow(0 0 16px #f60)">🐉</div><div class="info"><b>🐉 Drakéen</b><small>Peuple draconique de Drakarys. Race réservée à une prochaine mise à jour.</small></div><div class="badge">VERROUILLÉ</div>';
+    dragonCard.style.cursor="not-allowed";
+    dragonCard.setAttribute("aria-disabled","true");
+    dragonCard.title="Race verrouillée — disponible dans une prochaine mise à jour";
+    grid.appendChild(dragonCard);
     $("raceSelectedLabel").textContent="Aucune race sélectionnée";$("raceConfirmBtn").disabled=true;
   }
 
@@ -9313,90 +9322,12 @@ window.addEventListener("load",()=>{
 
   /* ========== 6) REMPLACER MESHES PNJ / JOUEUR / ANIMAUX ========== */
   function upgradeHumanMeshes(game){
+    // Les personnages possèdent déjà des rigs animés gérés par le moteur.
+    // Les remplacer par des meshes statiques désynchronise le rig et peut
+    // masquer le corps d'origine : on conserve donc les meshes natifs.
     if(!game || game._rafHumansUpgraded) return;
     game._rafHumansUpgraded = true;
-
-    // Joueur
-    try{
-      if(game.player && game.player.mesh){
-        var old = game.player.mesh;
-        var conf = {
-          skin: (typeof PLAYER_PROFILE !== "undefined" && PLAYER_PROFILE.skin) || 0xc99a70,
-          shirt: (typeof PLAYER_PROFILE !== "undefined" && PLAYER_PROFILE.shirt) || 0x4a6a8a,
-          pants: (typeof PLAYER_PROFILE !== "undefined" && PLAYER_PROFILE.pants) || 0x3a3a48,
-          boot: (typeof PLAYER_PROFILE !== "undefined" && PLAYER_PROFILE.boot) || 0x2a1d14,
-          hair: (typeof PLAYER_PROFILE !== "undefined" && PLAYER_PROFILE.hair) || 0x2a1a10,
-          eye: (typeof PLAYER_PROFILE !== "undefined" && PLAYER_PROFILE.eye) || 0x1a1a1a
-        };
-        var neu = buildHeroHuman(conf);
-        // Conserver enfants armes/armures attaches si possible
-        var keep = [];
-        old.traverse(function(o){
-          if(o.userData && (o.userData.wtype || o.userData.rafArmor)) keep.push(o);
-        });
-        // Remplacer le groupe principal : on scale le nouveau dans le mesh joueur
-        // Approche soft : cacher anciennes parties low-poly grossieres si group structure connue
-        if(game.player.h && game.player.h.group){
-          // player uses h.group as mesh often
-        }
-        neu.position.copy(old.position);
-        // Attach as visual upgrade layer: hide old body parts by scale 0 is risky
-        // Instead add neu as child and hide non-weapon children of old
-        old.add(neu);
-        neu.position.set(0,0,0);
-        old.children.forEach(function(ch){
-          if(ch === neu) return;
-          if(ch.userData && (ch.userData.wtype || ch.userData.rafArmor || ch.userData.rafSheath)) return;
-          // dim old
-          ch.visible = false;
-        });
-        game.player._rafHumanMesh = neu;
-      }
-    }catch(e){ console.warn("[player mesh]", e); }
-
-    // PNJ non-monstres
-    (game.npcs || []).forEach(function(n){
-      if(!n.mesh || n._humanUp) return;
-      if(n.type === "checkpoint_guard" || n.type === "city_guard") return; // deja detailles
-      n._humanUp = true;
-      try{
-        var colors = {
-          villager: 0x7a5a3a, citizen: 0x4a6a8a, traveler: 0x5a6a4a,
-          guild_receptionist: 0x8a4a6a, tower_adventurer: 0x4a5a7a, guard: 0x6a7a8a
-        };
-        var neu = buildHeroHuman({
-          skin: 0xc99a70,
-          shirt: colors[n.type] || 0x5a6a5a,
-          pants: 0x3a3a48,
-          hair: 0x3a2a1a
-        });
-        var pos = n.mesh.position.clone();
-        var rot = n.mesh.rotation.y;
-        game.scene.remove(n.mesh);
-        neu.position.copy(pos);
-        neu.rotation.y = rot;
-        game.scene.add(neu);
-        n.mesh = neu;
-        n.x = pos.x; n.z = pos.z;
-      }catch(e){ console.warn(e); }
-    });
-
-    // Animaux critters
-    (game.rafCritters || []).forEach(function(c){
-      if(!c.mesh || c._styled) return;
-      c._styled = true;
-      try{
-        var kind = c.kind || c.mesh.userData.rafAnimal || "chicken";
-        var neu = buildStyledAnimal(kind);
-        var pos = c.mesh.position.clone();
-        game.scene.remove(c.mesh);
-        neu.position.copy(pos);
-        game.scene.add(neu);
-        c.mesh = neu;
-        neu.userData.wander = Math.random()*Math.PI*2;
-        neu.userData.spd = 0.35 + Math.random()*0.4;
-      }catch(e){}
-    });
+    console.info("[RAFORI] Rigs natifs conservés : aucun remplacement de mesh PNJ/joueur.");
   }
 
   /* Spawn quelques monstres communs proches des routes */
