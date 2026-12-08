@@ -1069,7 +1069,7 @@ body:has(#afSplash:not(.is-gone)) #studioIntro{visibility:hidden!important;point
 <div id="quitModal" class="modal-backdrop" hidden><div class="modal-card"><h2>Quitter ?</h2><p>Progression non sauvegardée perdue.</p><div class="btns"><button class="no" id="quitNo">Continuer</button><button class="yes" id="quitYes">Quitter</button></div></div></div>
 <div id="saveModal" class="modal-backdrop" hidden><div class="modal-card"><h2>💾 Sauvegarder ?</h2><div class="btns"><button class="no" id="saveNo">Non</button><button class="save yes" id="saveYes">Oui</button></div></div></div>
 <div id="backToMenuModal" class="modal-backdrop" hidden><div class="modal-card"><h2>Retour au menu</h2><p id="backToMenuTxt">Échap à nouveau pour quitter.</p><div class="btns"><button class="yes" id="backToMenuOk">Menu</button><button class="no" id="backToMenuQuit">Quitter</button></div></div></div>
-<div id="helpModal" class="modal-backdrop" hidden><div class="modal-card" style="text-align:left"><h2 style="text-align:center">? Aide</h2><div class="contact">📧 <a href="mailto:simplicegnankou11@gmail.com" style="color:#ff8a5c">simplicegnankou11@gmail.com</a></div><h3>Objectif</h3><p>Obtiens les 4 Sceaux, repousse les dragons, vaincs le Dragon Ancestral.</p><h3>Compétences</h3><p>Arbre de compétences et Analyse améliorable avec des points (K pour ouvrir).</p><h3>Portails</h3><p>Chaque tour possède un portail relié aux autres tours. Entre dans le portail, choisis ta destination et téléporte-toi.</p></div><div class="btns"><button class="yes" id="helpClose">Fermer</button></div></div>
+<div id="helpModal" class="modal-backdrop" hidden><div class="modal-card" style="text-align:left"><h2 style="text-align:center">? Aide</h2><div class="contact">📧 <a href="mailto:simplicegnankou11@gmail.com" style="color:#ff8a5c">simplicegnankou11@gmail.com</a></div><h3>Objectif</h3><p>Explorer un monde sauvage et découvrir les quatre territoires. Les objectifs narratifs seront réécrits.</p><h3>Compétences</h3><p>Arbre de compétences et Analyse améliorable avec des points (K pour ouvrir).</p><h3>Portails</h3><p>Chaque tour possède un portail relié aux autres tours. Entre dans le portail, choisis ta destination et téléporte-toi.</p></div><div class="btns"><button class="yes" id="helpClose">Fermer</button></div></div>
 <div id="endScreen" hidden><h1>VICTOIRE</h1><p class="sub">Le Dragon Ancestral est tombé.</p><div class="stats" id="endStats"></div><button id="endNGPlus">⚔ New Game +</button><button id="endContinue">Continuer</button></div>
 
 <div id="skillTooltip" role="tooltip" aria-live="polite"></div>
@@ -3227,12 +3227,12 @@ class RPG{
     return `<div class="mRow"><div class="mCol"><div class="mPanel"><h4>⚒️ Recettes de base</h4>${renderRecipes(RECIPES_BASIC,"craftBasic")}</div></div><div class="mCol"><div class="mPanel"><h4>🛠️ Table de craft</h4>${renderRecipes(RECIPES_TABLE,"craftTable")}</div></div><div class="mCol"><div class="mPanel"><h4>🔥 Fourneau</h4>${renderRecipes(RECIPES_FURNACE,"craftFurnace")}</div></div></div>`;
   }
   tab_world(st,p){
-    const now=Date.now();const dungeons=this.g.dungeons||[];const actives=dungeons.filter(d=>d.isActive());const respawn=dungeons.filter(d=>!d.isActive());const notifs=this.notifications.slice(0,12);
-    const notifHTML=notifs.length?notifs.map(n=>`<div class="notif ${n.type||"info"}">${n.text}<time>${new Date(n.time).toLocaleTimeString()}</time></div>`).join(""):`<p style="font-size:12px;color:#6a7a7a;margin:0">Aucune notification.</p>`;
-    const dgHTML=actives.length?actives.map(d=>`<div class="eq"><span class="ic">🏰</span><span class="nm"><b>${d.name}</b><small>Niv ${d.levelReq}+ · ${d.tierName}</small></span></div>`).join(""):`<p style="font-size:12px;color:#6a7a7a;margin:0">Aucun donjon actif.</p>`;
-    const reHTML=respawn.length?respawn.map(d=>`<div class="eq" style="opacity:.6"><span class="ic">⏳</span><span class="nm"><b>${d.name}</b><small>Réapparition dans ${Math.ceil((d.respawnAt-now)/1000)}s</small></span></div>`).join(""):``;
-    const cavesHTML=(this.g.caves||[]).slice(0,6).map(c=>`<div class="eq"><span class="ic">🕳</span><span class="nm"><b>${c.name}</b><small>${Math.round(Math.hypot(c.x-p.x,c.z-p.z))} m</small></span></div>`).join("")||`<p style="font-size:12px;color:#6a7a7a;margin:0">Aucune grotte.</p>`;
-    return `<div class="mRow"><div class="mCol"><div class="mPanel"><h4>📢 Notifications</h4>${notifHTML}</div></div><div class="mCol"><div class="mPanel"><h4>🏰 Donjons actifs (${actives.length})</h4>${dgHTML}${reHTML?`<h4 style="margin-top:12px">⏳ En reconstruction</h4>${reHTML}`:""}</div><div class="mPanel"><h4>🕳 Grottes proches</h4>${cavesHTML}</div></div><div class="mCol"><div class="mPanel"><h4>🌍 Positions</h4><div class="eq"><span class="ic">📍</span><span class="nm"><b>Ta position</b><small>x ${Math.round(p.x)} · z ${Math.round(p.z)}</small></span></div><div class="eq"><span class="ic">🌳</span><span class="nm"><b>Lyndrasile</b><small>${Math.round(Math.hypot(LYNDRASILE.x-p.x,LYNDRASILE.z-p.z))} m</small></span></div>${Object.entries(CAPITALS).map(([race,cap])=>`<div class="eq"><span class="ic">${PEOPLES[race].i}</span><span class="nm"><b>${cap.name}</b><small>${Math.round(Math.hypot(cap.x-p.x,cap.z-p.z))} m · Gardien : ${cap.guardian} (Niv ${cap.guardianLevel})</small></span></div>`).join("")}</div></div></div>`;
+    const active=(this.g.dungeons||[]).filter(d=>d.isActive());
+    const caves=(this.g.caves||[]);
+    const rows=Object.values(CAPITALS).map(c=>`<div class="eq"><span class="ic">${c.emblem}</span><span class="nm"><b>${c.name}</b><small>Territoire délimité · aucun établissement</small></span></div>`).join("");
+    const caveRows=caves.map(c=>`<div class="eq"><span class="ic">🕳️</span><span class="nm"><b>${c.name}</b><small>${Math.round(Math.hypot(c.x-p.x,c.z-p.z))} m</small></span></div>`).join("")||"<p>Aucune grotte connue.</p>";
+    const dungeonRows=active.map(d=>`<div class="eq"><span class="ic">🏰</span><span class="nm"><b>${d.name}</b><small>Niveau ${d.levelReq} · ${d.tierName}</small></span></div>`).join("")||"<p>Aucun donjon actif.</p>";
+    return `<div class="mRow"><div class="mCol"><div class="mPanel"><h4>📍 Position du joueur</h4><p>x ${Math.round(p.x)} · z ${Math.round(p.z)}</p><p>Le monde est actuellement inhabité : aucun village, aucune ville et aucun PNJ.</p></div><div class="mPanel"><h4>🗺️ Quatre territoires</h4>${rows}</div></div><div class="mCol"><div class="mPanel"><h4>🕳️ Grottes présentes</h4>${caveRows}</div><div class="mPanel"><h4>🏰 Donjons présents</h4>${dungeonRows}</div></div></div>`;
   }
   tab_quests(st,p){
     const active=this.quests.filter(q=>!q.done),done=this.quests.filter(q=>q.done);
@@ -4967,7 +4967,7 @@ class Game{
     if(!this.guardianArena&&!this.ancestralFight)for(const race of Object.keys(CAPITALS)){const cap=this.capitals[race];if(!cap||cap.guardianDefeated)continue;if(Math.hypot(cap.x-p.x,cap.z-p.z)<25)return{label:`⚔ Affronter ${cap.guardianName} (Niv ${cap.guardianLevel})`,run:()=>this.challengeGuardian(race)};}
     for(const dg of this.dungeons)if(Math.hypot(dg.x-p.x,dg.z-p.z)<4){if(!dg.isActive())return{label:`⛔ ${dg.name} (réapparition)`,run:()=>this.rpg.toast("Ce donjon se reconstruit...")};if(this.rpg.level<dg.levelReq)return{label:`⛔ Niv ${dg.levelReq}+ requis`,run:()=>this.rpg.toast(`Niveau ${dg.levelReq} requis`)};return{label:`Entrer — ${dg.name}`,run:()=>this.enterDungeon(dg)};}
     for(const cv of this.caves)if(Math.hypot(cv.x-p.x,cv.z-p.z)<3.5)return{label:`🕳 ${cv.name}`,run:()=>this.enterCave(cv)};
-    if(Math.hypot(LYNDRASILE.x-p.x,LYNDRASILE.z-p.z)<25){if(this.rpg.seals.length>=4&&!this.rpg.dragonAncestralDefeated)return{label:"🐉 DRAGON ANCESTRAL",run:()=>this.challengeAncestral()};return{label:"🌳 Lyndrasile",run:()=>this.lyndrasileDialog()};}
+    /* Ancien arbre-lore et son interaction retirés du monde. */
     const S=CONFIG.chunkSize,cx=Math.floor(p.x/S),cz=Math.floor(p.z/S),now=Date.now();
     for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const ch=this.world.chunks.get((cx+i)+","+(cz+j));if(!ch)continue;
       for(const o of ch.colliders){
@@ -5790,7 +5790,7 @@ window.addEventListener("load",()=>{
   `;document.head.appendChild(style);
   const btn=document.createElement('button');btn.id='rafObjectiveBtn';btn.style.display=(document.body.classList.contains("intro-active")||!document.getElementById("studioIntro")?.hidden)?"none":"";btn.title='Objectifs de la légende';btn.textContent='🎯';btn.setAttribute('aria-label','Objectifs de la légende');
   const panel=document.createElement('div');panel.id='rafObjectivePanel';panel.hidden=true;
-  panel.innerHTML='<button id="rafObjClose">Fermer</button><h3>🎯 Objectif principal</h3><p>Réunir les quatre Sceaux, puis vaincre le Dragon Ancestral pour libérer l’Horizon.</p><div id="rafObjectiveList"></div><p style="color:#c5c9c7;font-size:11px">Les objectifs se mettent à jour pendant l’aventure.</p>';
+  panel.innerHTML='<button id="rafObjClose">Fermer</button><h3>🎯 Objectif principal</h3><p>Explorer le monde sauvage et progresser pendant que l'histoire des quatre peuples est reconstruite.</p><div id="rafObjectiveList"></div><p style="color:#c5c9c7;font-size:11px">Les objectifs se mettent à jour pendant l’aventure.</p>';
   const hint=document.createElement('div');hint.id='rafChestHint';hint.textContent='Appuie sur F pour ouvrir le coffre';
   document.body.append(btn,panel,hint);
   const creationScreenIds=['studioIntro','create','avatarConfirm','raceChoice','skillsBase','rafPrologue'];
@@ -5810,8 +5810,8 @@ window.addEventListener("load",()=>{
   function refreshObjectives(){const g=window.__game;if(!g||!g.rpg)return;const r=g.rpg;const seals=(r.seals||[]).length;const list=[
     ['Explorer le monde et atteindre le rang D',rankOf(r)!=='E'],
     [`Terminer des donjons (${r.dungeons||0})`,(r.dungeons||0)>0],
-    [`Réunir les quatre Sceaux (${seals}/4)`,seals>=4],
-    ['Vaincre le Dragon Ancestral',!!r.dragonAncestralDefeated]
+    ['Explorer les quatre territoires',true],
+    ['Découvrir les grottes et les donjons',((g.dungeons||[]).length+(g.caves||[]).length)>0]
   ];panel.querySelector('#rafObjectiveList').innerHTML=list.map(([t,d])=>`<div class="obj ${d?'done':''}">${d?'✓':'○'} ${t}</div>`).join('');}
   window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)panel.hidden=true;});
   // Equipement de rang généré pour les coffres E → SSS.
@@ -6445,9 +6445,9 @@ window.addEventListener("load",()=>{
       document.body.appendChild(el);
     }
     const slides=[
-      {title:"Horizon s'éveille", html:`<div class="scene"><div class="hero">🛡️</div><div class="gob">👹</div><div class="seal">🔮</div></div><p>Il y a longtemps, quatre peuples scellèrent la paix avec quatre Sceaux. Aujourd'hui, l'ombre du Dragon Ancestral frôle à nouveau les plaines…</p><p>Tu es l'étincelle que la prophétie attendait.</p>`},
-      {title:"Ce que tu dois faire", html:`<p>1. Explore les <b>villages</b> (palissades, une seule entrée) et parle aux habitants.</p><p>2. Rejoins une <b>ville</b> : murailles, gardes, magasins, Guilde des aventuriers.</p><p>3. Accepte des quêtes locales, puis vise les <b>quatre Sceaux</b>.</p><p>4. Les <b>donjons</b> sont des mondes alternatifs. Mourir te renvoie à l'entrée avec une pénalité.</p>`},
-      {title:"Survivre sur la route", html:`<p>Les chemins entre les cités sont fréquentés par des <b>voyageurs</b>… et des <b>bandits en groupe</b> (3–4, avec un chef plus fort).</p><p>Tu peux <b>nager</b> dans les lacs et rivières. Les animaux sauvages fuient ou chassent selon l'espèce et l'heure.</p><p>Dans les tours : labyrinthes, pièges, ressources uniques (herbes & minerais de tour).</p>`},
+      {title:"Un monde vierge", html:`<div class="scene"><div class="hero">🛡️</div><div class="gob">🌲</div><div class="seal">🗺️</div></div><p>Le monde est sauvage et inhabité. Les quatre peuples possèdent chacun un territoire, mais aucune ville, aucun village et aucun personnage ne sont encore installés.</p><p>Leur histoire sera reconstruite sans reprendre les anciennes légendes.</p>`},
+      {title:"Explorer les territoires", html:`<p>1. Découvre les quatre territoires et leurs frontières sur la carte.</p><p>2. Explore les forêts, les vallées, les grottes et les montagnes.</p><p>3. Récolte des ressources et prépare ton équipement.</p><p>4. Les villages, les villes, les bâtiments et les PNJ seront reconstruits progressivement.</p>`},
+      {title:"Survivre dans la nature", html:`<p>Tu peux nager dans les lacs et les rivières.</p><p>Les animaux sauvages se déplacent selon leur espèce et l'heure.</p><p>Les montagnes abritent des forêts sur leurs versants, des falaises rocheuses et des sommets exposés.</p>`},
       {title:"Contrôles essentiels", html:`<p><b>ZQSD / Flèches</b> — déplacer · <b>Souris</b> — regarder</p><p><b>E</b> — attaquer · <b>F</b> — interagir / parler / ouvrir</p><p><b>Espace</b> — sauter (ou remonter en nageant)</p><p>Les dialogues apparaissent <b>en bas au centre</b>. Appuie sur Continuer si le texte est long.</p>`}
     ];
     let i=0;
@@ -17251,30 +17251,7 @@ function install(g){if(!g||!g.player||!g.rpg||g._rafV813Systems)return false;g._
 let tries=0;const timer=setInterval(()=>{const g=window.__game;if(g&&install(g))clearInterval(timer);if(++tries>90)clearInterval(timer);},350);
 })();
 </script>
-<script>
-/* RAFORI V32.9 — monde sauvage, territoires et remise à zéro du vieux canon */
-(function(){
-  "use strict";
-  if(typeof Game!=="undefined"){
-    Game.prototype.buildTowerSites=function(){this._towerSites=[];this.towerPortals=[];};
-    Game.prototype.buildLyndrasile=function(){this.lyndrasileGroup=null;};
-    Game.prototype.spawnNpcs=function(){this.npcs=[];this.cityGuards=[];this.npcMap=new Map();};
-    Game.prototype.buildTownHall=function(){this.townHall=null;};
-    Game.prototype.spawnNationDungeons=function(){this.dungeons=[];};
-    Game.prototype.rafSpawnSettlementLife=function(){this.bandits=[];this.travelers=[];this.villageNpcs=[];this.npcs=[];return 0;};
-  }
-  if(typeof RPG!=="undefined"&&RPG.prototype){RPG.prototype.updateSealHud=function(){};}
-  if(window.RAFORI_ECOLOGY){window.RAFORI_ECOLOGY.updateResidents=function(g){if(g){g.npcs=[];g.cityGuards=[];}};window.RAFORI_ECOLOGY.updatePopulation=function(dt,g){if(g){g.npcs=[];g.cityGuards=[];}};}
-  if(typeof RPG!=="undefined"&&RPG.prototype){
-    const oldLoad=RPG.prototype.load;
-    if(oldLoad&&!RPG.prototype._rafLoreLoadWrapped){
-      RPG.prototype._rafLoreLoadWrapped=true;
-      RPG.prototype.load=function(){const out=oldLoad.apply(this,arguments);this.quests=(this.quests||[]).filter(q=>["q_first_blood","q_gather_wood","q_craft_sword","q_dungeon"].includes(q.id)||!!q.dynamic);this.seals=[];this.dragonAncestralDefeated=false;return out;};
-    }
-  }
-  window.RAFORI_WORLD_RESET={version:"32.9.0",civilizationsRemoved:true,npcsRemoved:true,towersRemoved:true,oldCampaignRemoved:true,territories:["humain","elfe","nain","semi"]};
-})();
-</script>
+
 </body>
 </html><script>
 /* ============================================================
@@ -19115,5 +19092,37 @@ let tries=0;const timer=setInterval(()=>{const g=window.__game;if(g&&install(g))
   }catch(_){}
 
   console.info("[RAFORI V32.9.0] Continent unique, relief renforcé, 22 végétaux, 5 animaux magiques et magie nocturne activés.");
+})();
+</script>
+<script>
+/* RAFORI V32.9 — monde sauvage, territoires et remise à zéro du vieux canon */
+(function(){
+  "use strict";
+  if(typeof Game!=="undefined"){
+    Game.prototype.buildTowerSites=function(){this._towerSites=[];this.towerPortals=[];};
+    Game.prototype.buildLyndrasile=function(){this.lyndrasileGroup=null;};
+    Game.prototype.spawnNpcs=function(){this.npcs=[];this.cityGuards=[];this.npcMap=new Map();};
+    Game.prototype.buildTownHall=function(){this.townHall=null;};
+    Game.prototype.spawnNationDungeons=function(){this.dungeons=[];};
+    Game.prototype.rafSpawnSettlementLife=function(){this.bandits=[];this.travelers=[];this.villageNpcs=[];this.npcs=[];return 0;};
+    Game.prototype.rafBuildCapitalCity=function(){return null;};
+    Game.prototype.spawnTowerAdventurers=function(){return 0;};
+    Game.prototype.lyndrasileDialog=function(){return false;};
+    Game.prototype.applyRaceSpawn=function(){const c=CAPITALS[PLAYER_PROFILE.people]||CAPITALS.humain;const a=Math.random()*Math.PI*2,r=35+Math.random()*65,x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r;this.player.position.set(x,heightAt(x,z),z);this.cam.yaw=Math.PI;};
+  }
+  if(typeof RPG!=="undefined"&&RPG.prototype){
+    RPG.prototype.updateSealHud=function(){};
+    RPG.prototype.rafEnsureStoryQuests=function(){this.quests=(this.quests||[]).filter(q=>["q_first_blood","q_gather_wood","q_craft_sword","q_dungeon"].includes(q.id)||!!q.dynamic);return false;};
+    RPG.prototype.generateQuest=function(){const lvl=this.level||1;const pool=[{title:"Chasse sauvage",desc:"Vaincre 6 créatures",type:"kill",target:6,reward:{xp:30+lvl*8,gold:20+lvl*4}},{title:"Récolte de ressources",desc:"Récolter 12 ressources",type:"gather",target:12,reward:{xp:25+lvl*7,gold:18+lvl*4}},{title:"Artisanat",desc:"Fabriquer 2 objets",type:"craft",target:2,reward:{xp:35+lvl*8,gold:25+lvl*5}},{title:"Exploration",desc:"Découvrir un donjon",type:"dungeon",target:1,reward:{xp:45+lvl*9,gold:30+lvl*5}}];const q=pool[Math.floor(Math.random()*pool.length)];return{...q,id:"wild_"+Date.now().toString(36)+"_"+Math.floor(Math.random()*9999),progress:0,done:false,dynamic:true};};
+  }
+  if(window.RAFORI_ECOLOGY){window.RAFORI_ECOLOGY.updateResidents=function(g){if(g){g.npcs=[];g.cityGuards=[];}};window.RAFORI_ECOLOGY.updatePopulation=function(dt,g){if(g){g.npcs=[];g.cityGuards=[];}};}
+  if(typeof RPG!=="undefined"&&RPG.prototype){
+    const oldLoad=RPG.prototype.load;
+    if(oldLoad&&!RPG.prototype._rafLoreLoadWrapped){
+      RPG.prototype._rafLoreLoadWrapped=true;
+      RPG.prototype.load=function(){const out=oldLoad.apply(this,arguments);this.quests=(this.quests||[]).filter(q=>["q_first_blood","q_gather_wood","q_craft_sword","q_dungeon"].includes(q.id)||!!q.dynamic);this.seals=[];this.dragonAncestralDefeated=false;return out;};
+    }
+  }
+  window.RAFORI_WORLD_RESET={version:"32.9.0",civilizationsRemoved:true,npcsRemoved:true,towersRemoved:true,oldCampaignRemoved:true,territories:["humain","elfe","nain","semi"]};
 })();
 </script>
