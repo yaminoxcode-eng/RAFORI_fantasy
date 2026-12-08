@@ -1511,17 +1511,24 @@ class Chunk{
     herbMesh.instanceMatrix.needsUpdate=true;if(herbMesh.instanceColor)herbMesh.instanceColor.needsUpdate=true;
     herbs.forEach((t,i)=>this.colliders.push({x:t.x,z:t.z,r:0.3,k:"herb",kindName:"Herbe médicinale",id:`herb:${t.x.toFixed(2)}:${t.z.toFixed(2)}`,hits:0,visuals:[{mesh:herbMesh,index:i,matrix:bm(herbMesh,i)}]}));
     // Massifs de petites fleurs sauvages : variation de couleur et densité sans objets individuels coûteux.
-    const flowerSites=[];for(let i=0;i<44;i++){const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z),zone=zoneAt(x,z);if(y>W+0.8&&y<18&&(zone==="meadow"||zone==="forest"||zone==="plains")&&free(x,z))flowerSites.push({x,y,z,s:0.55+rng()*0.65,rot:rng()*6.28,c:[0xffe8a1,0xff8eb7,0xc6b3ff,0xffffff,0xffb96a][Math.floor(rng()*5)]});}
+    const flora=[
+      {n:"Fleur de lune",zones:["forest"],c:0xc6b3ff,s:1.05},{n:"Rose des brumes",zones:["marsh"],c:0x9bdde0,s:0.9},
+      {n:"Chardon solaire",zones:["meadow","plains"],c:0xffb52e,s:0.82},{n:"Anémone des neiges",zones:["taiga"],c:0xe9f5ff,s:0.92},
+      {n:"Épine des dunes",zones:["desert"],c:0xd9a45b,s:0.68},{n:"Lanterne des marais",zones:["marsh"],c:0x8be08b,s:1.12},
+      {n:"Fougère de fer",zones:["rocky"],c:0x849b82,s:0.76},{n:"Pousse cristalline",zones:["crystal"],c:0x8edcff,s:1.18},
+      {n:"Fleur de braise",zones:["volcanic"],c:0xff6845,s:0.86},{n:"Clochette des bois",zones:["forest","meadow"],c:0xff8eb7,s:1.0}
+    ];
+    const flowerSites=[];for(let i=0;i<62;i++){const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z),zone=zoneAt(x,z),species=flora[Math.floor(rng()*flora.length)];if(y>W+0.8&&y<24&&species.zones.includes(zone)&&free(x,z))flowerSites.push({x,y,z,s:(0.48+rng()*0.68)*species.s,rot:rng()*6.28,c:species.c,kind:species.n});}
     if(flowerSites.length){const stemMat=new THREE.MeshStandardMaterial({color:0x4f8b3c,roughness:0.9}),petalMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.72,emissive:0x171020,emissiveIntensity:0.12});const stems=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.012,0.018,0.22,5),stemMat,flowerSites.length),petals=new THREE.InstancedMesh(new THREE.SphereGeometry(0.065,6,5),petalMat,flowerSites.length);stems.count=petals.count=flowerSites.length;stems.frustumCulled=petals.frustumCulled=false;flowerSites.forEach((f,i)=>{placeInst(stems,i,f.x,f.y+0.11*f.s,f.z, f.s,f.s,f.s,f.rot);placeInst(petals,i,f.x,f.y+0.23*f.s,f.z, f.s,f.s*0.72,f.s,f.rot,f.c);});stems.instanceMatrix.needsUpdate=petals.instanceMatrix.needsUpdate=true;this.group.add(stems,petals);this.parts.push(stems,petals);}
     for(let i=0;i<4;i++){const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z),zone=zoneAt(x,z);if((zone==="crystal"||zone==="rocky")&&y>W+1&&free(x,z)){const crystal=new THREE.Mesh(sh.crystalGeo,sh.crystalMat);crystal.position.set(x,y,z);crystal.rotation.y=(x*12.9898+z*78.233)%6.28;crystal.scale.setScalar(0.9+Math.abs((x*3.7+z*1.3)%1)*0.6);this.group.add(crystal);this.colliders.push({x,z,r:0.4,k:"manacrystal",kindName:"Cristal de mana",id:`mc:${x.toFixed(2)}:${z.toFixed(2)}`,hits:0,visuals:[]});}}
     const rg=mulberry32((cx*83492791)^(cz*2971215073)^CONFIG.seed^0x5bd1);
-    const grassL=[],flowL=[],FPAL=[0xffffff,0xffd84a,0xff6f91,0xb38cff,0xff9a3d];
+    const grassL=[],flowL=[],FPAL=[0xffffff,0xffd84a,0xff6f91,0xb38cff,0xff9a3d,0x9bdde0,0x8be08b,0x849b82,0x8edcff,0xff6845];
     for(let i=0;i<70;i++){
       const x=ox+rg()*S,z=oz+rg()*S,y=heightAt(x,z),zn=zoneAt(x,z),s=0.7+rg()*0.9,rot=rg()*6.28,pf=rg(),pc=rg();
       if(y<=W+1.4||y>26||!free(x,z)||zn==="desert"||zn==="crystal"||zn==="volcanic"||zn==="rocky")continue;
       const col2=new THREE.Color(zn==="forest"?0x8ee070:zn==="taiga"?0x7ac090:zn==="marsh"?0x80d090:0xd8f088).offsetHSL((rg()-0.5)*0.05,0,(rg()-0.5)*0.1);
       grassL.push({x,y,z,s,rot,col:col2});
-      if(pf<0.14&&zn!=="forest"&&zn!=="taiga"&&zn!=="marsh")flowL.push({x:x+0.4,y:heightAt(x+0.4,z),z,rot,s:0.8+pc*0.5,col:FPAL[Math.floor(pc*FPAL.length)%FPAL.length]});
+      if(pf<0.18&&(zn==="meadow"||zn==="plains"||zn==="forest"||zn==="taiga"||zn==="marsh"))flowL.push({x:x+0.4,y:heightAt(x+0.4,z),z,rot,s:0.65+pc*0.75,col:FPAL[Math.floor(pc*FPAL.length)%FPAL.length]});
     }
     const gm=mk(sh.grassGeo,sh.grassMat,grassL.length);grassL.forEach((t,i)=>placeInst(gm,i,t.x,t.y-0.03,t.z,t.s,t.s,t.s,t.rot,t.col));
     gm.instanceMatrix.needsUpdate=true;gm.instanceColor.needsUpdate=true;
