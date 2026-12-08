@@ -600,6 +600,7 @@ body.menu-open #rafMobileTopBtns{display:none!important;}
       <button class="mTab" data-tab="quests">📜 Quêtes</button>
       <button class="mTab" data-tab="spells">🔮 Sorts</button>
       <button class="mTab" data-tab="skills">🧠 Compét.</button>
+      <button class="mTab" data-tab="professions">🧰 Métiers</button>
       <button class="mTab" data-tab="shop">🛍️ Boutique</button>
       <button class="mTab" data-tab="options">⚙️ Options</button>
     </nav>
@@ -945,6 +946,17 @@ const BASE_SKILLS=[
   {id:"base_heal",name:"Soin",icon:"💚",desc:"Restaure des PV.",group:"magic",always:true}
 ];
 const SKILL_GROUPS=[{id:"combat",n:"Combat",icon:"⚔️"},{id:"magic",n:"Magie",icon:"🔮"},{id:"survival",n:"Survie",icon:"🛡️"},{id:"explore",n:"Exploration",icon:"🧭"},{id:"craft",n:"Artisanat",icon:"⚒️"},{id:"social",n:"Social",icon:"👥"}];
+const PROFESSION_CATALOG={
+  artisan:{name:"Artisan",icon:"🪚",desc:"Métier de départ : fabrique les objets simples et travaille les matériaux courants.",actions:["craft","gather"],skills:["Assemblage","Réparation","Fabrication simple"],starter:true},
+  blacksmith:{name:"Forgeron",icon:"⚒️",desc:"Forge armes, outils et pièces d'armure à partir de minerais et de lingots.",actions:["smelt","forge"],skills:["Fonte","Forge d'armes","Renforcement"]},
+  alchemist:{name:"Alchimiste",icon:"⚗️",desc:"Prépare potions, antidotes, élixirs et produits magiques.",actions:["brew","gather"],skills:["Distillation","Antidotes","Élixirs"]},
+  cook:{name:"Cuisinier",icon:"🍲",desc:"Transforme viandes, poissons et récoltes en repas aux effets variés.",actions:["cook","gather"],skills:["Préparation","Cuisine nourrissante","Recettes rares"]},
+  herbalist:{name:"Herboriste",icon:"🌿",desc:"Identifie et récolte les plantes, fleurs et ingrédients médicinaux.",actions:["herb","gather"],skills:["Identification","Récolte délicate","Remèdes"]},
+  hunter:{name:"Chasseur",icon:"🏹",desc:"Suit les créatures, pose des pièges et récupère peaux, viandes et trophées.",actions:["hunt","kill"],skills:["Pistage","Piégeage","Dépeçage"]},
+  miner:{name:"Mineur",icon:"⛏️",desc:"Extrait pierres, minerais et cristaux dans les gisements.",actions:["mine","gather"],skills:["Prospection","Extraction","Veines rares"]},
+  tailor:{name:"Tailleur",icon:"🧵",desc:"Confectionne vêtements, sacs et protections souples.",actions:["sew","craft"],skills:["Couture","Renfort textile","Équipement"]},
+  enchanter:{name:"Enchanteur",icon:"✨",desc:"Inscrit des runes et améliore les propriétés magiques des objets.",actions:["enchant","craft"],skills:["Runes","Imprégnation","Enchantement avancé"]}
+};
 function buildSkills(){
   const S=[];
   const add=(id,name,desc,group,act,count,icon,effect)=>{S.push({id,name,desc,group,unlockAction:act,unlockCount:count,icon:icon||"✨",effect:effect||null});};
@@ -2021,7 +2033,7 @@ class RPG{
     this.baseSkill=null;this.unlockedSkills={};this.skillProgress={};this.skillEffects={atk:0,def:0,spd:0,hp:0,mp:0};
     this.analysis={level:1,xp:0,xpMax:10};
     this.menuTab="stats";this.menuOpen=false;
-    this.notifications=[];this.quests=[];this.campaignIntroSeen=false;
+    this.notifications=[];this.quests=[];this.campaignIntroSeen=false;this.activeProfession="artisan";this.professionMastery={artisan:0};this.prologue={stage:0,objectFound:false,goblinKills:0,optionalVillageJobs:0,bossSummoned:false,bossDefeated:false,completed:false};
     this.unlockedSkills["analysis"]=true;
     this.inv[0]={id:"dagger_wood",q:1};this.add("potion");this.add("potion");this.add("bread");
     this._initQuests();
@@ -2177,7 +2189,7 @@ class RPG{
     if(g.dungeonRun||g.caveRun||g.guardianArena||g.ancestralFight){if(!silent)this.toast("💾 Sauvegarde impossible en combat/donjon");return false;}
     try{
       const p=g.player.position;
-      const data={version:CONFIG.saveVersion,profile:{...PLAYER_PROFILE},rpg:{level:this.level,xp:this.xp,gold:this.gold,skillPoints:this.skillPoints||0,spellRanks:this.spellRanks||{},kills:this.kills,dungeons:this.dungeons,mp:this.mp,classes:this.classes,known:this.known,slots:this.slots,equip:this.equip,tool:this.tool,inv:this.inv,seals:this.seals,dragonAttacks:this.dragonAttacks,dragonAncestralDefeated:this.dragonAncestralDefeated,ngPlus:this.ngPlus,baseSkill:this.baseSkill,unlockedSkills:this.unlockedSkills,skillProgress:this.skillProgress,skillEffects:this.skillEffects,analysis:this.analysis,quests:this.quests,campaignIntroSeen:this.campaignIntroSeen,notifications:this.notifications.slice(0,10)},player:{x:(g.interior?g.interior.returnPos.x:p.x),y:(g.interior?g.interior.returnPos.y:p.y),z:(g.interior?g.interior.returnPos.z:p.z),hp:g.player.hp,facing:g.player.facing},camera:{yaw:(g.interior?g.interior.returnYaw:g.cam.yaw),dist:g.cam.dist},waypoint:g.waypoint,depleted:Array.from(g.depleted.entries()),reputation:REPUTATION,capitalSeals:Object.keys(CAPITALS).reduce((o,r)=>{o[r]=g.capitals[r]&&g.capitals[r].guardianDefeated||false;return o;},{})};
+      const data={version:CONFIG.saveVersion,profile:{...PLAYER_PROFILE},rpg:{level:this.level,xp:this.xp,gold:this.gold,skillPoints:this.skillPoints||0,spellRanks:this.spellRanks||{},kills:this.kills,dungeons:this.dungeons,mp:this.mp,classes:this.classes,known:this.known,slots:this.slots,equip:this.equip,tool:this.tool,inv:this.inv,seals:this.seals,dragonAttacks:this.dragonAttacks,dragonAncestralDefeated:this.dragonAncestralDefeated,ngPlus:this.ngPlus,baseSkill:this.baseSkill,unlockedSkills:this.unlockedSkills,skillProgress:this.skillProgress,skillEffects:this.skillEffects,analysis:this.analysis,quests:this.quests,campaignIntroSeen:this.campaignIntroSeen,activeProfession:this.activeProfession,professionMastery:this.professionMastery,prologue:this.prologue,notifications:this.notifications.slice(0,10)},player:{x:(g.interior?g.interior.returnPos.x:p.x),y:(g.interior?g.interior.returnPos.y:p.y),z:(g.interior?g.interior.returnPos.z:p.z),hp:g.player.hp,facing:g.player.facing},camera:{yaw:(g.interior?g.interior.returnYaw:g.cam.yaw),dist:g.cam.dist},waypoint:g.waypoint,depleted:Array.from(g.depleted.entries()),reputation:REPUTATION,capitalSeals:Object.keys(CAPITALS).reduce((o,r)=>{o[r]=g.capitals[r]&&g.capitals[r].guardianDefeated||false;return o;},{})};
       const encoded=encryptSave(data);
       // ✅ BUG FIX #10 : try/catch autour de setItem pour éviter QuotaExceededError
       try{const prev=localStorage.getItem(CONFIG.saveKey);if(prev)localStorage.setItem(CONFIG.saveKey+"_backup",prev);localStorage.setItem(CONFIG.saveKey,encoded);}
@@ -2196,7 +2208,7 @@ class RPG{
       if(d.version!==CONFIG.saveVersion){console.warn("[load] conversion",d.version,"→",CONFIG.saveVersion);d.version=CONFIG.saveVersion;}
       Object.assign(PLAYER_PROFILE,d.profile||{});
       const r=d.rpg;
-      for(const k of["level","xp","gold","skillPoints","spellRanks","kills","dungeons","mp","classes","known","slots","equip","tool","seals","dragonAttacks","dragonAncestralDefeated","ngPlus","baseSkill","unlockedSkills","skillProgress","skillEffects","analysis","quests","campaignIntroSeen","notifications"])if(r[k]!==undefined)this[k]=r[k];
+      for(const k of["level","xp","gold","skillPoints","spellRanks","kills","dungeons","mp","classes","known","slots","equip","tool","seals","dragonAttacks","dragonAncestralDefeated","ngPlus","baseSkill","unlockedSkills","skillProgress","skillEffects","analysis","quests","campaignIntroSeen","activeProfession","professionMastery","prologue","notifications"])if(r[k]!==undefined)this[k]=r[k];
       if(Array.isArray(r.inv)&&r.inv.length>=20&&r.inv.length<=50)this.inv=r.inv;
       const g=this.g;
       g.player.position.set(Number(d.player.x)||0,Number.isFinite(d.player.y)?d.player.y:heightAt(0,0),Number(d.player.z)||0);
@@ -2226,11 +2238,36 @@ class RPG{
   renderMenu(){
     $("mTabs").querySelectorAll(".mTab").forEach(t=>t.classList.toggle("on",t.dataset.tab===this.menuTab));
     $("mLvl").textContent=`Niv ${this.level} · ${this.gold} or`;
-    const titles={stats:"📊 Statistiques",bag:"🎒 Sac & Équipement",craft:"⚒️ Artisanat",world:"🌍 Monde",quests:"📜 Quêtes",options:"⚙️ Options",skills:"📜 Compétences",spells:"🔮 Sorts",shop:"🛍️ Boutique"};
+    const titles={stats:"📊 Statistiques",bag:"🎒 Sac & Équipement",craft:"⚒️ Artisanat",world:"🌍 Monde",quests:"📜 Quêtes",options:"⚙️ Options",skills:"📜 Compétences",professions:"🧰 Métiers",spells:"🔮 Sorts",shop:"🛍️ Boutique"};
     $("mTitle").innerHTML=`${titles[this.menuTab]||"Menu"}<small>${PLAYER_PROFILE.name} · ${PEOPLES[PLAYER_PROFILE.people].n}</small>`;
     const fn=this["tab_"+this.menuTab];
     $("mBody").innerHTML=fn?fn.call(this,this.st,this.g.player):`<p>Onglet inconnu : ${this.menuTab}</p>`;
     if(this.menuTab==="bag")setTimeout(()=>this._renderBag3D(),50);
+  }
+  tab_professions(){
+    const active=this.activeProfession||"artisan";
+    const rank=x=>Math.floor((this.professionMastery&&this.professionMastery[x]||0)/100)+1;
+    return `<div class="mPanel">
+      <h3 style="margin-top:0">🧰 Métiers et maîtrises</h3>
+      <p>Un métier est une voie de fabrication ou de récolte. Ses techniques sont des compétences propres au métier : elles ne remplacent pas les compétences générales de combat, de magie, de survie ou d'exploration.</p>
+      <div style="padding:12px;border:1px solid #c69a45;border-radius:10px;margin:10px 0;background:rgba(198,154,69,.1)">
+        <b>Métier actuel : ${PROFESSION_CATALOG[active]?.icon||"🧰"} ${PROFESSION_CATALOG[active]?.name||"Artisan"}</b>
+        <div style="font-size:12px;margin-top:5px">Maîtrise : niveau ${rank(active)} · ${this.professionMastery?.[active]||0} points</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px">
+      ${Object.entries(PROFESSION_CATALOG).map(([id,p])=>{
+        const unlocked=id==="artisan"||!!(this.unlockedProfessions&&this.unlockedProfessions[id]);
+        const selected=active===id;
+        return `<article style="border:1px solid ${selected?"#c69a45":"rgba(120,110,90,.25)"};border-radius:10px;padding:11px;background:rgba(120,110,90,.06)">
+          <div style="font-size:22px">${p.icon} <b>${p.name}</b></div>
+          <p style="font-size:12px;min-height:48px">${p.desc}</p>
+          <small>Techniques : ${p.skills.join(" · ")}</small>
+          <div style="margin-top:9px;font-weight:700;color:${unlocked?"#4c956c":"#9b7770"}">${selected?"✓ Métier actif":unlocked?"Disponible":"🔒 À découvrir en jeu"}</div>
+        </article>`;
+      }).join("")}
+      </div>
+      <p style="font-size:12px;margin-top:12px">Pour le moment, seul le métier d'Artisan est disponible au départ. Les autres métiers seront appris auprès des maîtres et ateliers du monde. Les compétences générales restent dans l'onglet « Compétences ».</p>
+    </div>`;
   }
   tab_shop(){
     const catalogue=[
@@ -2400,6 +2437,7 @@ class RPG{
     if(action==="gather"&&!this._rafExternalAnalysis){this.analysis.xp=Math.min(this.analysis.xpMax,this.analysis.xp+1);if(this.analysis.xp>=this.analysis.xpMax&&this.analysis.level<10){this.analysis.level++;this.analysis.xp=0;this.analysis.xpMax=Math.round(this.analysis.xpMax*1.5);this.toast(`🔍 Analyse Niv ${this.analysis.level} !`);}}
     this.skillProgress[action]=(this.skillProgress[action]||0)+1;
     if(action==="kill")this.updateQuest("kill",1);if(action==="gather")this.updateQuest("gather",1);if(action==="craft")this.updateQuest("craft",1);if(action==="spell")this.updateQuest("spell",1);
+    const profession=PROFESSION_CATALOG[this.activeProfession||"artisan"];if(profession&&profession.actions.includes(action)){this.professionMastery=this.professionMastery||{};this.professionMastery[this.activeProfession]=(this.professionMastery[this.activeProfession]||0)+1;}
     for(const s of ALL_SKILLS){if(this.unlockedSkills[s.id]||s.isAnalysis)continue;if(s.unlockAction===action&&(this.skillProgress[action]||0)>=s.unlockCount*3){this.unlockedSkills[s.id]=true;this.applySkillEffect(s);this.toast(`✨ Compétence débloquée : ${s.name} !`);AudioEngine.fanfare();ScreenFlash.white();this.refresh();}}
   }
 }
