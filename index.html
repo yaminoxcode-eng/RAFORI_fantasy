@@ -8305,65 +8305,130 @@ window.addEventListener("load",()=>{
   function buildMedievalHouse(x, z, y, opts){
     opts=opts||{};
     const g=new THREE.Group();
-    const w=opts.w||3.2, d=opts.d||3.0, h=opts.h||2.6;
+    const w=opts.w||3.2,d=opts.d||3.0,h=opts.h||2.6;
     const timber=new THREE.MeshStandardMaterial({color:0x4a2e18,roughness:0.9});
     const plaster=new THREE.MeshStandardMaterial({color:opts.wall||0xcbb896,roughness:0.95});
     const roofM=new THREE.MeshStandardMaterial({color:opts.roof||0x6a3030,roughness:0.88,flatShading:true});
     const stone=new THREE.MeshStandardMaterial({color:0x6a6860,roughness:0.92});
-    // soubassement pierre
-    const base=new THREE.Mesh(new THREE.BoxGeometry(w+0.15,0.45,d+0.15), stone);
-    base.position.y=0.22; g.add(base);
-    // murs
-    const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), plaster);
-    body.position.y=0.45+h/2; g.add(body);
-    // colombages
+    const iron=new THREE.MeshStandardMaterial({color:0x414a50,metalness:0.58,roughness:0.42});
+    const warmGlass=new THREE.MeshStandardMaterial({color:0xffc873,emissive:0x9e5416,emissiveIntensity:0.22,roughness:0.38});
+    const leaves=new THREE.MeshStandardMaterial({color:0x638f43,roughness:0.95,flatShading:true});
+    const add=(geo,mat,px,py,pz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
+    // Fondation de pierre et murs en torchis sur ossature bois.
+    add(new THREE.BoxGeometry(w+0.22,0.42,d+0.22),stone,0,0.21,0);
+    add(new THREE.BoxGeometry(w,h,d),plaster,0,0.45+h/2,0);
     for(const sx of [-1,1]){
-      const beam=new THREE.Mesh(new THREE.BoxGeometry(0.12,h,0.12), timber);
-      beam.position.set(sx*(w/2-0.05), 0.45+h/2, d/2+0.02); g.add(beam);
-      if(beam.clone){const backBeam=beam.clone();backBeam.position.copy(beam.position);backBeam.position.z=-d/2-0.02;g.add(backBeam);}
+      const beam=add(new THREE.BoxGeometry(0.13,h+0.08,0.13),timber,sx*(w/2-0.055),0.47+h/2,d/2+0.04);
+      const back=beam.clone();back.position.z=-d/2-0.04;g.add(back);
+      add(new THREE.BoxGeometry(0.12,h+0.08,0.12),timber,sx*(w/2-0.055),0.47+h/2,-d/2-0.04);
+      const brace=add(new THREE.BoxGeometry(0.10,h*0.48,0.11),timber,sx*w*0.27,0.5+h*0.36,d/2+0.075);
+      brace.rotation.z=-sx*0.56;
     }
-    const cross=new THREE.Mesh(new THREE.BoxGeometry(w*0.9,0.1,0.08), timber);
-    cross.position.set(0, 0.45+h*0.55, d/2+0.03); g.add(cross);
-    // toit à double pente
-    const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*0.72, 1.6, 4), roofM);
-    roof.position.y=0.45+h+0.7; roof.rotation.y=Math.PI/4; g.add(roof);
-    // porte
-    const door=new THREE.Mesh(new THREE.BoxGeometry(0.7,1.3,0.08), timber);
-    door.position.set(0, 0.45+0.65, d/2+0.05); g.add(door);
-    // fenêtres
-    const winM=new THREE.MeshStandardMaterial({color:0x88ccee,emissive:0x224466,emissiveIntensity:0.35,roughness:0.4});
-    for(const sx of [-0.7,0.7]){
-      const win=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.45,0.06), winM);
-      win.position.set(sx*(w/2-0.15), 0.45+h*0.55, 0); 
-      // place on side walls
-      const winF=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.4,0.06), winM);
-      winF.position.set(sx*0.75, 0.45+h*0.6, d/2+0.04); g.add(winF);
+    for(const yy of [0.58,0.45+h*0.54,0.45+h+0.04]){
+      add(new THREE.BoxGeometry(w+0.12,0.10,0.13),timber,0,yy,d/2+0.055);
+      add(new THREE.BoxGeometry(w+0.12,0.10,0.13),timber,0,yy,-d/2-0.055);
     }
-    // cheminée
-    const chim=new THREE.Mesh(new THREE.BoxGeometry(0.45,1.2,0.45), stone);
-    chim.position.set(w*0.25, 0.45+h+0.9, -d*0.15); g.add(chim);
-    g.position.set(x,y,z);
+    // Pignon et toit à forte pente, avec faîtage et rives.
+    const roof=add(new THREE.ConeGeometry(Math.max(w,d)*0.72,1.65,4),roofM,0,0.45+h+0.72,0);
+    roof.rotation.y=Math.PI/4;
+    add(new THREE.BoxGeometry(0.13,0.14,d*1.05),timber,0,0.45+h+1.48,0);
+    for(const sx of [-1,1]){
+      const verge=add(new THREE.BoxGeometry(0.12,0.12,d*1.12),timber,sx*(w*0.43),0.45+h+0.64,0);
+      verge.rotation.z=sx*0.58;
+    }
+    // Entrée : encadrement, porte ferrée, poignée et marche en pierre.
+    add(new THREE.BoxGeometry(0.13,1.42,0.15),timber,-0.43,1.16,d/2+0.10);
+    add(new THREE.BoxGeometry(0.13,1.42,0.15),timber,0.43,1.16,d/2+0.10);
+    add(new THREE.BoxGeometry(0.98,0.13,0.15),timber,0,1.88,d/2+0.10);
+    add(new THREE.BoxGeometry(0.70,1.30,0.08),timber,0,1.10,d/2+0.10);
+    for(const yy of [0.68,1.48])add(new THREE.BoxGeometry(0.64,0.045,0.035),iron,0,yy,d/2+0.15);
+    add(new THREE.SphereGeometry(0.045,7,6),iron,0.22,1.12,d/2+0.17);
+    add(new THREE.BoxGeometry(1.02,0.16,0.48),stone,0,0.08,d/2+0.30);
+    // Fenêtres, volets, croisillons et jardinières.
+    const winM=new THREE.MeshStandardMaterial({color:0x9fcad2,emissive:0x315a62,emissiveIntensity:0.24,roughness:0.42});
+    for(const sx of [-0.72,0.72]){
+      const wy=0.45+h*0.62;
+      add(new THREE.BoxGeometry(0.46,0.48,0.07),winM,sx,wy,d/2+0.075);
+      add(new THREE.BoxGeometry(0.045,0.52,0.10),timber,sx,wy,d/2+0.12);
+      add(new THREE.BoxGeometry(0.045,0.52,0.10),timber,sx,wy,d/2+0.12);
+      add(new THREE.BoxGeometry(0.52,0.05,0.10),timber,sx,wy,d/2+0.12);
+      add(new THREE.BoxGeometry(0.52,0.05,0.10),timber,sx,wy,d/2+0.12);
+      add(new THREE.BoxGeometry(0.035,0.45,0.035),timber,sx,wy,d/2+0.13);
+      add(new THREE.BoxGeometry(0.05,0.50,0.08),timber,sx-0.30,wy,d/2+0.12);
+      add(new THREE.BoxGeometry(0.05,0.50,0.08),timber,sx+0.30,wy,d/2+0.12);
+      add(new THREE.BoxGeometry(0.60,0.12,0.20),timber,sx,wy-0.34,d/2+0.17);
+      for(let k=0;k<3;k++){
+        const flower=add(new THREE.IcosahedronGeometry(0.075,0),leaves,sx-0.18+k*0.18,wy-0.24,d/2+0.18);
+        flower.scale.set(1,0.9,1);
+      }
+      // Fenêtre latérale visible quand le joueur contourne la maison.
+      const sideWin=add(new THREE.BoxGeometry(0.07,0.48,0.46),winM,sx*(w/2+0.045),wy,0);
+      sideWin.material=winM;
+    }
+    // Lanternes à huile, chaudes le soir, sans multiplier les lumières coûteuses.
+    const lanternX=-w*0.34,lanternY=1.62,lanternZ=d/2+0.18;
+    add(new THREE.BoxGeometry(0.055,0.32,0.055),iron,lanternX,1.98,lanternZ);
+    add(new THREE.BoxGeometry(0.27,0.29,0.20),warmGlass,lanternX,lanternY,lanternZ);
+    add(new THREE.ConeGeometry(0.22,0.15,4),iron,lanternX,lanternY+0.22,lanternZ);
+    add(new THREE.ConeGeometry(0.045,0.11,5),warmGlass,lanternX,lanternY-0.23,lanternZ);
+    // Cheminée, couronnement et petite sortie de fumée.
+    add(new THREE.BoxGeometry(0.48,1.25,0.48),stone,w*0.25,0.45+h+0.92,-d*0.15);
+    add(new THREE.BoxGeometry(0.64,0.13,0.62),stone,w*0.25,0.45+h+1.56,-d*0.15);
+    add(new THREE.CylinderGeometry(0.11,0.13,0.30,6),stone,w*0.25,0.45+h+1.77,-d*0.15);
     g.userData.rafMedieval=true;
+    // Fusion des éléments statiques par matériau : la maison détaillée reste un seul groupe.
+    if(window.RAFORI_mergeStatic){
+      try{window.RAFORI_mergeStatic(g);}catch(err){console.warn("[house merge]",err);}
+      g.matrixAutoUpdate=true;
+    }
+    g.position.set(x,y,z);g.updateMatrix();g.updateMatrixWorld(true);
     return g;
   }
 
   function buildShopStall(x,z,y,color){
     const g=new THREE.Group();
     const wood=new THREE.MeshStandardMaterial({color:0x5a3a22,roughness:0.9});
+    const iron=new THREE.MeshStandardMaterial({color:0x45484a,metalness:0.48,roughness:0.52});
     const cloth=new THREE.MeshStandardMaterial({color:color||0xb33a3a,roughness:0.85,side:THREE.DoubleSide});
-    const counter=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.9,1.1), wood);
-    counter.position.y=0.45; g.add(counter);
-    // auvent
-    const canopy=new THREE.Mesh(new THREE.BoxGeometry(2.4,0.08,1.4), cloth);
-    canopy.position.set(0,1.55,0.1); g.add(canopy);
-    for(const sx of [-1,1]){
-      const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.07,1.5,5), wood);
-      pole.position.set(sx*1.0,0.75,0.55); g.add(pole);
+    const lightCloth=new THREE.MeshStandardMaterial({color:0xe9d6ae,roughness:0.88,side:THREE.DoubleSide});
+    const fruitMats=[0xd64b36,0xe0ae43,0x719b45,0x7d4c87].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:0.76}));
+    const add=(geo,mat,px,py,pz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
+    add(new THREE.BoxGeometry(2.2,0.9,1.1),wood,0,0.45,0);
+    // Auvent à bandes, renforcé par une bordure et des lambrequins.
+    add(new THREE.BoxGeometry(2.55,0.09,1.55),cloth,0,1.58,0.1);
+    for(let i=0;i<5;i++){
+      const x0=-1.18+i*0.59;
+      add(new THREE.BoxGeometry(0.22,0.025,1.48),lightCloth,x0,1.638,0.1);
+      add(new THREE.BoxGeometry(0.42,0.18,0.08),cloth,x0,1.48,0.87);
     }
-    // panneau
-    const sign=new THREE.Mesh(new THREE.BoxGeometry(1.2,0.5,0.06), new THREE.MeshStandardMaterial({color:0xd4b06a}));
-    sign.position.set(0,2.0,0.2); g.add(sign);
-    g.position.set(x,y,z);
+    for(const sx of [-1,1]){
+      add(new THREE.CylinderGeometry(0.06,0.07,1.58,6),wood,sx*1.0,0.79,0.55);
+      add(new THREE.CylinderGeometry(0.11,0.11,0.12,6),iron,sx*1.0,0.12,0.55);
+      add(new THREE.BoxGeometry(0.10,0.12,0.10),iron,sx*1.0,1.66,0.55);
+    }
+    // Enseigne suspendue et supports forgés.
+    add(new THREE.BoxGeometry(1.2,0.5,0.08),wood,0,2.0,0.22);
+    add(new THREE.BoxGeometry(1.02,0.30,0.025),cloth,0,2.0,0.275);
+    add(new THREE.CylinderGeometry(0.025,0.025,0.46,5),iron,-0.47,2.26,0.2);
+    add(new THREE.CylinderGeometry(0.025,0.025,0.46,5),iron,0.47,2.26,0.2);
+    // Présentoirs : paniers, fruits, caisses et tonnelet.
+    add(new THREE.BoxGeometry(0.52,0.45,0.48),wood,-0.63,1.10,-0.08);
+    add(new THREE.BoxGeometry(0.52,0.45,0.48),wood,0.63,1.10,-0.08);
+    for(let i=0;i<8;i++){
+      const x0=-0.78+(i%4)*0.48,z0=(i<4?-0.18:0.12);
+      add(new THREE.SphereGeometry(0.105,7,6),fruitMats[i%fruitMats.length],x0,1.43,z0);
+    }
+    const barrel=add(new THREE.CylinderGeometry(0.24,0.28,0.63,8),wood,1.28,0.33,-0.28);
+    barrel.rotation.z=0.04;
+    for(const yy of [0.10,0.56])add(new THREE.TorusGeometry(0.25,0.025,5,12),iron,1.28,yy,-0.28);
+    // Sac de provisions et petite lanterne sous l'auvent.
+    const sack=add(new THREE.SphereGeometry(0.22,8,6),lightCloth,-1.24,0.25,-0.32);sack.scale.set(1,0.7,0.8);
+    add(new THREE.BoxGeometry(0.16,0.24,0.16),new THREE.MeshStandardMaterial({color:0xffb84d,emissive:0x8d4d16,emissiveIntensity:0.5}),0,1.25,0.64);
+    if(window.RAFORI_mergeStatic){
+      try{window.RAFORI_mergeStatic(g);}catch(err){console.warn("[stall merge]",err);}
+      g.matrixAutoUpdate=true;
+    }
+    g.position.set(x,y,z);g.updateMatrix();g.updateMatrixWorld(true);
     return g;
   }
 
@@ -8457,16 +8522,22 @@ window.addEventListener("load",()=>{
     const cx=cap.x, cz=cap.z;
     // Les capitales restent ouvertes : seules les palissades des villages sont conservées.
     // routes internes (dalles croix)
-    const stone=new THREE.MeshStandardMaterial({color:0x8a7a5a,roughness:0.95});
+    const stone=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.94,vertexColors:true});
+    const roadTiles=new THREE.InstancedMesh(new THREE.BoxGeometry(1.52,0.085,1.52),stone,64);
+    roadTiles.count=0;roadTiles.castShadow=false;roadTiles.receiveShadow=true;roadTiles.frustumCulled=false;
+    const roadObj=new THREE.Object3D(),roadTint=new THREE.Color();
     for(let i=-12;i<=12;i++){
       for(const [dx,dz] of [[i*1.6,0],[0,i*1.6]]){
-        if(Math.hypot(dx,dz)>30) continue;
-        const x=cx+dx, z=cz+dz;
-        const y=heightAt(x,z);
-        const tile=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.08,1.5), stone);
-        tile.position.set(x,y+0.04,z); tile.receiveShadow=true; scene.add(tile);
+        if(Math.hypot(dx,dz)>30)continue;
+        if(Math.abs(dx)<0.01&&Math.abs(dz)<0.01&&i!==0)continue;
+        const x=cx+dx,z=cz+dz,y=heightAt(x,z);
+        roadObj.position.set(x,y+0.05,z);roadObj.rotation.set(0,0,0);roadObj.scale.set(1,1,1);roadObj.updateMatrix();
+        roadTiles.setMatrixAt(roadTiles.count,roadObj.matrix);
+        roadTint.setHSL(0.105,0.17,0.40+((i+12)%4)*0.025);roadTiles.setColorAt(roadTiles.count,roadTint);
+        roadTiles.count++;
       }
     }
+    roadTiles.instanceMatrix.needsUpdate=true;if(roadTiles.instanceColor)roadTiles.instanceColor.needsUpdate=true;scene.add(roadTiles);
     // maisons en anneaux
     const colors=[0xcbb896,0xd2c0a0,0xbba888,0xc4b090];
     const roofs=[0x6a3030,0x4a4040,0x5a3a2a,0x3a4a5a];
