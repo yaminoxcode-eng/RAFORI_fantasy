@@ -654,7 +654,7 @@ if(!window.THREE){
 <script>
 "use strict";
 const CONFIG={
-  seed:1337,chunkSize:64,chunkSegments:12,viewRadius:1,waterLevel:-3,treesPerChunk:9,
+  seed:1337,chunkSize:64,chunkSegments:12,viewRadius:1,waterLevel:-3,treesPerChunk:4,
   regionWidth:10000,regionDepth:10000,regionLabel:"Région de l’Horizon · 10 × 10 km",
   player:{walk:7.5,run:13,jump:8,gravity:24,radius:0.5},
   camera:{dist:7,minDist:3,maxDist:14,sens:0.0025},
@@ -1483,9 +1483,9 @@ class Chunk{
     const rng=mulberry32((cx*73856093)^(cz*19349663)^CONFIG.seed);
     const free=(x,z)=>Math.hypot(x,z)>8&&!vill.some(v=>Math.hypot(v.x-x,v.z-z)<v.radius+5);
     const oaks=[],pines=[],rocks=[],herbs=[];
-    for(let i=0;i<Math.floor(CONFIG.treesPerChunk*0.75);i++){const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z),s=0.8+rng()*0.9,r=rng(),rot=rng()*6.28;if(y>W+1.2&&y<16&&free(x,z))(y>8||r<0.4?pines:oaks).push({x,y,z,s,rot});}
+    for(let i=0;i<Math.floor(CONFIG.treesPerChunk*1.5);i++){const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z),s=0.8+rng()*0.9,r=rng(),rot=rng()*6.28,zn=zoneAt(x,z),patch=valueNoise(x*0.018+91,z*0.018-37),forest=zn==="forest"||zn==="taiga",rareTree=zn==="meadow"&&patch>0.79&&r<0.16;if(y>W+1.2&&y<22&&free(x,z)&&(forest?patch>0.38:rareTree))(zn==="taiga"||y>12||r<0.28?pines:oaks).push({x,y,z,s,rot});}
     for(let i=0;i<10;i++){const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z),sx=0.5+rng()*1.3,a=rng(),b=rng(),rot=rng()*6.28;if(y>W+0.5&&free(x,z))rocks.push({x,y,z,sx,sy:sx*(0.5+a*0.4),sz:sx*(0.7+b*0.5),rot});}
-    for(let i=0;i<14;i++){const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z);if(y>W+1&&free(x,z)&&zoneAt(x,z)!=="desert")herbs.push({x,y,z});}
+    for(let i=0;i<10;i++){const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z),zn=zoneAt(x,z),patch=valueNoise(x*0.025-17,z*0.025+63);if(y>W+1&&free(x,z)&&(zn==="forest"||zn==="marsh"||zn==="meadow")&&patch>0.46)herbs.push({x,y,z});}
     const mk=(geo,mat,n)=>{const m=new THREE.InstancedMesh(geo,mat,Math.max(1,n));m.count=n;m.castShadow=true;m.receiveShadow=true;m.instanceColor=new THREE.BufferAttribute(new Float32Array(Math.max(1,n)*3).fill(1),3);m.frustumCulled=false;this.group.add(m);this.parts.push(m);return m;};
     const all=[...oaks,...pines],trunks=mk(sh.trunkGeo,sh.trunkMat,all.length);
     all.forEach((t,i)=>placeInst(trunks,i,t.x,t.y,t.z,t.s,t.s,t.s,t.rot));
@@ -2077,14 +2077,14 @@ class RPG{
       {title:"Chasse aux gobelins",desc:"Vaincre 8 ennemis",type:"kill",target:8,reward:{xp:20+lvl*8,gold:15+lvl*5}},
       {title:"Récolte de bois",desc:"Récolter 15 bois",type:"gather",target:15,reward:{xp:25+lvl*6,gold:20+lvl*5}},
       {title:"Herboriste",desc:"Cueillir 10 herbes",type:"gather",target:10,reward:{xp:20+lvl*7,gold:18+lvl*4}},
-      {title:"Artisan",desc:"Fabriquer 3 objets",type:"craft",target:3,reward:{xp:35+lvl*9,gold:30+lvl*6}},
-      {title:"Exploration",desc:"Terminer un donjon",type:"dungeon",target:1,reward:{xp:80+lvl*15,gold:60+lvl*10}},
-      {title:"Entraînement",desc:"Lancer 15 sorts",type:"spell",target:15,reward:{xp:40+lvl*10,gold:25+lvl*6}},
+      {title:"Artisan",desc:"Fabriquer 1 objet à l'établi",type:"craft",target:1,reward:{xp:35+lvl*9,gold:30+lvl*6}},
+      {title:"Exploration",desc:"Terminer un donjon",type:"dungeon",target:1,minLevel:5,reward:{xp:80+lvl*15,gold:60+lvl*10}},
+      {title:"Entraînement",desc:"Lancer 5 sorts",type:"spell",target:5,minLevel:3,reward:{xp:40+lvl*10,gold:25+lvl*6}},
       {title:"Bûcheron confirmé",desc:"Récolter 30 bois",type:"gather",target:30,reward:{xp:60+lvl*12,gold:50+lvl*8}},
       {title:"Chasseur",desc:"Vaincre 20 ennemis",type:"kill",target:20,reward:{xp:90+lvl*18,gold:70+lvl*12}},
       {title:"Chasse aux animaux",desc:"Chasser 8 animaux sauvages",type:"hunt",target:8,reward:{xp:55+lvl*10,gold:45+lvl*7}}
     ];
-    const q=pool[Math.floor(Math.random()*pool.length)];
+    const eligible=pool.filter(q=>!q.minLevel||lvl>=q.minLevel);const q=eligible[Math.floor(Math.random()*eligible.length)]||pool[0];
     return{...q,id:"q_dyn_"+Date.now()+"_"+Math.floor(Math.random()*999),progress:0,done:false,dynamic:true};
   }
   notify(text,type="info"){this.notifications.unshift({text,type,time:Date.now()});if(this.notifications.length>30)this.notifications.pop();if(this.g.menuOpen&&this.menuTab==="world")this.renderMenu();}
@@ -3505,7 +3505,7 @@ class Game{
         const a=(i/(count[race]||3))*Math.PI*2+0.3,d=8+i*2;
         const x=cap.x+Math.cos(a)*d,z=cap.z+Math.sin(a)*d;
         const h=buildHumanoid({skin:PEOPLES[race].skin,shirt:PEOPLES[race].shirt,pants:PEOPLES[race].pants,boot:0x2a1d14,hair:PEOPLES[race].hair,belt:0x5a3a1a,eye:0x1a1a1a,people:race});
-        h.group.position.set(x,heightAt(x,z),z);h.group.rotation.y=Math.atan2(cap.x-x,cap.z-z);this.scene.add(h.group);
+        h.group.position.set(x,heightAt(x,z),z);h.group.rotation.y=Math.atan2(cap.x-x,cap.z-z)+Math.PI;this.scene.add(h.group);
         const role = i===0 ? "Marchand ambulant" : (i===1 ? "Herboriste" : "Citadin");
         const npc={name:names[i%names.length],race,mesh:h.group,x,z,dialog:`Bienvenue à ${cap.name} ! Je suis ${names[i%names.length]}, ${role}. Que cherches-tu en ces terres d'Horizon ?`,type:i===0?"marchand":"citoyen"};
         list.push(npc);this.npcs.push(npc);
@@ -4400,7 +4400,7 @@ class Game{
         if(target){
           const tPos = target.mesh.position;
           const dist = gPos.distanceTo(tPos);
-          guard.mesh.rotation.y = Math.atan2(tPos.x - gPos.x, tPos.z - gPos.z);
+          guard.mesh.rotation.y = Math.atan2(tPos.x - gPos.x, tPos.z - gPos.z) + Math.PI;
           if(dist > 2.2){
             gPos.x += Math.sin(guard.mesh.rotation.y) * 3.6 * dt;
             gPos.z += Math.cos(guard.mesh.rotation.y) * 3.6 * dt;
@@ -4417,7 +4417,7 @@ class Game{
           const distO = Math.hypot(gPos.x - o.x, gPos.z - o.z);
           if(distO > 0.8){
             const rotO = Math.atan2(o.x - gPos.x, o.z - gPos.z);
-            guard.mesh.rotation.y = rotO;
+            guard.mesh.rotation.y = rotO + Math.PI;
             gPos.x += Math.sin(rotO) * 2.8 * dt;
             gPos.z += Math.cos(rotO) * 2.8 * dt;
             gPos.y = heightAt(gPos.x, gPos.z);
