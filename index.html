@@ -14,7 +14,7 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
-<title>RAFORI FANTASY V32.8.15</title>
+<title>RAFORI FANTASY V32.9.0</title>
 <style>
 :root{--ink:#1d2a2a;--panel:rgba(250,246,232,.96);--accent:#2f7d5b;--hud:#fffbe8;--danger:#d6453a;--gold:#f2c14e;--pro-border:rgba(255,220,150,.28);}
 *{box-sizing:border-box}
@@ -1052,20 +1052,20 @@ body:has(#afSplash:not(.is-gone)) #studioIntro{visibility:hidden!important;point
 <div id="rafPrologue" hidden aria-modal="true" role="dialog" aria-labelledby="rafPrologueTitle">
   <div class="raf-prologue-card">
     <div class="raf-kicker">RAFORI FANTASY · PROLOGUE</div>
-    <h1 id="rafPrologueTitle">Les premières braises</h1>
+    <h1 id="rafPrologueTitle">Un monde vierge</h1>
     <div class="raf-divider"></div>
     <div class="raf-story">
       <p>Depuis des siècles, quatre peuples — humains, elfes, nains et semi — vivent sous la protection des Sceaux Ancestraux. Ces reliques maintiennent l'équilibre entre les royaumes et retiennent une puissance oubliée.</p>
       <p>Mais aujourd'hui, leur lumière vacille. Des créatures quittent les forêts, les anciennes ruines se réveillent et une ombre immense s'étend sur l'Horizon. Dans les capitales, les gardiens sentent que le danger approche.</p>
       <p>Tu n'es encore qu'un aventurier. Ton voyage commencera par de petits choix : explorer, récolter des ressources, apprendre les pouvoirs de ta classe et aider ceux que tu rencontreras. Peu à peu, tu gagneras en force et découvriras les secrets des quatre peuples.</p>
-      <p>Quatre gardiens protègent les Sceaux. Pour réunir ces reliques, tu devras traverser des donjons, affronter des ennemis et prouver ta valeur. Au bout de cette quête t'attend Lyndrasile, l'Arbre-Monde — et peut-être le Dragon Ancestral.</p>
-      <p class="raf-prophecy">« Quand les quatre lumières s'éteindront, une volonté nouvelle décidera du destin de l'Horizon. »</p>
+      <p>Les quatre peuples existent, mais leurs territoires sont encore sauvages. Leurs villes, leurs villages, leurs personnages et leur histoire seront reconstruits progressivement.</p>
+      <p class="raf-prophecy">L'histoire de ce monde reste à écrire.</p>
     </div>
     <button id="rafPrologueNext" type="button">SUIVANT · ENTRER DANS LE MONDE 3D →</button>
     <div class="raf-hint">Ton personnage est prêt. L'aventure commence après ce message.</div>
   </div>
 </div>
-<div id="overlay" class="ui-layer" style="display:none"><h1>RAFORI FANTASY</h1><p class="subtitle">EXPLOREZ · COMBATTEZ · UNIFIEZ</p><div class="intro-panel"><h2>La Légende des Quatre Peuples</h2><p>Quatre peuples. Quatre sceaux. Un dragon ancestral.</p><div class="controls"><p><b>ZQSD</b> — Déplacer</p><p><b>Maj</b> — Courir</p><p><b>E</b> — Attaquer</p><p><b>F</b> — Interagir</p><p><b>A</b> — Analyser un élément proche</p><p><b>1-5</b> — Objets</p><p><b>7 8 9 0</b> — Sorts</p><p><b>K</b> — Compétences</p><p><b>U</b> — Menu</p><p><b>P</b> — Carte</p><p><b>T</b> — Cheval</p><p><b>F9</b> — Debug</p><p><b>Échap</b> — Quitter</p></div><button id="startBtn">▶ Cliquer pour jouer</button></div></div>
+<div id="overlay" class="ui-layer" style="display:none"><h1>RAFORI FANTASY</h1><p class="subtitle">EXPLOREZ · COMBATTEZ · UNIFIEZ</p><div class="intro-panel"><h2>Un monde à reconstruire</h2><p>Quatre peuples. Un monde sans royaumes bâtis. Une histoire à écrire.</p><div class="controls"><p><b>ZQSD</b> — Déplacer</p><p><b>Maj</b> — Courir</p><p><b>E</b> — Attaquer</p><p><b>F</b> — Interagir</p><p><b>A</b> — Analyser un élément proche</p><p><b>1-5</b> — Objets</p><p><b>7 8 9 0</b> — Sorts</p><p><b>K</b> — Compétences</p><p><b>U</b> — Menu</p><p><b>P</b> — Carte</p><p><b>T</b> — Cheval</p><p><b>F9</b> — Debug</p><p><b>Échap</b> — Quitter</p></div><button id="startBtn">▶ Cliquer pour jouer</button></div></div>
 <div id="quitModal" class="modal-backdrop" hidden><div class="modal-card"><h2>Quitter ?</h2><p>Progression non sauvegardée perdue.</p><div class="btns"><button class="no" id="quitNo">Continuer</button><button class="yes" id="quitYes">Quitter</button></div></div></div>
 <div id="saveModal" class="modal-backdrop" hidden><div class="modal-card"><h2>💾 Sauvegarder ?</h2><div class="btns"><button class="no" id="saveNo">Non</button><button class="save yes" id="saveYes">Oui</button></div></div></div>
 <div id="backToMenuModal" class="modal-backdrop" hidden><div class="modal-card"><h2>Retour au menu</h2><p id="backToMenuTxt">Échap à nouveau pour quitter.</p><div class="btns"><button class="yes" id="backToMenuOk">Menu</button><button class="no" id="backToMenuQuit">Quitter</button></div></div></div>
@@ -1141,54 +1141,38 @@ function zoneAt(x,z){const n1=valueNoise(x*0.006+300,z*0.006),n2=valueNoise(x*0.
 const REGION=240,vCache=new Map();
 const LYNDRASILE={x:1600,z:-1600};
 const CAPITALS={
-  humain:{name:"Aurelheim",x:200,z:200,color:0xc9a64a,accent:0xf5d98c,guardian:"Champion doré",guardianLevel:10},
-  elfe:{name:"Sylvandor",x:1400,z:-1400,color:0x2f8a4a,accent:0x80e0a0,guardian:"Ancien Sylvain",guardianLevel:15},
-  nain:{name:"Karak-Dun",x:-1400,z:1400,color:0x6a6a7a,accent:0xc0c0d0,guardian:"Golem de pierre",guardianLevel:20},
-  semi:{name:"Meuteval",x:1400,z:1400,color:0x8a4a2a,accent:0xd08040,guardian:"Bête alpha",guardianLevel:25}
+  humain:{name:"Territoire humain",x:-650,z:-650,color:0xc9a64a,accent:0xf5d98c,emblem:"🛡️",guardian:"",guardianLevel:0},
+  elfe:{name:"Territoire elfique",x:650,z:-650,color:0x2f8a4a,accent:0x80e0a0,emblem:"🌿",guardian:"",guardianLevel:0},
+  nain:{name:"Territoire nain",x:-650,z:650,color:0x6a6a7a,accent:0xc0c0d0,emblem:"⚒️",guardian:"",guardianLevel:0},
+  semi:{name:"Territoire semi-humain",x:650,z:650,color:0x8a4a2a,accent:0xd08040,emblem:"🐾",guardian:"",guardianLevel:0}
 };
-function territoryAt(x,z){let best=null,bestD=Infinity;for(const [race,cap] of Object.entries(CAPITALS)){const d=Math.hypot(x-cap.x,z-cap.z);if(d<bestD){bestD=d;best={race,cap};}}if(!best||bestD>1450)return null;const biome={humain:"meadow",elfe:"forest",nain:"rocky",semi:"desert"}[best.race];return{race:best.race,name:best.cap.name,biome,distance:bestD};}
+function territoryAt(x,z){
+  let best=null,bestD=Infinity;
+  for(const [race,cap] of Object.entries(CAPITALS)){
+    const d=Math.hypot(x-cap.x,z-cap.z);
+    if(d<bestD){bestD=d;best={race,cap};}
+  }
+  if(!best)return null;
+  const biome={humain:"meadow",elfe:"forest",nain:"rocky",semi:"desert"}[best.race];
+  return{race:best.race,name:best.cap.name,biome,distance:bestD,color:best.cap.color,emblem:best.cap.emblem};
+}
 const RIVER_PATH=[{x:-2300,z:-80},{x:-1800,z:-260},{x:-1250,z:-360},{x:-700,z:-440},{x:-180,z:-560},{x:420,z:-620},{x:900,z:-500},{x:1350,z:-260},{x:1850,z:40},{x:2300,z:360}];
 function riverDistance(x,z){let best=Infinity;for(let i=1;i<RIVER_PATH.length;i++){const a=RIVER_PATH[i-1],b=RIVER_PATH[i],vx=b.x-a.x,vz=b.z-a.z;const t=Math.max(0,Math.min(1,((x-a.x)*vx+(z-a.z)*vz)/(vx*vx+vz*vz)));best=Math.min(best,Math.hypot(x-(a.x+t*vx),z-(a.z+t*vz)));}return best;}
 const NAMES=["Aubrac","Brumel","Castelane","Dunvale","Eskerra","Fontaine","Girolle","Havre-Clair"];
 const WALLS=[0xe8dcc0,0xd9c7a0,0xcdbf9f,0xb9ad98,0xe2cfa8];
 const ROOFS=[0x9c4a32,0x8a3f2c,0x6b4b3a,0x7a5a3a,0x5f6a5a];
 
-function villageInRegion(rx,rz){
-  const k=rx*100003+rz;if(vCache.has(k))return vCache.get(k);  const r=mulberry32(Math.floor(hash2(rx,rz,99)*4294967296)),pick=a=>a[Math.floor(r()*a.length)];let v=null;
-  if(r()<0.85){const x=(rx+0.25+r()*0.5)*REGION,z=(rz+0.25+r()*0.5)*REGION,y=rawH(x,z);
-    const isCity=r()>0.55,isCastle=r()>0.92;
-    if(y>CONFIG.waterLevel+1.5&&y<8&&Math.hypot(x,z)>60){
-      const peopleKey=pick(["humain","elfe","nain","semi"]);
-      v={x,z,y,city:isCity,castle:isCastle,radius:isCastle?55:(isCity?45:25),name:pick(NAMES),people:peopleKey,houses:[],guild:null,castlePos:null};
-      if(isCastle)v.castlePos={x:x+v.radius*0.6,y,z:z+v.radius*0.6};
-      const md=v.city?18:12;
-      for(let t=0;t<600&&v.houses.length<(v.city?40:12);t++){
-        const a=r()*6.283,d=md+Math.sqrt(r())*(v.radius-8-md);
-        const hx=x+Math.cos(a)*d,hz=z+Math.sin(a)*d;
-        if(v.houses.some(o=>Math.hypot(o.x-hx,o.z-hz)<12))continue;
-        const caste=r()<0.12?"noble":(r()<0.55?"roturier":"pauvre");
-        const houseIndex=v.houses.length;
-        const kind=v.city?(houseIndex%17===3?"armory":houseIndex%17===7?"grocery":houseIndex%17===11?"alchemist":"house"):"house";
-        v.houses.push({x:hx,z:hz,y,w:5+r()*2.5,d:5+r()*2.5,hgt:3+r()*1.2,rot:Math.atan2(x-hx,z-hz),wall:pick(WALLS),roof:pick(ROOFS),style:Math.floor(r()*4),caste,kind});
-      }
-      if(v.city||v.castle){const ga=r()*6.283,gd=10+r()*5;v.guild={x:x+Math.cos(ga)*gd,z:z+Math.sin(ga)*gd,y};}
-    }
-  }
-  vCache.set(k,v);return v;
-}
-function villagesNear(x,z,range){const out=[];for(let i=Math.floor((x-range)/REGION);i<=Math.floor((x+range)/REGION);i++)for(let j=Math.floor((z-range)/REGION);j<=Math.floor((z+range)/REGION);j++){const v=villageInRegion(i,j);if(v&&Math.hypot(v.x-x,v.z-z)<range+v.radius)out.push(v);}return out;}
+function villageInRegion(rx,rz){return null;}
+function villagesNear(x,z,range){return [];}
 
 const _hCache=new Map();
 function heightAt(x,z){
   const key=Math.round(x*100)+"_"+Math.round(z*100);
   const c=_hCache.get(key);if(c!==undefined)return c;
-  const h=rawH(x,z),v=villageInRegion(Math.floor(x/REGION),Math.floor(z/REGION));
-  let r;
-  if(!v)r=h;else{const d=Math.hypot(x-v.x,z-v.z);r=d>=v.radius+8?h:v.y+(h-v.y)*smooth(Math.max(0,(d-v.radius)/8));}
+  let r=rawH(x,z);
   const rd=riverDistance(x,z),bed=CONFIG.waterLevel-0.42;
   if(rd<42){const blend=smooth(Math.max(0,Math.min(1,(rd-16)/26)));r=bed+(r-bed)*blend;}
   _hCache.set(key,r);
-  // ✅ BUG FIX #6 : limite _hCache à 100000 et supprime 60000 d'un coup
   if(_hCache.size>100000){let n=0;for(const k of _hCache.keys()){_hCache.delete(k);if(++n>=60000)break;}}
   return r;
 }
@@ -1200,10 +1184,7 @@ const REPUTATION={};
 function safeSpawnY(x,z){return heightAt(x,z)+0.05;}
 
 /* ✅ BUG FIX #3 : fonction centralisée pour vérifier qu'un point est loin des villages */
-function isFarFromVillages(x,z,margin){
-  const m=margin||CONFIG.enemySpawnMinDistFromVillage;
-  return !villagesNear(x,z,m+60).some(v=>Math.hypot(v.x-x,v.z-z)<v.radius+m);
-}
+function isFarFromVillages(x,z,margin){return true;}
 
 /* ===================== ITEMS ===================== */
 const ITEMS={
@@ -2292,11 +2273,11 @@ class Chunk{
     const rng=mulberry32((cx*73856093)^(cz*19349663)^CONFIG.seed);
     const free=(x,z)=>Math.hypot(x,z)>8&&!vill.some(v=>Math.hypot(v.x-x,v.z-z)<v.radius+5);
     const oaks=[],pines=[],birches=[],palms=[],acacias=[],cacti=[],reeds=[],rocks=[],herbs=[],ferns=[],logs=[];
-    const centerBiome=zoneAt(ox+S/2,oz+S/2),treeFactor=centerBiome==="forest"?1.34:0.92;
+    const centerBiome=zoneAt(ox+S/2,oz+S/2),treeFactor=centerBiome==="forest"?1.34:((centerBiome==="alpine"||centerBiome==="rocky")?1.42:0.92);
     for(let i=0;i<Math.floor(CONFIG.treesPerChunk*treeFactor);i++){
       const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z),s=0.8+rng()*0.9,r=rng(),rot=rng()*6.28,biome=zoneAt(x,z);
-      if(y>W+1.2&&y<(biome==="alpine"?118:(biome==="forest"?26:16))&&free(x,z)){
-        if(biome==="alpine"&&y>62)pines.push({x,y,z,s,rot,snow:true});
+      if(y>W+1.2&&y<(biome==="alpine"?220:(biome==="rocky"?185:(biome==="forest"?34:16)))&&free(x,z)){
+        if((biome==="alpine"||biome==="rocky")&&y>48)pines.push({x,y,z,s,rot,snow:y>185});
         else if(biome==="forest"&&r>0.62)birches.push({x,y,z,s,rot});
         else if(y>8||r<0.4)pines.push({x,y,z,s,rot});
         else oaks.push({x,y,z,s,rot});
@@ -2933,18 +2914,10 @@ class RPG{
   }
   _initQuests(){
     this.quests=[
-      {id:"q_first_blood",title:"Premier sang",desc:"Vaincre 5 ennemis",type:"kill",target:5,progress:0,reward:{xp:30,gold:20},done:false},
-      {id:"q_gather_wood",title:"Bûcheron",desc:"Récolter 10 bois",type:"gather",target:10,progress:0,reward:{xp:20,gold:15},done:false},
-      {id:"q_craft_sword",title:"Forgeron",desc:"Fabriquer une épée en bois",type:"craft",target:1,progress:0,reward:{xp:25,gold:25},done:false},
-      {id:"q_dungeon",title:"Explorateur",desc:"Terminer 1 donjon",type:"dungeon",target:1,progress:0,reward:{xp:100,gold:80},done:false},
-      {id:"q_guardian",title:"Champion",desc:"Vaincre un gardien",type:"guardian",target:1,progress:0,reward:{xp:200,gold:150},done:false},
-      {id:"q_seals",title:"Unificateur",desc:"Réunir les 4 sceaux",type:"seals",target:4,progress:0,reward:{xp:1000,gold:500},done:false},
-      {id:"q_ancestral",title:"Tueur de Dragon",desc:"Vaincre le Dragon Ancestral",type:"ancestral",target:1,progress:0,reward:{xp:5000,gold:2000},done:false},
-      // Campagne principale : progression narrative sauvegardée dans le journal existant.
-      {id:"q_prologue_analysis",title:"Prologue : Les premières braises",desc:"Étape 1 — Utiliser Analyse (A) sur un être ou un élément proche.",type:"analysis",target:1,progress:0,reward:{xp:35,gold:15},done:false,campaign:true},
-      {id:"q_prologue_guardian",title:"Le Gardien du Sceau Humain",desc:"Étape 2 — Trouver le Gardien du Sceau Humain et le vaincre pour obtenir le premier sceau.",type:"guardian_humain",target:1,progress:0,reward:{xp:120,gold:80},done:false,campaign:true},
-      {id:"q_four_peoples",title:"Les quatre peuples",desc:"Étape 3 — Vaincre les gardiens des royaumes Humain, Elfe, Nain et Semi pour réunir les quatre sceaux.",type:"seals",target:4,progress:0,reward:{xp:1000,gold:500},done:false,campaign:true},
-      {id:"q_world_tree",title:"L'Arbre-Monde",desc:"Étape finale — Accéder à l'Arbre-Monde et vaincre le Dragon Ancestral.",type:"ancestral",target:1,progress:0,reward:{xp:5000,gold:2000},done:false,campaign:true}
+      {id:"q_first_blood",title:"Premier combat",desc:"Vaincre 5 créatures hostiles",type:"kill",target:5,progress:0,reward:{xp:30,gold:20},done:false},
+      {id:"q_gather_wood",title:"Récolte",desc:"Récolter 10 unités de bois",type:"gather",target:10,progress:0,reward:{xp:20,gold:15},done:false},
+      {id:"q_craft_sword",title:"Premier équipement",desc:"Fabriquer une épée en bois",type:"craft",target:1,progress:0,reward:{xp:25,gold:25},done:false},
+      {id:"q_dungeon",title:"Exploration",desc:"Terminer un donjon",type:"dungeon",target:1,progress:0,reward:{xp:100,gold:80},done:false}
     ];
     this.quests.push(this.generateQuest(),this.generateQuest());
   }
@@ -3270,7 +3243,7 @@ class RPG{
     else if(seals>=4){chapter="CHAPITRE IV · LA MENACE ANCESTRALE";title="Le dernier gardien";story="Les quatre Sceaux résonnent à l'unisson. Lyndrasile peut maintenant ouvrir la voie au Dragon Ancestral.";objective="Retourner à Lyndrasile et défier le Dragon Ancestral.";progress=85;}
     else if(seals>0){chapter="CHAPITRE III · LES QUATRE SCEAUX";title="Réunir les peuples";story="Un premier gardien est tombé. Chaque capitale protège un Sceau : retrouve les autres peuples et mérite leur confiance en vainquant leurs gardiens.";objective=`Sceaux récupérés : ${seals}/4. Chercher les capitales et vaincre leurs gardiens.`;progress=35+seals*12;}
     else if((this.level||1)>=3||(this.kills||0)>=5||(this.dungeons||0)>0){chapter="CHAPITRE II · LES PEUPLES DIVISÉS";title="Trouver les capitales";story="Les premières épreuves t'ont endurci. Les quatre peuples détiennent chacun un Sceau, mais leurs gardiens ne reconnaissent que les aventuriers prêts à les affronter.";objective="Explorer la carte, progresser et rejoindre les quatre capitales.";progress=25;}
-    else {chapter="PROLOGUE · L'AVENTURIER INCONNU";title="Les premières braises";story="Des créatures inhabituelles s'approchent des villages. Récolte des ressources, apprends à te défendre et prépare ton premier équipement avant de partir à la recherche des Sceaux.";objective="Commencer par vaincre des ennemis, récolter du bois et fabriquer ton premier équipement.";const checks=[intro?.done,wood?.done,craft?.done].filter(Boolean).length;progress=Math.round(checks/3*25);}
+    else {chapter="PROLOGUE · L'AVENTURIER INCONNU";title="Les premières braises";story="Le monde est sauvage et inhabité. Explore ses territoires, récolte des ressources et prépare ton équipement.";objective="Commencer par vaincre des ennemis, récolter du bois et fabriquer ton premier équipement.";const checks=[intro?.done,wood?.done,craft?.done].filter(Boolean).length;progress=Math.round(checks/3*25);}
     const renderQ=(q)=>`<div class="quest${q.done?" done":""}"><h5>${q.done?"✅":"⏳"} ${q.title}${q.dynamic?" 🆕":""}</h5><p>${q.desc}</p><div class="prog"><i style="width:${Math.min(100,q.progress/q.target*100)}%"></i></div><small style="font-size:11px;color:#6a7a7a">Progression : ${q.progress}/${q.target}</small><div class="reward">🎁 ${q.reward.xp} XP · ${q.reward.gold} or</div></div>`;
     const campaign=`<div class="mPanel" style="border:1px solid rgba(205,165,78,.65);background:linear-gradient(135deg,rgba(103,74,34,.12),rgba(37,76,69,.12));margin-bottom:12px"><div style="font-size:10px;letter-spacing:1.5px;color:#c69a45;font-weight:800">${chapter}</div><h3 style="margin:6px 0;color:var(--ink)">${title}</h3><p style="font-size:12px;line-height:1.55;margin:0 0 8px">${story}</p><div class="prog"><i style="width:${Math.min(100,progress)}%"></i></div><p style="font-size:12px;margin:8px 0 0"><b>Objectif principal :</b> ${objective}</p><small style="color:#7a7a7a">Progression de l'histoire : ${Math.min(100,progress)}%</small></div>`;
     return `${campaign}<div class="mRow"><div class="mCol"><div class="mPanel"><h4>⏳ En cours (${active.length})</h4>${active.length?active.map(renderQ).join(""):`<p style="font-size:12px;color:#6a7a7a;margin:0">Aucune quête en cours.</p>`}</div></div><div class="mCol"><div class="mPanel"><h4>✅ Terminées (${done.length})</h4>${done.length?done.map(renderQ).join(""):`<p style="font-size:12px;color:#6a7a7a;margin:0">Aucune quête terminée.</p>`}</div></div></div>`;
@@ -3339,12 +3312,10 @@ class Minimap{
     x.clearRect(0,0,S,S);x.save();x.beginPath();x.arc(c,c,c,0,6.283);x.clip();
     x.drawImage(this.tc,c-sz/2+(this.lx-px)*sc,c-sz/2+(this.lz-pz)*sc,sz,sz);
     if(waypoint){const wdx=(waypoint.x-px)*sc,wdz=(waypoint.z-pz)*sc;const wdist=Math.hypot(wdx,wdz);const maxR=c-15;let fx,fz;if(wdist<maxR){fx=c+wdx;fz=c+wdz;}else{fx=c+wdx/wdist*maxR;fz=c+wdz/wdist*maxR;}x.save();x.strokeStyle="rgba(255,92,87,.9)";x.lineWidth=2;x.setLineDash([6,5]);x.beginPath();x.moveTo(c,c);x.lineTo(fx,fz);x.stroke();x.setLineDash([]);x.restore();x.save();x.translate(fx,fz);x.rotate(Math.atan2(wdz,wdx)+Math.PI/2);x.fillStyle="#ff5c57";x.strokeStyle="#fff";x.lineWidth=2;x.beginPath();x.moveTo(0,-9);x.lineTo(-6,4);x.lineTo(-3,4);x.lineTo(-3,9);x.lineTo(3,9);x.lineTo(3,4);x.lineTo(6,4);x.closePath();x.fill();x.stroke();x.restore();}
-    for(const v of villagesNear(px,pz,this.R+30)){let dx=(v.x-px)*sc,dz=(v.z-pz)*sc;const d=Math.hypot(dx,dz),edge=d>c-16;if(edge){dx*=(c-16)/d;dz*=(c-16)/d;}x.globalAlpha=edge?0.75:1;x.fillStyle=v.castle?"#ffd700":(v.city?"#f2c14e":"#efe9d6");x.beginPath();x.rect(c+dx-5,c+dz-5,10,10);x.stroke();x.fill();}
     x.globalAlpha=1;
     for(const dg of dungeons||[]){const dx=(dg.x-px)*sc,dz=(dg.z-pz)*sc;if(Math.hypot(dx,dz)<c-10){x.fillStyle=dg.isActive()?"#8a3aff":"#555";x.beginPath();x.arc(c+dx,c+dz,6,0,6.283);x.fill();}}
     for(const cv of caves||[]){const dx=(cv.x-px)*sc,dz=(cv.z-pz)*sc;if(Math.hypot(dx,dz)<c-10){x.fillStyle="#8a6a4a";x.beginPath();x.arc(c+dx,c+dz,6,0,6.283);x.fill();}}
-    if(capitals)for(const cap of Object.values(capitals)){const dx=(cap.x-px)*sc,dz=(cap.z-pz)*sc;if(Math.hypot(dx,dz)<c-10){x.fillStyle="#ffd24a";x.beginPath();x.arc(c+dx,c+dz,7,0,6.283);x.fill();}}
-    {const ldx=(LYNDRASILE.x-px)*sc,ldz=(LYNDRASILE.z-pz)*sc;if(Math.hypot(ldx,ldz)<c-10){x.fillStyle="#40e0a0";x.beginPath();x.arc(c+ldx,c+ldz,8,0,6.283);x.fill();}}
+    /* Aucun ancien centre de civilisation ou arbre-lore n'est affiché. */
     for(const e of enemies){if(!e||!e.mesh||!e.mesh.position)continue;const dx=(e.mesh.position.x-px)*sc,dz=(e.mesh.position.z-pz)*sc;if(Math.hypot(dx,dz)<c-8){x.fillStyle=e.legendary?"#ffd700":(e.slime?"#80e080":(e.boss?"#b34fe0":"#e5392b"));x.beginPath();x.arc(c+dx,c+dz,e.legendary?7:4,0,6.283);x.fill();}}
     for(const h of horses||[]){const dx=(h.group.position.x-px)*sc,dz=(h.group.position.z-pz)*sc;if(Math.hypot(dx,dz)<c-8){x.fillStyle="#c08a50";x.beginPath();x.arc(c+dx,c+dz,4,0,6.283);x.fill();}}
     const ux=-Math.sin(facing),uy=-Math.cos(facing);
@@ -4525,23 +4496,22 @@ class Game{
   initWorld(){
     this.npcMap=new Map();this.drops=[];this.depleted=new Map();this.npcs=[];
     this.pr=$("prompt");this.vt=0;
-    // Spawn initial au centre
-    const v0=villagesNear(0,0,400).sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z))[0];
-    if(v0){this.player.position.set(v0.x+4,v0.y,v0.z+4);this.cam.yaw=Math.PI;}
+    // Monde sauvage : aucune ville, aucun village et aucun PNJ au départ.
+    this.player.position.set(0,heightAt(0,0),0);this.cam.yaw=Math.PI;
+    this.capitals={};this.npcs=[];this.cityGuards=[];this.villageNpcs=[];this.towerPortals=[];this._towerSites=[];this.townHall=null;this.lyndrasileGroup=null;
+    this.rpg.seals=[];this.rpg.dragonAncestralDefeated=false;
     this.rpg.refresh();this.rpg.updateSealHud();
     document.body.classList.add("intro-active");
     for(let i=0;i<18;i++)this.world.update(this.player.position.x,this.player.position.z);
     for(let i=0;i<5;i++)this.spawnWildlife();
 
-    /* ✅ NOUVEAU : 12 donjons par pays = 48 donjons au total */
-    this.spawnNationDungeons();
+    /* Les anciens donjons nationaux liés aux capitales sont retirés. */
 
     // Grottes et chevaux (comme avant)
     for(let i=0;i<5;i++){const a=Math.random()*6.283,d=60+Math.random()*200;const x=this.player.position.x+Math.cos(a)*d,z=this.player.position.z+Math.sin(a)*d;if(heightAt(x,z)>CONFIG.waterLevel+1&&zoneAt(x,z)==="plains"&&!villagesNear(x,z,20).length){const cv=new Cave(x,z);this.caves.push(cv);this.scene.add(cv.group);}}
     for(let i=0;i<3;i++){const a=Math.random()*6.283,d=50+Math.random()*80;const x=this.player.position.x+Math.cos(a)*d,z=this.player.position.z+Math.sin(a)*d;if(heightAt(x,z)>CONFIG.waterLevel+1&&zoneAt(x,z)==="plains"){const h=new MountableHorse(x,z);this.horses.push(h);this.scene.add(h.group);}}
 
-    for(const race of Object.keys(CAPITALS)){try{const cap=new Capital(race,CAPITALS[race]);this.capitals[race]=cap;this.scene.add(cap.group);}catch(e){console.error("Capital",race,e);}}
-    this.buildTowerSites();this.buildLyndrasile();this.spawnNpcs();this.buildTownHall();
+    /* Aucun bâtiment civil, aucune capitale, aucune tour ni PNJ : reconstruction à venir. */
   }
 
   /* ✅ NOUVEAU : crée 12 donjons répartis dans le territoire de chaque nation */
@@ -5102,14 +5072,16 @@ class Game{
     for(let g=Math.ceil((cx-range)/500)*500;g<=cx+range;g+=500){const x=sx(g);ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();ctx.fillText(g,x+3,h-4);}
     for(let g=Math.ceil((cz-range)/500)*500;g<=cz+range;g+=500){const z=sz(g);ctx.beginPath();ctx.moveTo(0,z);ctx.lineTo(w,z);ctx.stroke();ctx.fillText(g,4,z-3);}
     const small=range>1600;const mark=(x,z,color,r,label)=>{const mx=sx(x),mz=sz(z);if(mx<-20||mx>w+20||mz<-20||mz>h+20)return;ctx.fillStyle=color;ctx.strokeStyle="#18202b";ctx.lineWidth=3;ctx.beginPath();ctx.arc(mx,mz,r,0,Math.PI*2);ctx.fill();ctx.stroke();if(label){ctx.font="bold 12px system-ui";ctx.fillStyle="#fff";ctx.strokeText(label,mx+8,mz-7);ctx.fillText(label,mx+8,mz-7);}};
-    const caps=Object.values(CAPITALS);
-    for(const v of villagesNear(cx,cz,range*1.5))if(!caps.some(c=>c.x===v.x&&c.z===v.z))mark(v.x,v.z,v.castle?"#ffd700":(v.city?"#f2c14e":"#efe9d6"),small?3:5,v.name||"Village");
     for(const d of this.dungeons||[])mark(d.x,d.z,d.isActive()?"#8a3aff":"#555",small?3:5,small?"":(d.name||"Donjon"));
     for(const d of this.caves||[])mark(d.x,d.z,"#8a6a4a",small?4:6,d.name||"Grotte");
-    for(const cap of caps)mark(cap.x,cap.z,"#ffd24a",9,cap.name);
-    if(this._towerSites)for(const t of this._towerSites)mark(t.x,t.z,"#d8b4ff",small?3:5,t.def.n);
-    if(this.townHall)mark(this.townHall.x,this.townHall.z,"#f5f0df",small?4:7,"Hôtel de ville");
-    mark(LYNDRASILE.x,LYNDRASILE.z,"#40e0a0",11,"Lyndrasile");
+    // Les territoires sont des zones réelles du monde, pas des villes : frontières + emblèmes.
+    const territoryGrid=[];
+    for(let j=0;j<N;j++){territoryGrid[j]=[];for(let i=0;i<N;i++){const wx=cx+((i+0.5)/N-0.5)*range*2,wz=cz+((j+0.5)/N-0.5)*range*2;territoryGrid[j][i]=territoryAt(wx,wz)?.race||null;}}
+    ctx.save();ctx.strokeStyle="rgba(255,235,170,.95)";ctx.lineWidth=2.2;
+    for(let j=0;j<N;j++)for(let i=0;i<N;i++){const id=territoryGrid[j][i];if(!id)continue;const x=i*cw,y=j*ch;if(i<N-1&&territoryGrid[j][i+1]!==id){ctx.beginPath();ctx.moveTo(x+cw,y);ctx.lineTo(x+cw,y+ch);ctx.stroke();}if(j<N-1&&territoryGrid[j+1][i]!==id){ctx.beginPath();ctx.moveTo(x,y+ch);ctx.lineTo(x+cw,y+ch);ctx.stroke();}}
+    ctx.restore();
+    for(const cap of Object.values(CAPITALS)){const tx=sx(cap.x),tz=sz(cap.z);if(tx>-30&&tx<w+30&&tz>-30&&tz<h+30){ctx.font="bold 25px system-ui";ctx.textAlign="center";ctx.strokeStyle="#152334";ctx.lineWidth=4;ctx.strokeText(cap.emblem,tx,tz);ctx.fillStyle="#fff";ctx.fillText(cap.emblem,tx,tz);ctx.font="bold 11px system-ui";ctx.strokeText(cap.name,tx,tz+17);ctx.fillText(cap.name,tx,tz+17);}}
+
     if(this.waypoint)mark(this.waypoint.x,this.waypoint.z,"#ff5c57",9,"Repère");
     const px=sx(p.x),pz=sz(p.z);
     ctx.fillStyle="#fff";ctx.strokeStyle="#14202b";ctx.lineWidth=4;ctx.beginPath();ctx.arc(px,pz,8,0,Math.PI*2);ctx.fill();ctx.stroke();
@@ -6303,171 +6275,7 @@ window.addEventListener("load",()=>{
   };
 
   /* ---------- Villages : PNJ, palissades, échoppes ; routes & bandits ---------- */
-  Game.prototype.rafSpawnSettlementLife = function(){
-    this.bandits = this.bandits||[];
-    this.travelers = this.travelers||[];
-    this.villageNpcs = this.villageNpcs||[];
-    const villages = [];
-    // Échantillon de régions autour de l'origine
-    const _pp=(this.player&&this.player.position)||{x:0,z:0},_pi=Math.floor(_pp.x/REGION),_pj=Math.floor(_pp.z/REGION);
-    for(let i=_pi-1;i<=_pi+1;i++) for(let j=_pj-1;j<=_pj+1;j++){
-      const v = villageInRegion(i,j);
-      if(v && !v._rafLife){ v._rafLife=true; villages.push(v); }
-    }
-    const namesV = ["Eren","Mira","Talo","Sira","Bodo","Nila","Koffi","Aya","Yao","Lila"];
-    const rolesV = ["fermier","fermière","chasseur","artisane","berger","vieille sage","enfant du village","forgeron ambulant"];
-    for(const v of villages){
-      if(v.city) continue; // cités déjà gérées
-      // Palissade circulaire simple + entrée sud
-      try{
-        const R = Math.max(10, (v.radius||12)*0.92);
-        const posts = 18;
-        for(let k=0;k<posts;k++){
-          const a = (k/posts)*Math.PI*2;
-          // Ouverture au sud (entrée unique)
-          if(a > Math.PI*0.5-0.25 && a < Math.PI*0.5+0.25) continue;
-          const x = v.x + Math.cos(a)*R, z = v.z + Math.sin(a)*R;
-          const y = heightAt(x,z);
-          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.22,2.4,5), new THREE.MeshStandardMaterial({color:0x5a3a22,roughness:0.9}));
-          post.position.set(x,y+1.2,z); post.castShadow=true; this.scene.add(post);
-          this.world.fixedColliders.push({k:"palisade",x,z,r:0.55});
-        }
-        // Portail sud
-        const gx=v.x, gz=v.z+R;
-        const gateL=new THREE.Mesh(new THREE.BoxGeometry(0.35,3.2,0.35), new THREE.MeshStandardMaterial({color:0x4a2e18}));
-        const gateR=gateL.clone();
-        gateL.position.set(gx-1.4, heightAt(gx-1.4,gz)+1.6, gz);
-        gateR.position.set(gx+1.4, heightAt(gx+1.4,gz)+1.6, gz);
-        this.scene.add(gateL,gateR);
-        // Barre transversale
-        const bar=new THREE.Mesh(new THREE.BoxGeometry(3.0,0.25,0.25), new THREE.MeshStandardMaterial({color:0x6b4226}));
-        bar.position.set(gx, heightAt(gx,gz)+3.0, gz); this.scene.add(bar);
-      }catch(e){console.warn("[palisade]",e);}
-
-      // 3–5 villageois
-      const n = 3 + Math.floor(Math.random()*3);
-      for(let i=0;i<n;i++){
-        const ang = Math.random()*6.28, rr = 2+Math.random()*Math.max(3,(v.radius||10)*0.45);
-        const x=v.x+Math.cos(ang)*rr, z=v.z+Math.sin(ang)*rr;
-        try{
-          const role = rolesV[i%rolesV.length];
-          const npcLooks = [
-            {skin:0xc99a70,shirt:0x6a8a4a,pants:0x4a3a2a,hair:0x3a2a1a,physique:'normal',hairStyle:'short',faceShape:'ovale'},
-            {skin:0x8b573b,shirt:0x8a6545,pants:0x303b4a,hair:0x211812,physique:'robuste',hairStyle:'long',faceShape:'carre',beard:'full'},
-            {skin:0xe0b58e,shirt:0x7a526c,pants:0x493b50,hair:0x9a6b3d,physique:'fin',hairStyle:'bun',faceShape:'fin'},
-            {skin:0xb97850,shirt:0x496c7a,pants:0x3c3a32,hair:0x241b17,physique:'normal',hairStyle:'braid',faceShape:'ovale'},
-            {skin:0xdeb58c,shirt:0x8b7747,pants:0x514333,hair:0x6b4227,physique:'robuste',hairStyle:'hood',faceShape:'carre'}
-          ];
-          const look = npcLooks[(i+Math.abs(v.x|0))%npcLooks.length];
-          const h = buildHumanoid({...look,boot:0x2a1a12,belt:0x8a6a3a,eye:0x222222,people:"humain",npcRole:role});
-          h.group.position.set(x,heightAt(x,z),z);
-          this.scene.add(h.group);
-          const nm = namesV[(i+Math.abs(v.x|0))%namesV.length];
-          const isQuest = i===0;
-          const npc = {
-            name: nm,
-            race:"humain",
-            mesh:h.group, x,z,
-            type: isQuest?"villager_quest":"villager",
-            dialog: isQuest
-              ? `Salut, voyageur… Des gobelins rôdent près de ${v.name||"notre village"}. Si tu en abats trois, la communauté te sera reconnaissante.`
-              : `Bienvenue à ${v.name||"notre village"}. L'échoppe du centre vend du pain et des herbes. La ville la plus proche a de vrais magasins et la Guilde.`,
-            village:v,
-            questHint:isQuest
-          };
-          this.npcs.push(npc);
-          this.villageNpcs.push(npc);
-        }catch(e){}
-      }
-
-      // Panneau d'échoppe
-      try{
-        const sx=v.x+3, sz=v.z-2, sy=heightAt(sx,sz);
-        const sign=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.7,0.08), new THREE.MeshStandardMaterial({color:0xd4b06a}));
-        sign.position.set(sx,sy+2.1,sz); this.scene.add(sign);
-        const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.08,2.1,5), new THREE.MeshStandardMaterial({color:0x4a2e18}));
-        pole.position.set(sx,sy+1.05,sz); this.scene.add(pole);
-      }catch(_){}
-    }
-
-    if(this._rafTailDone) return;
-    this._rafTailDone = true;
-    // Routes entre capitales + bandits / voyageurs
-    const caps = Object.values(CAPITALS||{});
-    for(let i=0;i<caps.length;i++){
-      for(let j=i+1;j<caps.length;j++){
-        const a=caps[i], b=caps[j];
-        const steps = 12;
-        for(let s=1;s<steps;s++){
-          const t=s/steps;
-          const x=a.x+(b.x-a.x)*t, z=a.z+(b.z-a.z)*t;
-          // Dalle de route
-          try{
-            const y=heightAt(x,z);
-            const tile=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.08,2.2), new THREE.MeshStandardMaterial({color:0x8a7a5a,roughness:0.95}));
-            tile.position.set(x,y+0.04,z); tile.receiveShadow=true; this.scene.add(tile);
-          }catch(_){}
-          // Bandits groupés
-          if(s%4===0){
-            const groupSize = 3+Math.floor(Math.random()*2);
-            for(let g=0;g<groupSize;g++){
-              const ox=x+(Math.random()-0.5)*6, oz=z+(Math.random()-0.5)*6;
-              const isChief = g===0;
-              try{
-                const base = ENEMY_TYPES.gobelin || {n:"Bandit",hp:30,atk:8};
-                const banditType = Object.assign({}, base, {
-                  n: isChief?"Chef Bandit":"Bandit",
-                  hp: isChief?55:28,
-                  atk: isChief?14:8,
-                  color: isChief?0x6a2030:0x4a3a2a,
-                  scale: isChief?1.25:1.05,
-                  minLv:1
-                });
-                // Utiliser Enemy si possible
-                if(typeof Enemy==="function"){
-                  const e=new Enemy(ox,oz,banditType);
-                  e.bandit=true; e.chief=isChief;
-                  this.enemies.push(e); this.scene.add(e.mesh);
-                  this.bandits.push(e);
-                }
-              }catch(_){}
-            }
-          }
-          // Voyageur PNJ
-          if(s%5===2){
-            try{
-              const h=buildHumanoid({skin:0xc2a07a,shirt:0x3a5a8a,pants:0x2a2a3a,boot:0x1a1a1a,hair:0x4a2a1a,belt:0xaa8833,eye:0x111111,people:"humain"});
-              h.group.position.set(x+2,heightAt(x+2,z),z);
-              this.scene.add(h.group);
-              const tv={name:"Voyageur",mesh:h.group,x:x+2,z,type:"traveler",
-                dialog:"Les routes sont dangereuses… Des bandits opèrent en groupes de trois ou quatre, toujours menés par un chef plus fort. Reste sur tes gardes, aventurier."};
-              this.npcs.push(tv); this.travelers.push(tv);
-            }catch(_){}
-          }
-        }
-      }
-    }
-
-    // Murailles des capitales (anneau + porte sud)
-    for(const [race,cap] of Object.entries(CAPITALS||{})){
-      try{
-        const R=36, segs=28;
-        for(let k=0;k<segs;k++){
-          const a=(k/segs)*Math.PI*2;
-          if(a>Math.PI*0.5-0.2 && a<Math.PI*0.5+0.2) continue; // porte
-          const x=cap.x+Math.cos(a)*R, z=cap.z+Math.sin(a)*R, y=heightAt(x,z);
-          const wall=new THREE.Mesh(new THREE.BoxGeometry(2.6,4.2,1.1), new THREE.MeshStandardMaterial({color:0x7a7d88,roughness:0.92}));
-          wall.position.set(x,y+2.1,z); wall.lookAt(cap.x,y+2.1,cap.z); wall.castShadow=true; this.scene.add(wall);
-          this.world.fixedColliders.push({k:"wall",x,z,r:1.5});
-        }
-        // Tours de porte
-        for(const side of [-1,1]){
-          const x=cap.x+side*4.5, z=cap.z+R, y=heightAt(x,z);
-          const tower=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.6,5.5,8), new THREE.MeshStandardMaterial({color:0x6a6d78}));
-          tower.position.set(x,y+2.75,z); this.scene.add(tower);
-        }
-      }catch(e){console.warn("[city wall]",e);}
-    }
+  Game.prototype.rafSpawnSettlementLife = function(){this.bandits=[];this.travelers=[];this.villageNpcs=[];this.npcs=this.npcs||[];return 0;
   };
 
   /* ---------- World bosses isekai ---------- */
@@ -11338,7 +11146,7 @@ window.addEventListener("load",()=>{
 
   /* ---- Branding runtime ---- */
   try{
-    document.title = "RAFORI FANTASY V32.8.15 — Terres vivantes";
+    document.title = "RAFORI FANTASY V32.9.0 — Terres vivantes";
     var el = document.getElementById("studioTitle") || document.querySelector(".studio-title, #studioIntro h1");
     if(el) el.textContent = "RAFORI FANTASY";
   }catch(_){}
@@ -12786,7 +12594,7 @@ window.addEventListener("load",()=>{
     patchAI();
     patchVisibility(g);
     unlockAudio();
-    try{ document.title="RAFORI FANTASY V32.8.15 — Le continent enchanté"; }catch(_){}
+    try{ document.title="RAFORI FANTASY V32.9.0 — Le continent enchanté"; }catch(_){}
     console.info("[RAFORI FANTASY] Mise a jour prete PC+Mobile");
     return true;
   }
@@ -12818,7 +12626,7 @@ window.addEventListener("load",()=>{
     el.innerHTML='<svg width="28" height="28" viewBox="0 0 120 120" style="vertical-align:middle;margin-right:8px"><circle cx="60" cy="60" r="54" fill="#0c1422" stroke="#e9bd62" stroke-width="6"/><polygon points="60,22 86,60 60,98 34,60" fill="#5a9ad0"/><polygon points="60,32 76,60 60,88 44,60" fill="#e9bd62"/><circle cx="60" cy="60" r="8" fill="#fff8e0"/></svg><span>RAFORI FANTASY</span>';
     el.style.cssText="position:fixed;top:10px;left:12px;z-index:55;display:flex;align-items:center;padding:6px 12px 6px 8px;background:rgba(10,14,22,.82);border:1px solid rgba(201,162,74,.45);border-radius:10px;color:#fff3c4;font:700 13px/1 system-ui,sans-serif;letter-spacing:0.03em;pointer-events:none;text-shadow:0 1px 2px #000";
     document.body.appendChild(el);
-    document.title="RAFORI FANTASY V32.8.15 — Le continent enchanté";
+    document.title="RAFORI FANTASY V32.9.0 — Le continent enchanté";
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", injectBrand);
   else injectBrand();
@@ -17089,7 +16897,7 @@ body.touch-device #rafMobileRunBtn{display:block}
 (function(){
  "use strict";
  if(window.__rafPatch3286Installed)return;window.__rafPatch3286Installed=true;
- window.RAFORI_BUILD_VERSION="32.8.15";
+ window.RAFORI_BUILD_VERSION="32.9.0";
  function installRunButton(){
    if(!document.body||document.getElementById("rafMobileRunBtn"))return;
    const b=document.createElement("button");b.id="rafMobileRunBtn";b.type="button";b.textContent="⚡ COURIR";
@@ -17434,7 +17242,7 @@ window.RAFORI_POP_CYCLE=POP;window.RAFORI_ECOLOGY={updateResidents,updatePopulat
 })();
 </script>
 <script>
-/* RAFORI V32.8.15 — arme en main, combos visuels et chevaux réutilisables */
+/* RAFORI V32.9.0 — arme en main, combos visuels et chevaux réutilisables */
 (function(){
 "use strict";
 function removePivot(p){const v=p&&p._rafWeaponPivot;if(!v)return;const w=p.weaponMesh;if(w&&w.parent===v){v.remove(w);if(p.h&&p.h.aR&&p.h.aR.low){p.h.aR.low.add(w);w.position.copy(v.position);w.rotation.copy(v.rotation);}}if(v.parent)v.parent.remove(v);p._rafWeaponPivot=null;p._rafWeaponBase=null;}
@@ -17443,8 +17251,30 @@ function installSword(g){if(!g||!g.player||!g.rpg||g._rafSwordSystemInstalled)re
 if(!g.rpg.equip.weapon){const idx=g.rpg.inv.findIndex(v=>v&&ITEMS[v.id]&&ITEMS[v.id].s==="weapon");if(idx>=0){g.rpg.equip.weapon=g.rpg.inv[idx].id;g.rpg.inv[idx]=null;}else g.rpg.equip.weapon="sword_wood";g.rpg.refresh();mountWeapon(p);}return true;}
 function findHorseSite(g,p,recycle){for(let i=0;i<56;i++){const a=Math.random()*Math.PI*2,d=(recycle?24:13)+Math.random()*(recycle?18:13),x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;if(heightAt(x,z)<=CONFIG.waterLevel+1)continue;if(typeof isFarFromVillages==="function"&&!isFarFromVillages(x,z,2))continue;return{x,z};}for(let i=0;i<24;i++){const a=Math.random()*Math.PI*2,d=9+Math.random()*19,x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;if(heightAt(x,z)>CONFIG.waterLevel+1)return{x,z};}return null;}
 function ensureHorse(g){if(!g||!g.player||!g.horses||typeof MountableHorse!=="function"||g.player.mounted)return false;const p=g.player.position;if(g.horses.some(h=>h&&!h.tamed&&h.group&&h.group.position.distanceTo(p)<38))return true;let h=null;if(g.horses.length>=5){h=g.horses.filter(q=>q&&!q.tamed&&!q.mounted&&q!==g.mountedHorse).sort((a,b)=>b.group.position.distanceTo(p)-a.group.position.distanceTo(p))[0]||null;if(h&&h.group.position.distanceTo(p)<90)h=null;}const site=findHorseSite(g,p,!!h);if(!site)return false;if(!h){if(g.horses.length>=7)return false;h=new MountableHorse(site.x,site.z);g.horses.push(h);g.scene.add(h.group);}else{h.group.position.set(site.x,heightAt(site.x,site.z),site.z);h.group.rotation.y=Math.random()*Math.PI*2;h.heading=h.yaw=h.group.rotation.y;h.v=0;h.hp=h.hpMax=100;h.mode="idle";h.modeT=2+Math.random()*3;h._threat=false;h.tamed=false;if(h.hpBar)h.hpBar.style.display="none";}if(g.rpg&&g.rpg.toast&&!g._rafHorseNotice){g._rafHorseNotice=true;g.rpg.toast("🐎 Un cheval sauvage broute non loin de toi.");setTimeout(()=>{g._rafHorseNotice=false;},4500);}return true;}
-function install(g){if(!g||!g.player||!g.rpg||g._rafV813Systems)return false;g._rafV813Systems=true;installSword(g);const prev=g.step.bind(g);g.step=function(dt){const out=prev(dt);if(this.started&&!this.menuOpen&&!this.interior&&!this.dungeonRun&&!this.caveRun&&!this.guardianArena&&!this.ancestralFight){this._rafHorseSpawnT=(this._rafHorseSpawnT||0)+dt;if(this._rafHorseSpawnT>=9){this._rafHorseSpawnT=0;ensureHorse(this);}}return out;};ensureHorse(g);console.info("[RAFORI V32.8.15] Épée attachée à la main, combos, chevaux réutilisables.");return true;}
+function install(g){if(!g||!g.player||!g.rpg||g._rafV813Systems)return false;g._rafV813Systems=true;installSword(g);const prev=g.step.bind(g);g.step=function(dt){const out=prev(dt);if(this.started&&!this.menuOpen&&!this.interior&&!this.dungeonRun&&!this.caveRun&&!this.guardianArena&&!this.ancestralFight){this._rafHorseSpawnT=(this._rafHorseSpawnT||0)+dt;if(this._rafHorseSpawnT>=9){this._rafHorseSpawnT=0;ensureHorse(this);}}return out;};ensureHorse(g);console.info("[RAFORI V32.9.0] Épée attachée à la main, combos, chevaux réutilisables.");return true;}
 let tries=0;const timer=setInterval(()=>{const g=window.__game;if(g&&install(g))clearInterval(timer);if(++tries>90)clearInterval(timer);},350);
+})();
+</script>
+<script>
+/* RAFORI V32.9 — monde sauvage, territoires et remise à zéro du vieux canon */
+(function(){
+  "use strict";
+  if(typeof Game!=="undefined"){
+    Game.prototype.buildTowerSites=function(){this._towerSites=[];this.towerPortals=[];};
+    Game.prototype.buildLyndrasile=function(){this.lyndrasileGroup=null;};
+    Game.prototype.spawnNpcs=function(){this.npcs=[];this.cityGuards=[];this.npcMap=new Map();};
+    Game.prototype.buildTownHall=function(){this.townHall=null;};
+    Game.prototype.spawnNationDungeons=function(){this.dungeons=[];};
+    Game.prototype.rafSpawnSettlementLife=function(){this.bandits=[];this.travelers=[];this.villageNpcs=[];this.npcs=[];return 0;};
+  }
+  if(typeof RPG!=="undefined"&&RPG.prototype){
+    const oldLoad=RPG.prototype.load;
+    if(oldLoad&&!RPG.prototype._rafLoreLoadWrapped){
+      RPG.prototype._rafLoreLoadWrapped=true;
+      RPG.prototype.load=function(){const out=oldLoad.apply(this,arguments);this.quests=(this.quests||[]).filter(q=>["q_first_blood","q_gather_wood","q_craft_sword","q_dungeon"].includes(q.id)||!!q.dynamic);this.seals=[];this.dragonAncestralDefeated=false;return out;};
+    }
+  }
+  window.RAFORI_WORLD_RESET={version:"32.9.0",civilizationsRemoved:true,npcsRemoved:true,towersRemoved:true,oldCampaignRemoved:true,territories:["humain","elfe","nain","semi"]};
 })();
 </script>
 </body>
@@ -18792,20 +18622,20 @@ let tries=0;const timer=setInterval(()=>{const g=window.__game;if(g&&install(g))
 </script><script async data-explicit-opt-in="true" data-deployment-id="dpl_FKfFa9osPzVMdSEwxUbLufaouLDM" src="https://vercel.live/_next-live/feedback/feedback.js"></script>
 
 <script>
-/* ================= RAFORI FANTASY V32.8.15 — CONTINENT, BIOMES ET MAGIE ================= */
+/* ================= RAFORI FANTASY V32.9.0 — CONTINENT, BIOMES ET MAGIE ================= */
 (function(){
   "use strict";
   if(window.__rafFantasyV32814Installed)return;
   window.__rafFantasyV32814Installed=true;
   if(typeof THREE==="undefined"||typeof Game==="undefined"||typeof CONFIG==="undefined")return;
 
-  window.RAFORI_BUILD_VERSION="32.8.15";
-  document.title="RAFORI FANTASY V32.8.15 — Le continent enchanté";
+  window.RAFORI_BUILD_VERSION="32.9.0";
+  document.title="RAFORI FANTASY V32.9.0 — Le continent enchanté";
   CONFIG.regionWidth=5000;
   CONFIG.regionDepth=5000;
   CONFIG.regionLabel="Continent unique de RAFORI · 2,5 × 2,5 km";
   CONFIG.chunkSegments=14;
-  CONFIG.treesPerChunk=10;
+  CONFIG.treesPerChunk=13;
   CONFIG.worldScale=0.5;
 
   /* Un seul continent continu, aux côtes irrégulières et sans autres masses terrestres. */
@@ -18827,11 +18657,14 @@ let tries=0;const timer=setInterval(()=>{const g=window.__game;if(g&&install(g))
     const spur=1-smooth(cl((Math.abs(x+z*0.48)-430-(n4-0.5)*110)/210,0,1));
     const c4=0.5+0.5*Math.abs(Math.sin((x-z)*0.004+n4*8));
     const fade=smooth(cl((Math.hypot(x,z)-100)/250,0,1));
+    const jag1=Math.pow(Math.abs(Math.sin(x*0.010+n1*19)),0.62);
+    const jag2=Math.pow(Math.abs(Math.sin(z*0.011+n2*17)),0.62);
+    const jag3=Math.pow(Math.abs(Math.sin((x+z)*0.009+n3*15)),0.62);
     return Math.max(
-      m1*(78+205*c1),
-      m2*(72+190*c2),
-      m3*(68+185*c3),
-      spur*(24+58*c4)
+      m1*(145+345*c1+55*jag1),
+      m2*(132+325*c2+50*jag2),
+      m3*(125+315*c3+48*jag3),
+      spur*(35+95*c4)
     )*fade;
   };
   rawH=function(x,z){
@@ -19283,6 +19116,6 @@ let tries=0;const timer=setInterval(()=>{const g=window.__game;if(g&&install(g))
     }
   }catch(_){}
 
-  console.info("[RAFORI V32.8.15] Continent unique, relief renforcé, 22 végétaux, 5 animaux magiques et magie nocturne activés.");
+  console.info("[RAFORI V32.9.0] Continent unique, relief renforcé, 22 végétaux, 5 animaux magiques et magie nocturne activés.");
 })();
 </script>
