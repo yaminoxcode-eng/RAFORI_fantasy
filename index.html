@@ -2300,7 +2300,6 @@ class Chunk{
     oaks.forEach((t,i)=>placeInst(oak,i,t.x,t.y+3.6*t.s,t.z,1.25*t.s,t.s,1.25*t.s,t.rot,tint4([0x3fbb3a,0x65ad39,0x4f963e,0xc18b43][Math.floor(rng()*4)],rng)));
     const lo=mk(sh.pineLoGeo,sh.leafMat,pines.length),hi=mk(sh.pineHiGeo,sh.leafMat,pines.length);
     pines.forEach((t,i)=>{const k=tint4([0x2a9a50,0x357f50,0x4c8b5d][Math.floor(rng()*3)],rng);placeInst(lo,i,t.x,t.y+2.6*t.s,t.z,t.s,t.s,t.s,t.rot,k);placeInst(hi,i,t.x,t.y+4.4*t.s,t.z,t.s,t.s,t.s,t.rot,k);});
-    const bm=(mesh,idx)=>{const m=new THREE.Matrix4();mesh.getMatrixAt(idx,m);return m.clone();};
     all.forEach((t,i)=>{const vs=[{mesh:trunks,index:i,matrix:bm(trunks,i)}];if(i<oaks.length)vs.push({mesh:oak,index:i,matrix:bm(oak,i)});else{const j=i-oaks.length;vs.push({mesh:lo,index:j,matrix:bm(lo,j)},{mesh:hi,index:j,matrix:bm(hi,j)});}this.colliders.push({x:t.x,z:t.z,r:0.45*t.s,k:"tree",kindName:oaks.includes(t)?"Chêne":"Pin",id:`tree:${t.x.toFixed(2)}:${t.z.toFixed(2)}`,hits:0,visuals:vs});});
     const rk=mk(sh.rockGeo,sh.rockMat,rocks.length);
     rocks.forEach((t,i)=>placeInst(rk,i,t.x,t.y+0.25*t.sy,t.z,t.sx,t.sy,t.sz,t.rot));
@@ -2338,6 +2337,7 @@ class Chunk{
     const lowWalls=mk(sh.boxGeo,sh.lowBuildingMat,hs.length),lowRoofs=mk(sh.roofGeo,sh.lowRoofMat,hs.length),lowWindows=mk(sh.boxGeo,sh.lowWindowMat,hs.length*2);
     this.buildingLod=[];
     const zeroLodMatrix=new THREE.Matrix4().makeScale(0,0,0);
+    const bm=(mesh,idx)=>{const m=new THREE.Matrix4();mesh.getMatrixAt(idx,m);return m.clone();};
     hs.forEach((h,i)=>{
       placeInst(walls,i,h.x,h.y-1,h.z,h.w,h.hgt+1,h.d,h.rot,h.wall);
       placeInst(roofs,i,h.x,h.y+h.hgt,h.z,h.w*1.15,2.4,h.d*1.15,h.rot,h.roof);
