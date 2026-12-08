@@ -8352,7 +8352,6 @@ window.addEventListener("load",()=>{
     add(new THREE.BoxGeometry(w,h,d),plaster,0,0.45+h/2,0);
     for(const sx of [-1,1]){
       const beam=add(new THREE.BoxGeometry(0.13,h+0.08,0.13),timber,sx*(w/2-0.055),0.47+h/2,d/2+0.04);
-      const back=beam.clone();back.position.z=-d/2-0.04;g.add(back);
       add(new THREE.BoxGeometry(0.12,h+0.08,0.12),timber,sx*(w/2-0.055),0.47+h/2,-d/2-0.04);
       const brace=add(new THREE.BoxGeometry(0.10,h*0.48,0.11),timber,sx*w*0.27,0.5+h*0.36,d/2+0.075);
       brace.rotation.z=-sx*0.56;
@@ -8382,10 +8381,10 @@ window.addEventListener("load",()=>{
     for(const sx of [-0.72,0.72]){
       const wy=0.45+h*0.62;
       add(new THREE.BoxGeometry(0.46,0.48,0.07),winM,sx,wy,d/2+0.075);
-      add(new THREE.BoxGeometry(0.045,0.52,0.10),timber,sx,wy,d/2+0.12);
-      add(new THREE.BoxGeometry(0.045,0.52,0.10),timber,sx,wy,d/2+0.12);
-      add(new THREE.BoxGeometry(0.52,0.05,0.10),timber,sx,wy,d/2+0.12);
-      add(new THREE.BoxGeometry(0.52,0.05,0.10),timber,sx,wy,d/2+0.12);
+      add(new THREE.BoxGeometry(0.045,0.52,0.10),timber,sx-0.24,wy,d/2+0.12);
+      add(new THREE.BoxGeometry(0.045,0.52,0.10),timber,sx+0.24,wy,d/2+0.12);
+      add(new THREE.BoxGeometry(0.52,0.05,0.10),timber,sx,wy+0.25,d/2+0.12);
+      add(new THREE.BoxGeometry(0.52,0.05,0.10),timber,sx,wy-0.25,d/2+0.12);
       add(new THREE.BoxGeometry(0.035,0.45,0.035),timber,sx,wy,d/2+0.13);
       add(new THREE.BoxGeometry(0.05,0.50,0.08),timber,sx-0.30,wy,d/2+0.12);
       add(new THREE.BoxGeometry(0.05,0.50,0.08),timber,sx+0.30,wy,d/2+0.12);
@@ -17161,6 +17160,229 @@ body.touch-device #rafMobileRunBtn{display:block}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
 })();
 </script>
+
+<script>
+/* ================= RAFORI — V32.8.11 WORLD DRESSING ================= */
+(function(){
+  "use strict";
+  if(typeof THREE==="undefined"||typeof Game==="undefined")return;
+
+  const MAT=(c,r=.85,m=0,e=0,ei=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:ei,flatShading:true});
+  const stone=MAT(0x817d70,.95),stoneLight=MAT(0xa69b83,.92),wood=MAT(0x54371f,.94),woodLight=MAT(0x79502c,.92),
+    iron=MAT(0x424c51,.45,.52),gold=MAT(0xcaa45c,.4,.34),lantern=MAT(0xffc66b,.35,.1,0xff922e,.75),
+    bannerBlue=MAT(0x315b83,.9,0),bannerRed=MAT(0x8a3540,.9,0),leaf=MAT(0x638b42,.96),cloth=MAT(0x9b5942,.95);
+
+  function add(parent,geo,mat,x,y,z,rx=0,ry=0,rz=0){
+    const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+  }
+  function stickBetween(parent,a,b,r,material,segments=6){
+    const va=new THREE.Vector3(a[0],a[1],a[2]),vb=new THREE.Vector3(b[0],b[1],b[2]),dir=vb.clone().sub(va);
+    const m=add(parent,new THREE.CylinderGeometry(r*.78,r,dir.length(),segments),material,(va.x+vb.x)/2,(va.y+vb.y)/2,(va.z+vb.z)/2);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());return m;
+  }
+  function mergeWorldGroup(group){
+    if(window.RAFORI_mergeStatic){try{window.RAFORI_mergeStatic(group);}catch(e){console.warn("[RAFORI merge]",e);}}
+    group.matrixAutoUpdate=true;group.updateMatrix();group.updateMatrixWorld(true);return group;
+  }
+
+  // Market square perimeter, lanterns, banners and public furniture.
+  function buildCapitalStreetDetails(game,cap){
+    if(!game||!game.scene||!cap)return;
+    if(!game._rafCapitalDress)game._rafCapitalDress=new Set();
+    if(game._rafCapitalDress.has(cap.name))return;
+    game._rafCapitalDress.add(cap.name);
+    const cx=cap.x,cz=cap.z,scene=game.scene;
+    const ringGeo=new THREE.BoxGeometry(1.8,.09,1.05);
+    const ringMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.94,vertexColors:true});
+    const ring=new THREE.InstancedMesh(ringGeo,ringMat,36);ring.count=36;ring.castShadow=false;ring.receiveShadow=true;ring.frustumCulled=false;
+    const obj=new THREE.Object3D(),col=new THREE.Color();
+    for(let i=0;i<36;i++){
+      const a=i/36*Math.PI*2,x=cx+Math.cos(a)*26,z=cz+Math.sin(a)*26,y=heightAt(x,z);
+      obj.position.set(x,y+.05,z);obj.rotation.set(0,a-Math.PI/2,0);obj.scale.set(1,1,1);obj.updateMatrix();
+      ring.setMatrixAt(i,obj.matrix);col.setHSL(.105,.13,.39+(i%4)*.018);ring.setColorAt(i,col);
+    }
+    ring.instanceMatrix.needsUpdate=true;if(ring.instanceColor)ring.instanceColor.needsUpdate=true;scene.add(ring);
+
+    // Route pavée qui quitte la porte sud et rejoint le premier chemin extérieur.
+    const pathGeo=new THREE.BoxGeometry(1.9,.10,1.15),path=new THREE.InstancedMesh(pathGeo,ringMat,24);
+    path.count=24;path.castShadow=false;path.receiveShadow=true;path.frustumCulled=false;
+    for(let i=0;i<24;i++){
+      const x=cx,z=cz+29+i*1.9,y=heightAt(x,z);
+      obj.position.set(x,y+.055,z);obj.rotation.set(0,0,0);obj.scale.set(1,1,1);obj.updateMatrix();
+      path.setMatrixAt(i,obj.matrix);col.setHSL(.105,.14,.37+(i%3)*.02);path.setColorAt(i,col);
+    }
+    path.instanceMatrix.needsUpdate=true;if(path.instanceColor)path.instanceColor.needsUpdate=true;scene.add(path);
+
+    const props=new THREE.Group();
+    // Eight warm street lamps and their small stone bases.
+    const lampMat=MAT(0xffc36b,.3,.08,0xff8b2e,.65);
+    for(let i=0;i<8;i++){
+      const a=i/8*Math.PI*2+.15,x=cx+Math.cos(a)*24,z=cz+Math.sin(a)*24,y=heightAt(x,z);
+      add(props,new THREE.CylinderGeometry(.10,.16,3.2,6),wood,x,y+1.6,z);
+      add(props,new THREE.CylinderGeometry(.32,.38,.24,7),stone,x,y+.12,z);
+      add(props,new THREE.BoxGeometry(.62,.10,.10),woodLight,x,y+3.08,z);
+      add(props,new THREE.BoxGeometry(.29,.42,.29),lampMat,x,y+3.42,z);
+      add(props,new THREE.ConeGeometry(.30,.24,5),iron,x,y+3.76,z);
+      add(props,new THREE.ConeGeometry(.26,.16,5),gold,x,y+3.20,z);
+      // Decorative hanging hooks.
+      add(props,new THREE.TorusGeometry(.12,.025,5,8),iron,x+.23,y+3.03,z,Math.PI/2,0,0);
+    }
+    // Benches, barrels, planters and supply crates make the square feel inhabited.
+    for(let i=0;i<3;i++){
+      const a=i*2.094+0.6,x=cx+Math.cos(a)*12,z=cz+Math.sin(a)*12,y=heightAt(x,z);
+      const bench=new THREE.Group();
+      add(bench,new THREE.BoxGeometry(2.0,.16,.48),woodLight,0,.62,0);
+      add(bench,new THREE.BoxGeometry(2.0,.72,.14),wood,0,1.02,-.19);
+      for(const sx of [-.78,.78])add(bench,new THREE.BoxGeometry(.15,.62,.15),iron,sx,.31,0);
+      bench.position.set(x,y,z);bench.rotation.y=-a;props.add(bench);
+      const bx=cx+Math.cos(a+1.0)*17,bz=cz+Math.sin(a+1.0)*17,by=heightAt(bx,bz);
+      add(props,new THREE.CylinderGeometry(.38,.43,.85,8),wood,bx,by+.42,bz);
+      for(const yy of [.18,.68])add(props,new THREE.TorusGeometry(.40,.035,5,12),iron,bx,by+yy,bz,Math.PI/2,0,0);
+      add(props,new THREE.BoxGeometry(.75,.62,.62),woodLight,bx+1.3,by+.31,bz+.6,0,a,0);
+      add(props,new THREE.BoxGeometry(.12,.66,.66),iron,bx+1.3,by+.31,bz+.6,0,a,0);
+    }
+    // Banners on the market approach, left separate so wind can animate their cloth.
+    const flags=[];
+    for(let i=0;i<4;i++){
+      const side=i%2===0?-1:1,dist=20+Math.floor(i/2)*8,x=cx+side*dist,z=cz+30+Math.floor(i/2)*1.8,y=heightAt(x,z);
+      add(props,new THREE.CylinderGeometry(.045,.07,4.6,6),wood,x,y+2.3,z);
+      add(props,new THREE.SphereGeometry(.12,6,5),gold,x,y+4.68,z);
+      const flag=add(scene,new THREE.PlaneGeometry(1.25,1.85),i%2?bannerBlue:bannerRed,x,y+3.65,z,0,0,0);
+      flag.material.side=THREE.DoubleSide;flag.userData.rafTownFlag=true;flag.userData.phase=i*1.7;flag.userData.baseY=y+3.65;flags.push(flag);
+    }
+    mergeWorldGroup(props);scene.add(props);
+    game._rafTownFlags=game._rafTownFlags||[];game._rafTownFlags.push(...flags);
+    game._rafTownLampMaterials=game._rafTownLampMaterials||[];game._rafTownLampMaterials.push(lampMat);
+    game._rafTownStreetMeshes=game._rafTownStreetMeshes||[];game._rafTownStreetMeshes.push(ring,path);
+  }
+
+  function buildAmbientCamp(game,x,z,palette){
+    if(!game||!game.scene)return null;
+    const y=heightAt(x,z),scene=game.scene,theme=palette||0x8a4c54;
+    const staticGroup=new THREE.Group(),dynamic=new THREE.Group();
+    const tentMat=MAT(theme,.95,0),darkCloth=MAT(0x493d37,.96),canvas=MAT(0xd2c39f,.98),glow=MAT(0xff8e35,.3,.05,0xff4b12,1.5),
+      ember=MAT(0xffcb58,.25,0,0xff821a,1.8),potMat=MAT(0x35383a,.42,.55);
+    // Low-poly ridge tent with a clearly visible entrance.
+    add(staticGroup,new THREE.ConeGeometry(2.35,2.7,4),tentMat,x+3.1,y+1.35,z+.6,0,Math.PI/4,0);
+    add(staticGroup,new THREE.BoxGeometry(.92,1.35,.10),darkCloth,x+3.1,y+.68,z-1.1,0,0,0);
+    add(staticGroup,new THREE.BoxGeometry(2.8,.10,2.9),canvas,x+3.1,y+.10,z+.6);
+    for(const side of [-1,1])add(staticGroup,new THREE.BoxGeometry(.10,1.0,.10),wood,x+3.1+side*1.45,y+.5,z+.6);
+    // Fire circle made from individual low-poly stones and crossed logs.
+    for(let i=0;i<9;i++){
+      const a=i/9*Math.PI*2,rx=Math.cos(a)*.88,rz=Math.sin(a)*.88;
+      const rock=add(staticGroup,new THREE.DodecahedronGeometry(.25,0),stone,x+rx,y+.16,z+rz);
+      rock.scale.set(1.05,.72,.9);
+    }
+    const log1=add(staticGroup,new THREE.CylinderGeometry(.13,.16,1.35,7),wood,x-.05,y+.20,z,0,0,Math.PI/2);
+    const log2=add(staticGroup,new THREE.CylinderGeometry(.13,.16,1.25,7),woodLight,x,y+.22,z,0,Math.PI/2,Math.PI/2);
+    // Tripod and suspended cooking pot.
+    const top=[x-1.0,y+2.35,z+1.0],left=[x-1.7,y+.18,z+.4],right=[x-.3,y+.18,z+.4],back=[x-1.0,y+.18,z+1.8];
+    stickBetween(staticGroup,top,left,.055,iron);stickBetween(staticGroup,top,right,.055,iron);stickBetween(staticGroup,top,back,.055,iron);
+    stickBetween(staticGroup,[x-1,y+2.1,z+1],[x-1,y+1.5,z+1],.035,iron);
+    add(staticGroup,new THREE.SphereGeometry(.34,8,6),potMat,x-1,y+1.25,z+1).scale.set(1,.7,1);
+    add(staticGroup,new THREE.TorusGeometry(.34,.04,6,12),iron,x-1,y+1.4,z+1,Math.PI/2,0,0);
+    // Bedroll, pack, crate and a small stack of wood beside the tent.
+    add(staticGroup,new THREE.BoxGeometry(1.6,.18,.72),darkCloth,x+5.7,y+.10,z+1.2);
+    add(staticGroup,new THREE.BoxGeometry(.78,.68,.72),woodLight,x+5.3,y+.42,z+2.25);
+    add(staticGroup,new THREE.BoxGeometry(.84,.08,.78),iron,x+5.3,y+.78,z+2.25);
+    add(staticGroup,new THREE.CylinderGeometry(.17,.19,.8,7),wood,x+4.7,y+.4,z+2.35,Math.PI/2,0,0);
+    mergeWorldGroup(staticGroup);scene.add(staticGroup);
+
+    const flameGroup=new THREE.Group();flameGroup.position.set(x,y,z);
+    const flame=add(flameGroup,new THREE.ConeGeometry(.34,.88,6),glow,0,.58,0);
+    const core=add(flameGroup,new THREE.ConeGeometry(.18,.54,5),ember,0,.46,0);
+    core.position.z=-.02;
+    const light=new THREE.PointLight(0xff8c3d,1.45,15);light.position.set(0,1.15,0);flameGroup.add(light);
+    scene.add(flameGroup);
+    const smokeMat=new THREE.MeshBasicMaterial({color:0x8a8c88,transparent:true,opacity:.18,depthWrite:false});
+    const smoke=[];
+    for(let i=0;i<3;i++){
+      const puff=add(flameGroup,new THREE.SphereGeometry(.22+i*.05,7,6),smokeMat,(i-1)*.10,1.5+i*.48,(i%2)*.08);
+      puff.userData.baseY=1.5+i*.48;puff.userData.phase=i*2.1;smoke.push(puff);
+    }
+    game._rafWorldCamps=game._rafWorldCamps||[];
+    game._rafWorldCamps.push({flame,core,light,smoke,time:Math.random()*20});
+    return {staticGroup,flameGroup};
+  }
+
+  // Make the existing procedural humanoid rig available to the town animation system.
+  if(typeof buildHumanoid==="function"&&!buildHumanoid._rafRigExpose){
+    const oldBuildHumanoid=buildHumanoid;
+    buildHumanoid=function(options){
+      const rig=oldBuildHumanoid(options||{});
+      if(rig&&rig.group){rig.group.userData.rafHumanoidRig=rig;rig.group.userData.rafHumanoidPhase=Math.random()*6.28;}
+      return rig;
+    };
+    buildHumanoid._rafRigExpose=true;
+  }
+
+  const oldCapital=Game.prototype.rafBuildCapitalCity;
+  if(typeof oldCapital==="function"&&!Game.prototype._rafWorldDressWrapped){
+    Game.prototype._rafWorldDressWrapped=true;
+    Game.prototype.rafBuildCapitalCity=function(race,cap){
+      const out=oldCapital.call(this,race,cap);
+      try{buildCapitalStreetDetails(this,cap);}
+      catch(e){console.warn("[RAFORI street detail]",race,e);}
+      try{
+        if(race==="humain"&&!this._rafHumanCamp){buildAmbientCamp(this,cap.x+42,cap.z-39,0x7f4d47);this._rafHumanCamp=true;}
+        if(race==="elfe"&&!this._rafElfCamp){buildAmbientCamp(this,cap.x-42,cap.z+38,0x456f4c);this._rafElfCamp=true;}
+      }catch(e){console.warn("[RAFORI camp]",e);}
+      return out;
+    };
+  }
+
+  // PNJ use the same articulated rig as the player, with distance-aware walking and idle motion.
+  const oldStep=Game.prototype.step;
+  if(typeof oldStep==="function"&&!Game.prototype._rafWorldLifeWrapped){
+    Game.prototype._rafWorldLifeWrapped=true;
+    Game.prototype.step=function(dt){
+      oldStep.call(this,dt);
+      if(!Number.isFinite(dt)||dt<=0)return;
+      this._rafLifeAnimTime=(this._rafLifeAnimTime||0)+dt;
+      this._rafLifeAnimAcc=(this._rafLifeAnimAcc||0)+dt;
+      if(this._rafLifeAnimAcc<.08)return;
+      const stepDt=this._rafLifeAnimAcc;this._rafLifeAnimAcc=0;
+      const player=this.player&&this.player.position,list=this.npcs||[];
+      for(const npc of list){
+        if(!npc||npc.busy||npc.inDialog)continue;
+        const root=npc.mesh||npc.group,rig=root&&root.userData&&root.userData.rafHumanoidRig;
+        if(!root||!rig||!root.position)continue;
+        if(player){const dx=root.position.x-player.x,dz=root.position.z-player.z;if(dx*dx+dz*dz>19000)continue;}
+        const x=root.position.x,z=root.position.z,prev=npc._rafAnimLast||{x:x,z:z};
+        const speed=Math.hypot(x-prev.x,z-prev.z)/Math.max(stepDt,.001);
+        npc._rafAnimLast={x:x,z:z};
+        npc._rafAnimPhase=(npc._rafAnimPhase||root.userData.rafHumanoidPhase||0)+stepDt*(speed>.12?7.8:1.0);
+        const t=this._rafLifeAnimTime,amp=Math.min(1,Math.max(0,(speed-.08)/2.1));
+        if(typeof animateHumanoid==="function")animateHumanoid(rig,npc._rafAnimPhase,amp,t,speed>2.2);
+        if(amp<.04&&rig.body){
+          rig.body.position.y=Math.sin(t*1.8+(npc._rafAnimPhase||0))*.008;
+          if(rig.head)rig.head.rotation.y=Math.sin(t*.75+(npc._rafAnimPhase||0))*.025;
+          rig.body.rotation.y=Math.sin(t*.6+(npc._rafAnimPhase||0))*.008;
+        }
+        if(player&&Math.hypot(root.position.x-player.x,root.position.z-player.z)<5&&npc.inDialog){
+          root.rotation.y=Math.atan2(player.x-root.position.x,player.z-root.position.z);
+        }
+      }
+      for(const camp of (this._rafWorldCamps||[])){
+        camp.time+=stepDt;const t=camp.time;
+        camp.flame.scale.set(1,.82+.17*Math.sin(t*8.2),1);camp.flame.rotation.y=Math.sin(t*3.4)*.11;
+        camp.core.scale.set(.92,.85+.18*Math.sin(t*11.5),.92);camp.light.intensity=1.2+.4*Math.sin(t*9);
+        camp.smoke.forEach((p,i)=>{p.position.y=p.userData.baseY+(t*.18+i*.22)%1.4;p.position.x=Math.sin(t*.7+i)*.12;p.material.opacity=.16+.05*Math.sin(t+i);});
+      }
+      for(const flag of (this._rafTownFlags||[])){
+        if(!flag||!flag.material)continue;
+        const t=this._rafLifeAnimTime+(flag.userData.phase||0);
+        flag.rotation.z=Math.sin(t*1.65)*.07;flag.rotation.y=Math.sin(t*1.1)*.035;
+      }
+      const night=typeof this.isNight==="function"&&this.isNight();
+      for(const mat of (this._rafTownLampMaterials||[]))mat.emissiveIntensity=night?1.25:.18;
+    };
+  }
+
+  console.info("[RAFORI V32.8.11] Architecture enrichie, place vivante, camps et animation PNJ activés.");
+})();
+</script>
+
 </body>
 </html><script>
 /* ============================================================
