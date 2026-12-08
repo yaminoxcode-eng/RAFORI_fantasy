@@ -5584,7 +5584,7 @@ window.addEventListener("error",function(ev){
   "use strict";
   if(typeof World==="undefined"||typeof Game==="undefined"||typeof THREE==="undefined")return;
   World.prototype.updateRenderPipeline=function(game){
-    if(!game||!game.player||!game.player.position)return;
+    if(!game||!game.player||!game.player.position||game.interior)return;
     const p=game.player.position,S=CONFIG.chunkSize||64,changed=new Set(),zero=new THREE.Matrix4().makeScale(0,0,0);
     const chunks=Array.from(this.chunks.values()).map(ch=>({chunk:ch,dx:ch.cx*S+S*.5-p.x,dz:ch.cz*S+S*.5-p.z}));
     chunks.sort((a,b)=>(a.dx*a.dx+a.dz*a.dz)-(b.dx*b.dx+b.dz*b.dz));
@@ -5613,6 +5613,9 @@ window.addEventListener("error",function(ev){
       if(ch.colliders)for(const o of ch.colliders){
         if(o.k==="building"&&!ch.buildingLod)add("building",o,o.x,o.z,null);
       }
+    }
+    if(this.fixedColliders)for(const o of this.fixedColliders){
+      if(o&&o.k==="building"&&Number.isFinite(o.x)&&Number.isFinite(o.z))add("building",o,o.x,o.z,null);
     }
     const live=(list,type)=>{
       if(!Array.isArray(list))return;
