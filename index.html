@@ -2289,18 +2289,45 @@ class Chunk{
     this.group.add(terrain);this.terrain=terrain;
     const rng=mulberry32((cx*73856093)^(cz*19349663)^CONFIG.seed);
     const free=(x,z)=>Math.hypot(x,z)>8&&!vill.some(v=>Math.hypot(v.x-x,v.z-z)<v.radius+5);
-    const oaks=[],pines=[],rocks=[],herbs=[];
-    for(let i=0;i<Math.floor(CONFIG.treesPerChunk*0.92);i++){const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z),s=0.8+rng()*0.9,r=rng(),rot=rng()*6.28;if(y>W+1.2&&y<16&&free(x,z))(y>8||r<0.4?pines:oaks).push({x,y,z,s,rot});}
+    const oaks=[],pines=[],birches=[],rocks=[],herbs=[],ferns=[],logs=[];
+    const centerBiome=zoneAt(ox+S/2,oz+S/2),treeFactor=centerBiome==="forest"?1.34:0.92;
+    for(let i=0;i<Math.floor(CONFIG.treesPerChunk*treeFactor);i++){
+      const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z),s=0.8+rng()*0.9,r=rng(),rot=rng()*6.28,biome=zoneAt(x,z);
+      if(y>W+1.2&&y<(biome==="forest"?26:16)&&free(x,z)){
+        if(biome==="forest"&&r>0.62)birches.push({x,y,z,s,rot});
+        else if(y>8||r<0.4)pines.push({x,y,z,s,rot});
+        else oaks.push({x,y,z,s,rot});
+      }
+    }
+    if(centerBiome==="forest"){
+      for(let i=0;i<13;i++){const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z);if(y>W+1&&y<24&&free(x,z))ferns.push({x,y,z,s:0.45+rng()*0.55,rot:rng()*6.28});}
+      for(let i=0;i<4;i++){const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z);if(y>W+1&&y<20&&free(x,z))logs.push({x,y,z,s:0.75+rng()*0.75,rot:rng()*6.28});}
+    }
     for(let i=0;i<10;i++){const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z),sx=0.5+rng()*1.3,a=rng(),b=rng(),rot=rng()*6.28;if(y>W+0.5&&free(x,z))rocks.push({x,y,z,sx,sy:sx*(0.5+a*0.4),sz:sx*(0.7+b*0.5),rot});}
     for(let i=0;i<14;i++){const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z);if(y>W+1&&free(x,z)&&zoneAt(x,z)!=="desert")herbs.push({x,y,z});}
     const mk=(geo,mat,n)=>{const m=new THREE.InstancedMesh(geo,mat,Math.max(1,n));m.count=n;m.castShadow=true;m.receiveShadow=true;m.instanceColor=new THREE.BufferAttribute(new Float32Array(Math.max(1,n)*3).fill(1),3);m.frustumCulled=false;this.group.add(m);this.parts.push(m);return m;};
-    const all=[...oaks,...pines],trunks=mk(sh.trunkGeo,sh.trunkMat,all.length);
-    all.forEach((t,i)=>placeInst(trunks,i,t.x,t.y,t.z,t.s,t.s,t.s,t.rot));
+    const all=[...oaks,...pines,...birches],trunks=mk(sh.trunkGeo,sh.trunkMat,all.length);
+    all.forEach((t,i)=>placeInst(trunks,i,t.x,t.y,t.z,t.s,t.s,t.s,t.rot,i>=oaks.length+pines.length?0xe4d9c5:0x806044));
     const oak=mk(sh.oakGeo,sh.leafMat,oaks.length);
     oaks.forEach((t,i)=>placeInst(oak,i,t.x,t.y+3.6*t.s,t.z,1.25*t.s,t.s,1.25*t.s,t.rot,tint4([0x3fbb3a,0x65ad39,0x4f963e,0xc18b43][Math.floor(rng()*4)],rng)));
     const lo=mk(sh.pineLoGeo,sh.leafMat,pines.length),hi=mk(sh.pineHiGeo,sh.leafMat,pines.length);
     pines.forEach((t,i)=>{const k=tint4([0x2a9a50,0x357f50,0x4c8b5d][Math.floor(rng()*3)],rng);placeInst(lo,i,t.x,t.y+2.6*t.s,t.z,t.s,t.s,t.s,t.rot,k);placeInst(hi,i,t.x,t.y+4.4*t.s,t.z,t.s,t.s,t.s,t.rot,k);});
-    all.forEach((t,i)=>{const vs=[{mesh:trunks,index:i,matrix:bm(trunks,i)}];if(i<oaks.length)vs.push({mesh:oak,index:i,matrix:bm(oak,i)});else{const j=i-oaks.length;vs.push({mesh:lo,index:j,matrix:bm(lo,j)},{mesh:hi,index:j,matrix:bm(hi,j)});}this.colliders.push({x:t.x,z:t.z,r:0.45*t.s,k:"tree",kindName:oaks.includes(t)?"Chêne":"Pin",id:`tree:${t.x.toFixed(2)}:${t.z.toFixed(2)}`,hits:0,visuals:vs});});
+    const birch=mk(sh.oakGeo,sh.leafMat,birches.length);
+    birches.forEach((t,i)=>placeInst(birch,i,t.x,t.y+3.7*t.s,t.z,1.12*t.s,1.18*t.s,1.12*t.s,t.rot,tint4(0x9dbb72,rng)));
+    const fern=mk(sh.herbGeo,sh.herbMat,ferns.length);
+    ferns.forEach((t,i)=>placeInst(fern,i,t.x,t.y+0.01,t.z,t.s,t.s,t.s,t.rot,tint4(0x5b9c4b,rng)));
+    const logMesh=mk(sh.logGeo,sh.logMat,logs.length);
+    logs.forEach((t,i)=>placeInst(logMesh,i,t.x,t.y+0.18*t.s,t.z,1.2*t.s,t.s,t.s,t.rot));
+    const stumpMesh=mk(sh.stumpGeo,sh.logMat,Math.min(2,logs.length));
+    logs.slice(0,2).forEach((t,i)=>placeInst(stumpMesh,i,t.x+Math.cos(t.rot)*0.9,t.y+0.17,t.z+Math.sin(t.rot)*0.9,1,1,1,t.rot));
+    const bm=(mesh,idx)=>{const m=new THREE.Matrix4();mesh.getMatrixAt(idx,m);return m.clone();};
+    all.forEach((t,i)=>{
+      const vs=[{mesh:trunks,index:i,matrix:bm(trunks,i)}];let kindName="Bouleau";
+      if(i<oaks.length){kindName="Chêne";vs.push({mesh:oak,index:i,matrix:bm(oak,i)});}
+      else if(i<oaks.length+pines.length){const j=i-oaks.length;kindName="Pin";vs.push({mesh:lo,index:j,matrix:bm(lo,j)},{mesh:hi,index:j,matrix:bm(hi,j)});}
+      else{const j=i-oaks.length-pines.length;vs.push({mesh:birch,index:j,matrix:bm(birch,j)});}
+      this.colliders.push({x:t.x,z:t.z,r:0.45*t.s,k:"tree",kindName,id:`tree:${t.x.toFixed(2)}:${t.z.toFixed(2)}`,hits:0,visuals:vs});
+    });
     const rk=mk(sh.rockGeo,sh.rockMat,rocks.length);
     rocks.forEach((t,i)=>placeInst(rk,i,t.x,t.y+0.25*t.sy,t.z,t.sx,t.sy,t.sz,t.rot));
     rocks.forEach((t,i)=>this.colliders.push({x:t.x,z:t.z,r:0.8*t.sx,k:"rock",kindName:"Rocher",id:`rock:${t.x.toFixed(2)}:${t.z.toFixed(2)}`,hits:0,visuals:[{mesh:rk,index:i,matrix:bm(rk,i)}]}));
@@ -2334,10 +2361,10 @@ class Chunk{
     const hs=[];for(const v of vill)for(const h of v.houses)if(h.x>=ox&&h.x<ox+S&&h.z>=oz&&h.z<oz+S)hs.push(h);
     const walls=mk(sh.wallGeo,sh.paintMat,hs.length),roofs=mk(sh.houseRoofGeo,sh.paintMat,hs.length),doors=mk(sh.doorGeo,sh.doorMat,hs.length);
     const windows=mk(sh.windowGeo,sh.windowMat,hs.length*4);
+    const steps=mk(sh.boxGeo,sh.stepMat,hs.length);
     const lowWalls=mk(sh.boxGeo,sh.lowBuildingMat,hs.length),lowRoofs=mk(sh.roofGeo,sh.lowRoofMat,hs.length),lowWindows=mk(sh.boxGeo,sh.lowWindowMat,hs.length*2);
     this.buildingLod=[];
     const zeroLodMatrix=new THREE.Matrix4().makeScale(0,0,0);
-    const bm=(mesh,idx)=>{const m=new THREE.Matrix4();mesh.getMatrixAt(idx,m);return m.clone();};
     hs.forEach((h,i)=>{
       placeInst(walls,i,h.x,h.y-1,h.z,h.w,h.hgt+1,h.d,h.rot,h.wall);
       placeInst(roofs,i,h.x,h.y+h.hgt,h.z,h.w*1.15,2.4,h.d*1.15,h.rot,h.roof);
@@ -2354,7 +2381,9 @@ class Chunk{
       const glowZ1=h.z+fz*(h.d/2+0.035)-rz*h.w*0.25,glowZ2=h.z+fz*(h.d/2+0.035)+rz*h.w*0.25;
       placeInst(lowWindows,i*2,glowX1,wy,glowZ1,0.23,0.34,0.035,h.rot);
       placeInst(lowWindows,i*2+1,glowX2,wy,glowZ2,0.23,0.34,0.035,h.rot);
-      const highRefs=[{mesh:walls,index:i,matrix:bm(walls,i)},{mesh:roofs,index:i,matrix:bm(roofs,i)},{mesh:doors,index:i,matrix:bm(doors,i)}];
+      const doorX=h.x+Math.sin(h.rot)*(h.d/2+0.28),doorZ=h.z+Math.cos(h.rot)*(h.d/2+0.28);
+      placeInst(steps,i,doorX,h.y-0.11,doorZ,1.05,0.18,0.62,h.rot,0x8a8170);
+      const highRefs=[{mesh:walls,index:i,matrix:bm(walls,i)},{mesh:roofs,index:i,matrix:bm(roofs,i)},{mesh:doors,index:i,matrix:bm(doors,i)},{mesh:steps,index:i,matrix:bm(steps,i)}];
       for(let wi=0;wi<4;wi++)highRefs.push({mesh:windows,index:i*4+wi,matrix:bm(windows,i*4+wi)});
       const lowRefs=[{mesh:lowWalls,index:i,matrix:bm(lowWalls,i)},{mesh:lowRoofs,index:i,matrix:bm(lowRoofs,i)}];
       const nightRefs=[{mesh:lowWindows,index:i*2,matrix:bm(lowWindows,i*2)},{mesh:lowWindows,index:i*2+1,matrix:bm(lowWindows,i*2+1)}];
@@ -2372,7 +2401,7 @@ class Chunk{
         this.colliders.push({k:"building",buildingType:"guild",name:"Guilde",x:v.guild.x,z:v.guild.z,w:4,d:4,rot:0,doorX:v.guild.x,doorZ:v.guild.z+2,r:3});
       }
     }
-    for(const im of[trunks,oak,lo,hi,rk,walls,roofs,doors,windows,lowWalls,lowRoofs,lowWindows]){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;}
+    for(const im of[trunks,oak,lo,hi,birch,fern,logMesh,stumpMesh,rk,walls,roofs,doors,windows,steps,lowWalls,lowRoofs,lowWindows]){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;}
   }
   dispose(){this.terrain.geometry.dispose();this.parts.forEach(p=>p.dispose());}
 }
@@ -2385,6 +2414,9 @@ class World{
     this.shared={
       terrainMat:M({vertexColors:true,roughness:1}),
       trunkGeo:NAT.trunk,trunkMat:M({color:0xffffff,roughness:1,vertexColors:true}),
+      logGeo:new THREE.CylinderGeometry(0.13,0.18,1.1,7).rotateZ(Math.PI/2),
+      stumpGeo:new THREE.CylinderGeometry(0.18,0.23,0.34,7),
+      logMat:M({color:0x634126,roughness:0.98}),
       oakGeo:NAT.oak,leafMat:M({color:0xffffff,roughness:0.85,vertexColors:true,side:THREE.DoubleSide}),
       pineLoGeo:NAT.pineLo,pineHiGeo:NAT.pineHi,
       rockGeo:NAT.rock,rockMat:M({color:0xffffff,roughness:0.95,vertexColors:true}),
@@ -2397,6 +2429,7 @@ class World{
       lowBuildingMat:M({color:0xffffff,roughness:1,vertexColors:true}),
       lowRoofMat:M({color:0xffffff,roughness:0.96,vertexColors:true}),
       lowWindowMat:M({color:0xffffff,roughness:0.65,vertexColors:true,emissive:0xffb653,emissiveIntensity:0}),
+      stepMat:M({color:0xffffff,roughness:0.96,vertexColors:true}),
       wellGeo:NAT.well,wellMat:M({color:0xffffff,roughness:0.95,vertexColors:true,side:THREE.DoubleSide}),
       herbGeo:NAT.herb,herbMat:M({color:0xffffff,roughness:0.7,vertexColors:true,side:THREE.DoubleSide,emissive:0x1a4a2a,emissiveIntensity:0.15}),
       bushGeo:new THREE.DodecahedronGeometry(0.48,1),bushMat:M({color:0x4d8139,roughness:0.98,flatShading:true}),
