@@ -4564,7 +4564,7 @@ class Game{
     for(const d of this.drops){d.t+=dt;d.mesh.position.y=d.baseY+0.18+Math.sin(d.t*3.2)*0.12;d.mesh.rotation.y+=dt*1.4;}
     this._syncT=(this._syncT||0)+dt;if(this._syncT>0.5){this._syncT=0;this.syncResourceStates();}
     this.cam.update(dt,this.input,p);ScreenShake.apply(this.camera,dt);this.sun.target.position.copy(p);
-    this.hud.textContent=`${this.clock24()} | x ${p.x.toFixed(0)} z ${p.z.toFixed(0)} | ${this.fps.toFixed(0)} fps`+(this.caveRun?" | 🕳":(this.dungeonRun?" | 🏰":(this.guardianArena?" | ⚔":(this.ancestralFight?" | 🐉":""))));
+    const nav=this.waypoint?(()=>{const dx=this.waypoint.x-p.x,dz=this.waypoint.z-p.z,dist=Math.hypot(dx,dz),a=(Math.atan2(dx,dz)+Math.PI*2)%(Math.PI*2),dirs=["N","NE","E","SE","S","SO","O","NO"],dir=dirs[Math.round(a/(Math.PI/4))%8];return " | 🧭 "+dir+" "+Math.round(dist)+" m · "+(this.waypoint.name||"Destination");})():"";this.hud.textContent=`${this.clock24()} | x ${p.x.toFixed(0)} z ${p.z.toFixed(0)} | ${this.fps.toFixed(0)} fps`+nav+(this.caveRun?" | 🕳":(this.dungeonRun?" | 🏰":(this.guardianArena?" | ⚔":(this.ancestralFight?" | 🐉":""))));
     safe(()=>this.minimap.update(p.x,p.z,this.player.facing,this.enemies,this.waypoint,this.dungeons,this.caves,CAPITALS,this.horses));
     this._nearT=(this._nearT||0)+dt;if(this._nearT>0.15){this._nearT=0;this._nearCache=this.nearest();}
     $("prompt").textContent=this._nearCache?"[F] "+this._nearCache.label:"";
