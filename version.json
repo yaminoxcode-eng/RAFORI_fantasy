@@ -1,4 +1,4 @@
 {
-  "version": "32.8.12",
-  "message": "Monde à moitié d’échelle avec chaînes montagneuses enneigées ; réserve fixe de monstres et villageois, population selon les zones et l’heure, navigation A* et IA simplifiée à distance."
+  "version": "32.8.13",
+  "message": "Caméra qui suit le héros et se recentre après la visée manuelle ; douze types de végétation répartis par biome ; chevaux sauvages réapparus et réutilisés ; épée de départ équipée, attachée à la main droite et animée en combos."
 }
