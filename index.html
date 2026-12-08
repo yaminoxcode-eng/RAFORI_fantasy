@@ -1097,7 +1097,7 @@ if(!window.THREE){
 "use strict";
 const CONFIG={
   seed:1337,chunkSize:64,chunkSegments:12,viewRadius:1,waterLevel:-3,treesPerChunk:9,worldScale:0.5,
-  regionWidth:5600,regionDepth:5600,regionLabel:"Monde condensé de RAFORI · 2,8 × 2,8 km",
+  regionWidth:5000,regionDepth:5000,regionLabel:"Continent unique de RAFORI · 2,5 × 2,5 km",
   player:{walk:7.5,run:13,jump:8,gravity:24,radius:0.5},
   camera:{dist:7,minDist:3,maxDist:14,sens:0.0025},
   perf:{maxPixelRatio:0.65,lowFpsThreshold:28,minPixelRatio:0.35},
@@ -1134,7 +1134,7 @@ function encryptSave(o){const j=JSON.stringify(o),k=CONFIG.saveSecret;let out=""
 function decryptSave(s){try{const raw=decodeURIComponent(escape(atob(s))),k=CONFIG.saveSecret;let out="";for(let i=0;i<raw.length;i++)out+=String.fromCharCode(raw.charCodeAt(i)^((k>>(i%24))&0xff));return JSON.parse(out);}catch(e){return null;}}
 function valueNoise(x,z){const xi=Math.floor(x),zi=Math.floor(z),xf=smooth(x-xi),zf=smooth(z-zi);const a=hash2(xi,zi,CONFIG.seed),b=hash2(xi+1,zi,CONFIG.seed),c=hash2(xi,zi+1,CONFIG.seed),d=hash2(xi+1,zi+1,CONFIG.seed);return a+(b-a)*xf+(c-a)*zf+(a-b-c+d)*xf*zf;}
 function fbm(x,z){let v=0,a=0.5,f=1;for(let i=0;i<4;i++){v+=valueNoise(x*f,z*f)*a;a*=0.5;f*=2;}return v;}
-function mountainRelief(x,z){const cl=(v,l,h)=>Math.min(h,Math.max(l,v));const n1=valueNoise(x*0.0028+31,z*0.0028-17),spineZ=-1900+145*Math.sin(x*0.00135)+(n1-0.5)*150,d1=Math.abs(z-spineZ),m1=1-smooth(cl((d1-95)/250,0,1)),c1=0.5+0.5*Math.abs(Math.sin(x*0.0052+n1*11));const n2=valueNoise(x*0.0024-83,z*0.0024+61),spineX=-2020+135*Math.sin(z*0.00155)+(n2-0.5)*130,d2=Math.abs(x-spineX),m2=1-smooth(cl((d2-90)/235,0,1)),c2=0.5+0.5*Math.abs(Math.sin(z*0.0058+n2*13));const n3=valueNoise(x*0.0021+140,z*0.0021-95),spineZ3=1770+115*Math.sin(x*0.0018)+(n3-0.5)*125,d3=Math.abs(z-spineZ3),m3=1-smooth(cl((d3-80)/210,0,1)),c3=0.5+0.5*Math.abs(Math.sin(x*0.0061+n3*9));const fade=smooth(cl((Math.hypot(x,z)-180)/420,0,1));return Math.max(m1*(55+165*c1),m2*(48+150*c2),m3*(42+130*c3))*fade;}
+function mountainRelief(x,z){const cl=(v,l,h)=>Math.min(h,Math.max(l,v));const n1=valueNoise(x*0.0028+31,z*0.0028-17),spineZ=-1900+145*Math.sin(x*0.00135)+(n1-0.5)*150,d1=Math.abs(z-spineZ),m1=1-smooth(cl((d1-95)/250,0,1)),c1=0.5+0.5*Math.abs(Math.sin(x*0.0052+n1*11));const n2=valueNoise(x*0.0024-83,z*0.0024+61),spineX=-2020+135*Math.sin(z*0.00155)+(n2-0.5)*130,d2=Math.abs(x-spineX),m2=1-smooth(cl((d2-90)/235,0,1)),c2=0.5+0.5*Math.abs(Math.sin(z*0.0058+n2*13));const n3=valueNoise(x*0.0021+140,z*0.0021-95),spineZ3=1770+115*Math.sin(x*0.0018)+(n3-0.5)*125,d3=Math.abs(z-spineZ3),m3=1-smooth(cl((d3-80)/210,0,1)),c3=0.5+0.5*Math.abs(Math.sin(x*0.0061+n3*9));const fade=smooth(cl((Math.hypot(x,z)-180)/420,0,1));return Math.max(m1*(62+190*c1),m2*(56+174*c2),m3*(49+150*c3))*fade;}
 function rawH(x,z){const cl=(v,l,h)=>Math.min(h,Math.max(l,v));const p=(fbm(x*0.004+50,z*0.004)-0.47)*28+(valueNoise(x*0.015,z*0.015)-0.5)*3+(valueNoise(x*0.06,z*0.06)-0.5)*0.6+1.5;const m=smooth(cl((valueNoise(x*0.0035+200,z*0.0035-90)-0.65)/0.24,0,1));const r=1-Math.abs(2*fbm(x*0.008+10,z*0.008+10)-1);const h=p+m*(12+54*r*r)+mountainRelief(x,z);const sf=smooth(cl((Math.hypot(x,z)-12)/40,0,1));return h*sf+1.5*(1-sf);}
 function zoneAt(x,z){const n1=valueNoise(x*0.006+300,z*0.006),n2=valueNoise(x*0.012-100,z*0.012),h=heightAt(x,z);if(h<CONFIG.waterLevel+0.5)return"marsh";if(h>105)return"alpine";const territory=territoryAt(x,z);if(territory&&territory.distance>70)return territory.biome;if(h>20&&n2<0.34)return"crystal";if(h>24&&n1>0.55)return"volcanic";if(n1<0.20&&n2<0.42&&h>CONFIG.waterLevel+2)return"desert";if(n1>0.72&&n2<0.45)return"taiga";if(n1>0.72)return"forest";if(n1<0.28&&n2>0.5)return"meadow";if(Math.abs(h-CONFIG.waterLevel)<1.2)return"beach";if(h>20)return"rocky";return"plains";}
 
@@ -17138,21 +17138,41 @@ body.touch-device #rafMobileRunBtn{display:block}
    const el=document.createElement("div");el.id="rafUpdateNotice";
    el.innerHTML='<div class="card"><h2>✨ Mise à jour disponible</h2><p id="rafUpdateText">Une nouvelle version de RAFORI FANTASY est prête. Tu peux la télécharger maintenant ou continuer ta partie et le faire plus tard.</p><div class="actions"><button id="rafUpdateNow">Télécharger</button><button id="rafUpdateLater">Plus tard</button></div></div>';
    document.body.appendChild(el);
-   el.querySelector("#rafUpdateLater").addEventListener("click",()=>{const v=el.dataset.version||"";try{localStorage.setItem("rafUpdateLater",v)}catch(_){}el.classList.remove("show")});
-   el.querySelector("#rafUpdateNow").addEventListener("click",async()=>{
-     const b=el.querySelector("#rafUpdateNow");b.disabled=true;b.textContent="Préparation…";
-     try{if(window.__game&&window.__game.rpg&&typeof window.__game.rpg.save==="function")window.__game.rpg.save(true)}catch(_){}
-     try{const reg=await navigator.serviceWorker?.getRegistration();if(reg)await reg.update()}catch(_){}
-     const u=new URL(location.href);u.searchParams.set("rafUpdate",Date.now().toString());location.replace(u.toString());
+   const now=el.querySelector("#rafUpdateNow"),laterBtn=el.querySelector("#rafUpdateLater"),text=el.querySelector("#rafUpdateText");
+   let downloading=false;
+   const setBusy=()=>{downloading=true;el.classList.remove("show");text.textContent="Téléchargement de la mise à jour en cours…";now.disabled=true;laterBtn.disabled=true;now.textContent="Téléchargement…";el.dataset.downloading="1";};
+   laterBtn.addEventListener("click",()=>{if(downloading)return;const v=el.dataset.version||"";try{localStorage.setItem("rafUpdateLater",v)}catch(_){}el.classList.remove("show")});
+   now.addEventListener("click",async()=>{
+     if(downloading)return;
+     const version=el.dataset.version||"";
+     setBusy();
+     try{
+       if(version)try{localStorage.setItem("rafUpdatePending",JSON.stringify({version,started:Date.now()}))}catch(_){}
+       try{if(window.__game&&window.__game.rpg&&typeof window.__game.rpg.save==="function")window.__game.rpg.save(true)}catch(_){}
+       const reg=await navigator.serviceWorker?.getRegistration();
+       if(reg)await reg.update();
+       const u=new URL(location.href);u.searchParams.set("rafUpdate",Date.now().toString());u.searchParams.set("rafVersion",version);
+       location.replace(u.toString());
+     }catch(err){
+       downloading=false;delete el.dataset.downloading;
+       try{localStorage.removeItem("rafUpdatePending")}catch(_){}
+       text.textContent="Le téléchargement n’a pas abouti. Vérifie ta connexion puis réessaie.";
+       now.disabled=false;laterBtn.disabled=false;now.textContent="Réessayer";
+       el.classList.add("show");
+     }
    });
  }
  async function checkUpdate(){
    try{
      const res=await fetch("./version.json?check="+Date.now(),{cache:"no-store"});if(!res.ok)return;
      const info=await res.json(),latest=String(info.version||"");
-     if(!latest||latest===window.RAFORI_BUILD_VERSION)return;
+     if(!latest)return;
      const el=document.getElementById("rafUpdateNotice");if(!el)return;
-     let later="";try{later=localStorage.getItem("rafUpdateLater")||""}catch(_){}
+     let pending=null,later="";
+     try{pending=JSON.parse(localStorage.getItem("rafUpdatePending")||"null");later=localStorage.getItem("rafUpdateLater")||""}catch(_){}
+     if(latest===window.RAFORI_BUILD_VERSION){try{localStorage.removeItem("rafUpdatePending")}catch(_){}return;}
+     if(pending&&pending.version===latest&&Date.now()-Number(pending.started||0)<90000)return;
+     if(pending){try{localStorage.removeItem("rafUpdatePending")}catch(_){}}
      if(later===latest)return;
      el.dataset.version=latest;
      const text=el.querySelector("#rafUpdateText");
