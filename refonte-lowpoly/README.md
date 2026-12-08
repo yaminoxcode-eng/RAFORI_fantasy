@@ -1,34 +1,39 @@
-# RAFORI FANTASY — Refonte low-poly
+# RAFORI FANTASY — Refonte complète V22
 
-## Direction artistique
-- Fantasy médiévale magique, entre nature sauvage et civilisation.
-- Caméra à la troisième personne.
-- Grande île continue avec trois régions lisibles à distance.
+## Nouvelle direction du jeu
+RAFORI conserve son identité de RPG fantasy médiéval, avec un monde d'aventure plus lisible, un héros à l'échelle humaine et un décor plus cohérent. La refonte est basée sur le moteur complet V21 ; elle ne remplace pas le jeu par une scène de démonstration.
 
-## Prototype 0.3 — Les Trois Terres
-Le fichier `index.html` s’ouvre dans un navigateur moderne. Three.js est chargé depuis un CDN : une connexion Internet est nécessaire.
+## Les trois grandes terres de l'île d'Astréa
+1. **Les Bois Anciens :** grande forêt dense, feuillus, pins, bouleaux, végétation basse, clairière elfique et petit bourg.
+2. **Le Cratère des Anciens :** montagne volcanique à forte silhouette, versants rocheux, cratère creusé, lave lumineuse et fumée animée, avec un village nain aux abords.
+3. **La Prairie Royale :** grande plaine, capitale humaine d'Aurelheim, villages, place de marché, chemins, ponts et château fort avec donjon, remparts, tours, bannières, cristal magique et portail ouvrable avec **E** à proximité.
 
-### Les trois régions
-1. **Forêt dense — Les Bois Anciens :** grands feuillus, conifères, bouleaux, fougères, buissons, fleurs, arbres géants et sanctuaire ancien.
-2. **Montagne volcanique — Le Cratère des Anciens :** grand cône volcanique, cratère, lac de lave lumineux, fumée, roches basaltiques et coulées rocheuses.
-3. **Prairie royale — La Cité du Château :** prairies fleuries, chemins, maisons à colombages, portes et fenêtres détaillées, place de marché, fontaine, ponts, remparts, tours, porte fortifiée et donjon magique.
+## Systèmes RPG hérités et conservés
+- Création et personnalisation du personnage.
+- Progression RPG, niveaux, expérience, attributs et compétences.
+- Combat au corps à corps et à distance, armes, sorts, ennemis, monstres et boss.
+- Inventaire, équipement, objets, ressources, récolte et artisanat.
+- Quêtes, objectifs, tutoriel, donjons, grottes et tours.
+- PNJ, dialogues, villages, capitales, gardes et animaux.
+- Survie, météo/temps, cycle jour-nuit, saisons et ambiance sonore.
+- Carte, minimap, points de passage et commandes PC/mobile.
+- Sauvegardes locales et reprise de progression du moteur original.
 
-### Personnage et commandes
-- Héros réduit à une échelle proche d’un humain par rapport aux portes et bâtiments.
-- Proportions retravaillées : tête moins volumineuse, torse plus naturel, épaules, bras, mains, jambes, genoux et bottes.
-- Squelette articulé conservé ; touche **R** pour afficher ses os.
-- Déplacements avec accélération et ralentissement, virages progressifs, marche, course et saut.
-- Clavier : ZQSD/WASD, Maj pour courir, Espace pour sauter.
-- Souris ou glissement pour orienter la caméra.
-- Sur mobile : joystick et bouton de saut.
+## Améliorations de la V22
+- Monde fermé en île avec côtes et océan, plutôt qu'une plaine infinie.
+- Relief LOD de l'île pour conserver la silhouette de la terre et du volcan à distance, même quand les chunks détaillés ne sont pas chargés.
+- Densité végétale renforcée dans la forêt et ajout de bouleaux avec troncs clairs.
+- Chargement des détails par chunks conservé ; profil plus léger sur téléphone et appareils disposant de peu de mémoire.
+- Vitesse de marche/course et paramètres de caméra ajustés pour des déplacements moins brusques.
+- Limite de déplacement sur l'île pour éviter de quitter la carte.
+- Château ajouté à Aurelheim avec remparts, tours, donjon, torches, gardes, porte à deux battants et collision de portail.
 
-### Optimisation et limites
-- La végétation répétitive utilise des instances Three.js afin de limiter le nombre d’appels de rendu.
-- Le décor reste un prototype procédural low-poly. Les bâtiments, arbres et héros doivent encore recevoir des modèles artistiques plus poussés, des textures cohérentes, des collisions, des intérieurs et des animations de qualité.
-- Le squelette organise les articulations, mais le corps est encore composé de pièces attachées aux os ; il ne s’agit pas encore d’un maillage humanoïde continu avec skinning.
+## Lancement
+Ouvrir `index.html` avec Chrome ou Edge. Three.js et les ressources externes nécessitent une connexion Internet.
 
-### Étapes suivantes
-1. Tester l’échelle, les trois régions et les déplacements sur PC et téléphone.
-2. Affiner les formes, textures, collisions et transitions du héros.
-3. Ajouter des PNJ, animaux, créatures, intérieurs, quêtes et effets magiques.
-4. Optimiser les zones lointaines et le chargement progressif pour les machines modestes.
+Le prototype 0.3 est conservé séparément dans `prototype-0.3.html`.
+
+## État des vérifications
+- Le script ajouté pour la refonte V22 passe le contrôle de syntaxe JavaScript.
+- Les contrôles de présence confirment que les grands systèmes RPG de V21 sont toujours dans la base.
+- Le rendu, l'équilibrage, les collisions sur toute l'île et les performances doivent encore être testés dans un navigateur réel sur PC et téléphone. La V22 n'est pas déclarée comme version finale ni comme déploiement.
