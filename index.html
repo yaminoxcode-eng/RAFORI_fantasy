@@ -14,7 +14,7 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
-<title>RAFORI FANTASY V32.8.13</title>
+<title>RAFORI FANTASY V32.8.14</title>
 <style>
 :root{--ink:#1d2a2a;--panel:rgba(250,246,232,.96);--accent:#2f7d5b;--hud:#fffbe8;--danger:#d6453a;--gold:#f2c14e;--pro-border:rgba(255,220,150,.28);}
 *{box-sizing:border-box}
@@ -4182,7 +4182,7 @@ class Game{
 
     const mapCanvas=$("bmc"),ptrs=new Map();let mdrag=null,pinch=0;
     const toWorld=ev=>{const r=mapCanvas.getBoundingClientRect(),mv=this.mapState();return{x:mv.cx+((ev.clientX-r.left)/r.width-0.5)*mv.range*2,z:mv.cz+((ev.clientY-r.top)/r.height-0.5)*mv.range*2};};
-    const zoomAt=(ev,f)=>{const mv=this.mapState(),b0=toWorld(ev);mv.range=Math.min(2600,Math.max(120,mv.range*f));const b1=toWorld(ev);mv.cx+=b0.x-b1.x;mv.cz+=b0.z-b1.z;this.drawBigMap();};
+    const zoomAt=(ev,f)=>{const mv=this.mapState(),b0=toWorld(ev);mv.range=Math.min(1300,Math.max(90,mv.range*f));const b1=toWorld(ev);mv.cx+=b0.x-b1.x;mv.cz+=b0.z-b1.z;this.drawBigMap();};
     $("bigmap").addEventListener("wheel",ev=>{ev.preventDefault();zoomAt(ev,ev.deltaY<0?0.8:1.25);},{passive:false});
     mapCanvas.addEventListener("pointerdown",ev=>{ev.stopPropagation();try{mapCanvas.setPointerCapture(ev.pointerId);}catch(e){}ptrs.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});if(ptrs.size===1)mdrag={sx:ev.clientX,sy:ev.clientY,moved:false};if(ptrs.size===2){const[q,s]=[...ptrs.values()];pinch=Math.hypot(q.x-s.x,q.y-s.y);if(mdrag)mdrag.moved=true;}});
     mapCanvas.addEventListener("pointermove",ev=>{const prev=ptrs.get(ev.pointerId);if(!prev||!mdrag)return;ptrs.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
@@ -11338,7 +11338,7 @@ window.addEventListener("load",()=>{
 
   /* ---- Branding runtime ---- */
   try{
-    document.title = "RAFORI FANTASY V32.8.13 — Terres vivantes";
+    document.title = "RAFORI FANTASY V32.8.14 — Terres vivantes";
     var el = document.getElementById("studioTitle") || document.querySelector(".studio-title, #studioIntro h1");
     if(el) el.textContent = "RAFORI FANTASY";
   }catch(_){}
@@ -16768,7 +16768,7 @@ if(typeof spawnSlash==="function" && !window.__rafSlashFrontFix){
 }
 
 /* 2) Carte finie : 5,6 x 5,6 km, affichée intégralement à l'ouverture. */
-Game.prototype.mapState=function(){return this._mv||(this._mv={cx:0,cz:0,range:2800});};
+Game.prototype.mapState=function(){return this._mv||(this._mv={cx:0,cz:0,range:1280});};
 const oldMapZoom=Game.prototype.mapZoomBtn;
 Game.prototype.mapZoomBtn=function(k){
   const mv=this.mapState(),p=this.player.position;
@@ -16798,7 +16798,7 @@ Game.prototype.drawBigMap=function(){
     const runDays=edge/(CONFIG.player.run*480);
     ctx.save();ctx.fillStyle="rgba(5,13,22,.82)";ctx.fillRect(10,34,cv.width-20,48);
     ctx.font="bold 13px system-ui";ctx.fillStyle="#fff3c4";
-    ctx.fillText("Monde explorable : 5,6 × 5,6 km  ·  Limites : ±2,8 km",20,53);
+    ctx.fillText("Continent unique : 2,5 × 2,5 km  ·  Limites : ±1,25 km",20,53);
     ctx.font="12px system-ui";ctx.fillStyle="#e7f1ff";
     ctx.fillText("Jusqu'au bord le plus proche : "+walkDays.toFixed(1)+" jour(s) à pied · "+runDays.toFixed(1)+" jour(s) en courant",20,72);
     ctx.restore();
@@ -17089,7 +17089,7 @@ body.touch-device #rafMobileRunBtn{display:block}
 (function(){
  "use strict";
  if(window.__rafPatch3286Installed)return;window.__rafPatch3286Installed=true;
- window.RAFORI_BUILD_VERSION="32.8.13";
+ window.RAFORI_BUILD_VERSION="32.8.14";
  function installRunButton(){
    if(!document.body||document.getElementById("rafMobileRunBtn"))return;
    const b=document.createElement("button");b.id="rafMobileRunBtn";b.type="button";b.textContent="⚡ COURIR";
@@ -17414,7 +17414,7 @@ window.RAFORI_POP_CYCLE=POP;window.RAFORI_ECOLOGY={updateResidents,updatePopulat
 })();
 </script>
 <script>
-/* RAFORI V32.8.13 — arme en main, combos visuels et chevaux réutilisables */
+/* RAFORI V32.8.14 — arme en main, combos visuels et chevaux réutilisables */
 (function(){
 "use strict";
 function removePivot(p){const v=p&&p._rafWeaponPivot;if(!v)return;const w=p.weaponMesh;if(w&&w.parent===v){v.remove(w);if(p.h&&p.h.aR&&p.h.aR.low){p.h.aR.low.add(w);w.position.copy(v.position);w.rotation.copy(v.rotation);}}if(v.parent)v.parent.remove(v);p._rafWeaponPivot=null;p._rafWeaponBase=null;}
@@ -17423,7 +17423,7 @@ function installSword(g){if(!g||!g.player||!g.rpg||g._rafSwordSystemInstalled)re
 if(!g.rpg.equip.weapon){const idx=g.rpg.inv.findIndex(v=>v&&ITEMS[v.id]&&ITEMS[v.id].s==="weapon");if(idx>=0){g.rpg.equip.weapon=g.rpg.inv[idx].id;g.rpg.inv[idx]=null;}else g.rpg.equip.weapon="sword_wood";g.rpg.refresh();mountWeapon(p);}return true;}
 function findHorseSite(g,p,recycle){for(let i=0;i<56;i++){const a=Math.random()*Math.PI*2,d=(recycle?24:13)+Math.random()*(recycle?18:13),x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;if(heightAt(x,z)<=CONFIG.waterLevel+1)continue;if(typeof isFarFromVillages==="function"&&!isFarFromVillages(x,z,2))continue;return{x,z};}for(let i=0;i<24;i++){const a=Math.random()*Math.PI*2,d=9+Math.random()*19,x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;if(heightAt(x,z)>CONFIG.waterLevel+1)return{x,z};}return null;}
 function ensureHorse(g){if(!g||!g.player||!g.horses||typeof MountableHorse!=="function"||g.player.mounted)return false;const p=g.player.position;if(g.horses.some(h=>h&&!h.tamed&&h.group&&h.group.position.distanceTo(p)<38))return true;let h=null;if(g.horses.length>=5){h=g.horses.filter(q=>q&&!q.tamed&&!q.mounted&&q!==g.mountedHorse).sort((a,b)=>b.group.position.distanceTo(p)-a.group.position.distanceTo(p))[0]||null;if(h&&h.group.position.distanceTo(p)<90)h=null;}const site=findHorseSite(g,p,!!h);if(!site)return false;if(!h){if(g.horses.length>=7)return false;h=new MountableHorse(site.x,site.z);g.horses.push(h);g.scene.add(h.group);}else{h.group.position.set(site.x,heightAt(site.x,site.z),site.z);h.group.rotation.y=Math.random()*Math.PI*2;h.heading=h.yaw=h.group.rotation.y;h.v=0;h.hp=h.hpMax=100;h.mode="idle";h.modeT=2+Math.random()*3;h._threat=false;h.tamed=false;if(h.hpBar)h.hpBar.style.display="none";}if(g.rpg&&g.rpg.toast&&!g._rafHorseNotice){g._rafHorseNotice=true;g.rpg.toast("🐎 Un cheval sauvage broute non loin de toi.");setTimeout(()=>{g._rafHorseNotice=false;},4500);}return true;}
-function install(g){if(!g||!g.player||!g.rpg||g._rafV813Systems)return false;g._rafV813Systems=true;installSword(g);const prev=g.step.bind(g);g.step=function(dt){const out=prev(dt);if(this.started&&!this.menuOpen&&!this.interior&&!this.dungeonRun&&!this.caveRun&&!this.guardianArena&&!this.ancestralFight){this._rafHorseSpawnT=(this._rafHorseSpawnT||0)+dt;if(this._rafHorseSpawnT>=9){this._rafHorseSpawnT=0;ensureHorse(this);}}return out;};ensureHorse(g);console.info("[RAFORI V32.8.13] Épée attachée à la main, combos, chevaux réutilisables.");return true;}
+function install(g){if(!g||!g.player||!g.rpg||g._rafV813Systems)return false;g._rafV813Systems=true;installSword(g);const prev=g.step.bind(g);g.step=function(dt){const out=prev(dt);if(this.started&&!this.menuOpen&&!this.interior&&!this.dungeonRun&&!this.caveRun&&!this.guardianArena&&!this.ancestralFight){this._rafHorseSpawnT=(this._rafHorseSpawnT||0)+dt;if(this._rafHorseSpawnT>=9){this._rafHorseSpawnT=0;ensureHorse(this);}}return out;};ensureHorse(g);console.info("[RAFORI V32.8.14] Épée attachée à la main, combos, chevaux réutilisables.");return true;}
 let tries=0;const timer=setInterval(()=>{const g=window.__game;if(g&&install(g))clearInterval(timer);if(++tries>90)clearInterval(timer);},350);
 })();
 </script>
@@ -18770,3 +18770,482 @@ let tries=0;const timer=setInterval(()=>{const g=window.__game;if(g&&install(g))
   });
 })();
 </script><script async data-explicit-opt-in="true" data-deployment-id="dpl_FKfFa9osPzVMdSEwxUbLufaouLDM" src="https://vercel.live/_next-live/feedback/feedback.js"></script>
+
+<script>
+/* ================= RAFORI FANTASY V32.8.14 — CONTINENT, BIOMES ET MAGIE ================= */
+(function(){
+  "use strict";
+  if(window.__rafFantasyV32814Installed)return;
+  window.__rafFantasyV32814Installed=true;
+  if(typeof THREE==="undefined"||typeof Game==="undefined"||typeof CONFIG==="undefined")return;
+
+  window.RAFORI_BUILD_VERSION="32.8.14";
+  document.title="RAFORI FANTASY V32.8.14 — Le continent enchanté";
+  CONFIG.regionWidth=5000;
+  CONFIG.regionDepth=5000;
+  CONFIG.regionLabel="Continent unique de RAFORI · 2,5 × 2,5 km";
+  CONFIG.chunkSegments=14;
+  CONFIG.treesPerChunk=10;
+  CONFIG.worldScale=0.5;
+
+  /* Un seul continent continu, aux côtes irrégulières et sans autres masses terrestres. */
+  mountainRelief=function(x,z){
+    const cl=(v,l,h)=>Math.min(h,Math.max(l,v));
+    const n1=valueNoise(x*0.0028+31,z*0.0028-17);
+    const spineZ=-1580+120*Math.sin(x*0.00135)+(n1-0.5)*145;
+    const d1=Math.abs(z-spineZ),m1=1-smooth(cl((d1-115)/300,0,1));
+    const c1=0.5+0.5*Math.abs(Math.sin(x*0.0047+n1*11));
+    const n2=valueNoise(x*0.0024-83,z*0.0024+61);
+    const spineX=-1660+115*Math.sin(z*0.00155)+(n2-0.5)*120;
+    const d2=Math.abs(x-spineX),m2=1-smooth(cl((d2-105)/285,0,1));
+    const c2=0.5+0.5*Math.abs(Math.sin(z*0.0052+n2*13));
+    const n3=valueNoise(x*0.0021+140,z*0.0021-95);
+    const spineZ3=1500+100*Math.sin(x*0.0018)+(n3-0.5)*120;
+    const d3=Math.abs(z-spineZ3),m3=1-smooth(cl((d3-95)/270,0,1));
+    const c3=0.5+0.5*Math.abs(Math.sin(x*0.0055+n3*9));
+    const n4=valueNoise(x*0.0031-44,z*0.0031+91);
+    const spur=1-smooth(cl((Math.abs(x+z*0.48)-430-(n4-0.5)*110)/210,0,1));
+    const c4=0.5+0.5*Math.abs(Math.sin((x-z)*0.004+n4*8));
+    const fade=smooth(cl((Math.hypot(x,z)-100)/250,0,1));
+    return Math.max(
+      m1*(78+205*c1),
+      m2*(72+190*c2),
+      m3*(68+185*c3),
+      spur*(24+58*c4)
+    )*fade;
+  };
+  rawH=function(x,z){
+    const cl=(v,l,h)=>Math.min(h,Math.max(l,v));
+    const p=(fbm(x*0.004+50,z*0.004)-0.47)*34
+      +(valueNoise(x*0.015,z*0.015)-0.5)*4.2
+      +(valueNoise(x*0.06,z*0.06)-0.5)*0.85
+      +1.5+(fbm(x*0.0018-12,z*0.0018+4)-0.5)*15;
+    const m=smooth(cl((valueNoise(x*0.0035+200,z*0.0035-90)-0.65)/0.24,0,1));
+    const r=1-Math.abs(2*fbm(x*0.008+10,z*0.008+10)-1);
+    const h=p+m*(16+68*r*r)+mountainRelief(x,z);
+    const sf=smooth(cl((Math.hypot(x,z)-12)/40,0,1));
+    const inland=h*sf+1.5*(1-sf);
+    const coastNoise=(valueNoise(x*0.0034+77,z*0.0034-29)-0.5)*0.055;
+    const coast=Math.hypot(x/2350,z/2320)+coastNoise;
+    const land=smooth(cl((1.085-coast)/0.155,0,1));
+    const sea=CONFIG.waterLevel-1.8;
+    return sea+(inland-sea)*land;
+  };
+  try{if(typeof _hCache!=="undefined")_hCache.clear();}catch(_){}
+
+  /* Dix nouvelles espèces, chacune limitée à son habitat naturel ou enchanté. */
+  const RAF_PLANT_NAMES=[
+    "Hêtre pourpre","Saule des brumes","Cèdre lunaire","Cerisier féerique",
+    "Baobab des anciens","Arbre-corail","Arbre de cristal","Champignon titan",
+    "Lys de lune","Liane des feux-follets"
+  ];
+  window.RAFORI_VEGETATION_CATALOG=[
+    "Chêne","Pin","Bouleau","Palmier","Acacia","Cactus","Fougère","Roseau",
+    "Buisson","Herbes hautes","Fleurs sauvages et edelweiss","Herbes médicinales",
+    ...RAF_PLANT_NAMES
+  ];
+  window.RAFORI_VEGETATION_HABITATS={
+    "Chêne":"Forêts tempérées et clairières boisées",
+    "Pin":"Taïga, piémonts et montagnes froides",
+    "Bouleau":"Forêts claires et lisières",
+    "Palmier":"Côtes chaudes et marécages ensoleillés",
+    "Acacia":"Plaines et prairies sèches",
+    "Cactus":"Déserts et sols pierreux arides",
+    "Fougère":"Sous-bois humides",
+    "Roseau":"Marécages et rives",
+    "Buisson":"Prairies, lisières et forêts",
+    "Herbes hautes":"Prairies et plaines",
+    "Fleurs sauvages et edelweiss":"Prairies fleuries et haute montagne",
+    "Herbes médicinales":"Sous-bois et prairies",
+    "Hêtre pourpre":"Forêts anciennes et profondes",
+    "Saule des brumes":"Marais, rives et terres gorgées d'eau",
+    "Cèdre lunaire":"Taïga et hauts versants alpins",
+    "Cerisier féerique":"Clairières des forêts et prairies",
+    "Baobab des anciens":"Plaines chaudes et savanes",
+    "Arbre-corail":"Littoraux et plages abritées",
+    "Arbre de cristal":"Terrains cristallins et crêtes rocheuses",
+    "Champignon titan":"Sous-bois sombres et marécages",
+    "Lys de lune":"Clairières humides, floraison nocturne",
+    "Liane des feux-follets":"Forêts humides et zones cristallines, lueur nocturne"
+  };
+
+  function rafPlantGeometry(parts){
+    const positions=[],normals=[],colors=[];
+    for(const part of parts){
+      let g=part.geo.clone();
+      g.scale(part.sx||1,part.sy||1,part.sz||1);
+      if(part.rx)g.rotateX(part.rx);
+      if(part.rz)g.rotateZ(part.rz);
+      if(part.ry)g.rotateY(part.ry);
+      g.translate(part.x||0,part.y||0,part.z||0);
+      if(!g.getAttribute("normal"))g.computeVertexNormals();
+      if(g.index)g=g.toNonIndexed();
+      const p=g.getAttribute("position"),n=g.getAttribute("normal");
+      const c=new THREE.Color(part.color||0x796348);
+      for(let i=0;i<p.count;i++){
+        positions.push(p.getX(i),p.getY(i),p.getZ(i));
+        normals.push(n.getX(i),n.getY(i),n.getZ(i));
+        colors.push(c.r,c.g,c.b);
+      }
+    }
+    const out=new THREE.BufferGeometry();
+    out.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+    out.setAttribute("normal",new THREE.Float32BufferAttribute(normals,3));
+    out.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
+    out.computeBoundingSphere();
+    return out;
+  }
+  function rafPart(geo,x,y,z,sx,sy,sz,ry,color,rz,rx){
+    return{geo:geo,x:x||0,y:y||0,z:z||0,sx:sx||1,sy:sy||1,sz:sz||1,ry:ry||0,color:color||0x796348,rz:rz||0,rx:rx||0};
+  }
+  const bark=0x765039,leafDark=0x643e54,leafGreen=0x6b8d55,leafPale=0x9ebc9a;
+  const rafPlantGeometries=[
+    /* Hêtre pourpre */
+    rafPlantGeometry([
+      rafPart(new THREE.CylinderGeometry(0.16,0.25,4.4,7),0,2.2,0,1,1,1,0,bark),
+      rafPart(new THREE.IcosahedronGeometry(1,1),0,4.25,0,1.05,1.12,1.02,0,0x793f61),
+      rafPart(new THREE.IcosahedronGeometry(0.72,1),-0.58,3.75,0.06,0.9,0.8,0.9,0.2,0x9b526b),
+      rafPart(new THREE.IcosahedronGeometry(0.7,1),0.55,3.86,-0.08,0.9,0.82,0.9,-0.2,0x68334f)
+    ]),
+    /* Saule des brumes */
+    rafPlantGeometry([
+      rafPart(new THREE.CylinderGeometry(0.13,0.21,4.1,7),0,2.05,0,1,1,1,0,bark),
+      ...[-1,-0.65,-0.25,0.25,0.65,1].map((a)=>rafPart(new THREE.CylinderGeometry(0.025,0.055,2.55,5),a*0.48,3.45,0.03,1,1,1,0,0x8a6849, a*0.34)),
+      rafPart(new THREE.DodecahedronGeometry(0.62,0),0,4.08,0,1.3,0.9,1.2,0,0x729b85),
+      rafPart(new THREE.DodecahedronGeometry(0.35,0),-0.52,3.18,0.05,1,1.2,1,0,0x92b59a),
+      rafPart(new THREE.DodecahedronGeometry(0.35,0),0.52,3.2,-0.02,1,1.2,1,0,0x92b59a)
+    ]),
+    /* Cèdre lunaire */
+    rafPlantGeometry([
+      rafPart(new THREE.CylinderGeometry(0.12,0.2,5.0,7),0,2.5,0,1,1,1,0,bark),
+      rafPart(new THREE.ConeGeometry(1.2,2.45,7),0,2.55,0,1,1,1,0,0x486b62),
+      rafPart(new THREE.ConeGeometry(0.96,2.1,7),0,3.75,0,1,1,1,0,0x6b9b87),
+      rafPart(new THREE.ConeGeometry(0.62,1.55,7),0,4.82,0,1,1,1,0,0x9eb6a2)
+    ]),
+    /* Cerisier féerique */
+    rafPlantGeometry([
+      rafPart(new THREE.CylinderGeometry(0.12,0.2,3.8,7),0,1.9,0,1,1,1,0,bark),
+      rafPart(new THREE.CylinderGeometry(0.045,0.08,1.5,5),-0.38,3.25,0,1,1,1,0,0x765039,0.45),
+      rafPart(new THREE.CylinderGeometry(0.045,0.08,1.4,5),0.4,3.2,0,1,1,1,0,0x765039,-0.48),
+      rafPart(new THREE.DodecahedronGeometry(0.72,1),0,4.2,0,1.2,0.82,1.05,0,0xe99cb8),
+      rafPart(new THREE.DodecahedronGeometry(0.48,1),-0.58,3.85,0.1,1,0.8,1,0,0xffc5d6),
+      rafPart(new THREE.DodecahedronGeometry(0.48,1),0.55,3.9,-0.05,1,0.8,1,0,0xffc5d6)
+    ]),
+    /* Baobab des anciens */
+    rafPlantGeometry([
+      rafPart(new THREE.CylinderGeometry(0.48,0.66,2.9,8),0,1.45,0,1,1,1,0,0x94704b),
+      rafPart(new THREE.DodecahedronGeometry(0.88,1),0,3.28,0,1.18,0.72,1.18,0,0x82904b),
+      rafPart(new THREE.DodecahedronGeometry(0.52,0),-0.72,3.05,0.08,1.1,0.8,1,0,0x9ca75a),
+      rafPart(new THREE.DodecahedronGeometry(0.52,0),0.72,3.05,-0.08,1.1,0.8,1,0,0x9ca75a)
+    ]),
+    /* Arbre-corail */
+    rafPlantGeometry([
+      rafPart(new THREE.CylinderGeometry(0.1,0.2,3.5,7),0,1.75,0,1,1,1,0,0x806044),
+      ...[-1,1].flatMap((a)=>[
+        rafPart(new THREE.CylinderGeometry(0.04,0.08,1.8,5),a*0.42,3.0,0,1,1,1,0,0x806044,a*-0.55),
+        rafPart(new THREE.DodecahedronGeometry(0.48,0),a*0.78,3.85,0,1,0.8,1,0,0x42a99d)
+      ]),
+      rafPart(new THREE.DodecahedronGeometry(0.48,0),0,4.05,0.12,1.15,0.8,1.1,0,0x5cc2ad)
+    ]),
+    /* Arbre de cristal */
+    rafPlantGeometry([
+      rafPart(new THREE.ConeGeometry(0.38,3.25,6),0,1.72,0,1,1,1,0,0x6cc5ed),
+      rafPart(new THREE.ConeGeometry(0.2,2.2,5),-0.42,1.35,0.05,1,1,1,0.3,0xa7eaff),
+      rafPart(new THREE.ConeGeometry(0.22,2.55,5),0.4,1.52,-0.08,1,1,1,-0.25,0x75b7ee),
+      rafPart(new THREE.OctahedronGeometry(0.35,0),0,3.0,0,0.7,1.8,0.7,0,0xc4f4ff)
+    ]),
+    /* Champignon titan */
+    rafPlantGeometry([
+      rafPart(new THREE.CylinderGeometry(0.16,0.22,1.65,7),0,0.82,0,1,1,1,0,0xe4d9c0),
+      rafPart(new THREE.DodecahedronGeometry(0.78,1),0,1.72,0,1.1,0.42,1.08,0,0x8d4f9b),
+      rafPart(new THREE.SphereGeometry(0.09,6,5),-0.35,1.96,-0.25,1,0.6,1,0,0xf1d5f7),
+      rafPart(new THREE.SphereGeometry(0.08,6,5),0.31,1.95,0.21,1,0.6,1,0,0xf1d5f7)
+    ]),
+    /* Lys de lune */
+    rafPlantGeometry([
+      ...[-0.24,0,0.24].map((x)=>rafPart(new THREE.CylinderGeometry(0.018,0.03,0.9,5),x,0.45,0,1,1,1,0,0x6d9a71)),
+      ...[-0.24,0,0.24].map((x)=>rafPart(new THREE.DodecahedronGeometry(0.16,0),x,0.92,0,1.15,0.6,1.15,0,0xbfefff)),
+      rafPart(new THREE.SphereGeometry(0.075,7,6),0,0.96,0,1,1,1,0,0xffffff)
+    ]),
+    /* Liane des feux-follets */
+    rafPlantGeometry([
+      rafPart(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0,0,0),new THREE.Vector3(0.22,0.7,0.05),new THREE.Vector3(-0.18,1.4,0.12),new THREE.Vector3(0.2,2.1,0.02),new THREE.Vector3(0.05,2.8,-0.08)
+      ]),18,0.035,5,false),0,0,0,1,1,1,0,0x4f946d),
+      ...[-0.25,0.2,-0.15,0.14].map((x,i)=>rafPart(new THREE.DodecahedronGeometry(0.19,0),x,0.55+i*0.56,0.12,1.1,0.7,1,0,0x8ee6b0))
+    ])
+  ];
+
+  const RAFWorldBase=World;
+  World=class extends RAFWorldBase{
+    constructor(scene){
+      super(scene);
+      const M=o=>new THREE.MeshStandardMaterial({flatShading:true,...o});
+      this.shared.rafFantasyPlantGeometries=rafPlantGeometries;
+      this.shared.rafFantasyPlantMat=M({color:0xffffff,vertexColors:true,roughness:0.9,side:THREE.DoubleSide});
+      this.shared.rafFantasyGlowPlantMat=M({color:0xffffff,vertexColors:true,roughness:0.42,emissive:0x387c91,emissiveIntensity:0.58,side:THREE.DoubleSide});
+      this.shared.rafFantasyNightPlantMat=M({color:0xffffff,vertexColors:true,roughness:0.35,emissive:0x67c9ff,emissiveIntensity:1.45,side:THREE.DoubleSide});
+      this.shared.rafFantasyPlantNames=RAF_PLANT_NAMES;
+    }
+  };
+
+  const RAFChunkBase=Chunk;
+  Chunk=class extends RAFChunkBase{
+    constructor(cx,cz,sh){
+      super(cx,cz,sh);
+      const S=CONFIG.chunkSize,ox=cx*S,oz=cz*S,W=CONFIG.waterLevel;
+      const rng=mulberry32((cx*92837111)^(cz*689287499)^0x51f15e);
+      const free=(x,z,y)=>y>W+0.55&&Math.hypot(x,z)>10&&!this.colliders.some(c=>c.k==="building"&&Math.hypot(c.x-x,c.z-z)<(c.r||4)+3);
+      const sets=Array.from({length:10},()=>[]);
+      const rules=[
+        {id:0,tries:18,zones:["forest"],min:0.8,max:1.25,color:0xf0dce7},
+        {id:1,tries:18,zones:["marsh"],min:0.8,max:1.2,color:0xc9e1d0},
+        {id:2,tries:20,zones:["taiga","alpine"],min:0.8,max:1.25,color:0xd7e7e2},
+        {id:3,tries:18,zones:["forest","meadow"],min:0.75,max:1.15,color:0xffedf4},
+        {id:4,tries:20,zones:["plains","meadow"],min:0.75,max:1.25,color:0xe4e1ae},
+        {id:5,tries:20,zones:["beach"],min:0.75,max:1.2,color:0xc6f0e4},
+        {id:6,tries:20,zones:["crystal","rocky","alpine"],min:0.75,max:1.15,color:0xd9f7ff},
+        {id:7,tries:22,zones:["forest","marsh"],min:0.7,max:1.35,color:0xf0d6ff},
+        {id:8,tries:24,zones:["forest","meadow","marsh"],min:0.65,max:1.0,color:0xd9f6ff},
+        {id:9,tries:20,zones:["forest","marsh","crystal"],min:0.7,max:1.1,color:0xd4ffe9}
+      ];
+      for(const rule of rules){
+        for(let n=0;n<rule.tries;n++){
+          const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z),zone=zoneAt(x,z);
+          if(!rule.zones.includes(zone)||!free(x,z,y))continue;
+          sets[rule.id].push({x,y,z,s:rule.min+rng()*(rule.max-rule.min),rot:rng()*Math.PI*2,color:rule.color});
+        }
+      }
+      for(let id=0;id<sets.length;id++){
+        const arr=sets[id];if(!arr.length)continue;
+        const nightOnly=id===8||id===9;
+        const glowing=id===6||id===7||nightOnly;
+        const mat=nightOnly?sh.rafFantasyNightPlantMat:(glowing?sh.rafFantasyGlowPlantMat:sh.rafFantasyPlantMat);
+        const mesh=new THREE.InstancedMesh(sh.rafFantasyPlantGeometries[id],mat,arr.length);
+        mesh.count=arr.length;mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;
+        mesh.userData.rafFantasyVegetation=RAF_PLANT_NAMES[id];
+        mesh.userData.rafNightOnly=nightOnly;
+        arr.forEach((t,i)=>placeInst(mesh,i,t.x,t.y,t.z,t.s,t.s,t.s,t.rot,t.color));
+        mesh.instanceMatrix.needsUpdate=true;
+        if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+        mesh.visible=!nightOnly;
+        this.group.add(mesh);this.parts.push(mesh);
+      }
+    }
+  };
+
+  /* Cinq nouvelles créatures nocturnes : modèles dédiés, aura lumineuse et comportement adapté. */
+  const RAF_MAGIC_FAUNA={
+    cerf_astral:{name:"Cerf astral",base:"cerf",hp:34,drops:["essence","mana_stone","hide"],glow:0x83dfff,hover:0,wingColor:0x8bdfff},
+    renard_igne:{name:"Renard igné",base:"renard",hp:24,drops:["essence","rune","raw_meat"],glow:0xff8842,hover:0,wingColor:0xffb16b},
+    hibou_runique:{name:"Hibou runique",base:"lapin",hp:20,drops:["rune","mana_stone"],glow:0xb993ff,hover:1.15,wingColor:0x9a80db},
+    loup_spectral:{name:"Loup spectral",base:"loup",hp:42,drops:["essence","fang","hide"],glow:0x9deaff,hover:0,wingColor:0x80dff2},
+    drake_feerique:{name:"Drake féerique",base:"renard",hp:30,drops:["dragon_scale","essence","rune"],glow:0x7dffca,hover:0.9,wingColor:0x69dfc5}
+  };
+  Object.assign(ANIMAL_SPEC,{
+    cerf_astral:Object.assign({},ANIMAL_SPEC.cerf,{main:0x597d9f,belly:0xd7f2ff,dark:0x263d60,feat:["antlers","spots"]}),
+    renard_igne:Object.assign({},ANIMAL_SPEC.renard,{main:0xc94c22,belly:0xffc68b,dark:0x5d2418,feat:["mane"]}),
+    hibou_runique:{len:0.62,w:0.34,h:0.43,leg:0.19,legR:0.04,neck:0.08,neckUp:0.3,headL:0.27,headW:0.16,headH:0.18,snout:0.075,ear:"round",tail:"stub",main:0x7465a6,belly:0xd0c6ed,dark:0x292044,pitch:-0.05,feat:["ruff","wings"]},
+    loup_spectral:Object.assign({},ANIMAL_SPEC.loup,{main:0x6a8c9f,belly:0xd8f3ff,dark:0x263d52,feat:["ruff"]}),
+    drake_feerique:{len:0.95,w:0.38,h:0.34,leg:0.26,legR:0.035,neck:0.22,neckUp:0.42,headL:0.22,headW:0.095,headH:0.11,snout:0.14,ear:"point",tail:"wolf",main:0x368f84,belly:0x9ee8ca,dark:0x164c4b,pitch:-0.25,feat:["mane","wings"]}
+  });
+  window.RAFORI_MAGIC_FAUNA=Object.keys(RAF_MAGIC_FAUNA).map(k=>RAF_MAGIC_FAUNA[k].name);
+  for(const k of Object.keys(RAF_MAGIC_FAUNA)){try{delete _animalCache[k];}catch(_){}}
+
+  function rafWingGeometry(side){
+    const g=new THREE.BufferGeometry();
+    const pts=[
+      0,0,0, side*0.55,0.32,-0.1, side*0.98,0.08,0.14,
+      0,0,0, side*0.98,0.08,0.14, side*0.55,-0.22,0.2,
+      side*0.12,0.02,0.02, side*0.55,0.32,-0.1, side*0.55,-0.22,0.2
+    ];
+    g.setAttribute("position",new THREE.Float32BufferAttribute(pts,3));
+    g.computeVertexNormals();return g;
+  }
+  const RAFQuadRigBase=QuadRig;
+  QuadRig=class extends RAFQuadRigBase{
+    constructor(kind){
+      super(kind);
+      const meta=RAF_MAGIC_FAUNA[kind];
+      if(meta&&ANIMAL_SPEC[kind].feat.includes("wings")){
+        const mat=new THREE.MeshStandardMaterial({color:meta.wingColor,emissive:meta.glow,emissiveIntensity:0.3,transparent:true,opacity:0.92,side:THREE.DoubleSide,roughness:0.48});
+        this._rafWings=[];
+        for(const side of [-1,1]){
+          const wing=new THREE.Mesh(rafWingGeometry(side),mat);
+          wing.position.set(side*this.S.w*0.38,this.S.leg+this.S.h*0.68,0.03);
+          wing.castShadow=true;this.bp.add(wing);this._rafWings.push({mesh:wing,side:side});
+        }
+      }
+    }
+    animate(dt,t,v,st){
+      super.animate(dt,t,v,st);
+      if(this._rafWings)this._rafWings.forEach(w=>{w.mesh.rotation.z=w.side*Math.sin(t*9.5)*0.34;w.mesh.rotation.x=Math.cos(t*5.2)*0.12;});
+    }
+  };
+
+  const RAFWildlifeBase=WildlifeAnimal;
+  WildlifeAnimal=class extends RAFWildlifeBase{
+    constructor(x,z,kind){
+      super(x,z,kind);
+      const meta=RAF_MAGIC_FAUNA[kind];if(!meta)return;
+      this.name=meta.name;this.hp=this.hpMax=meta.hp;this.drops=meta.drops.slice();this.isTameable=kind==="cerf_astral"||kind==="drake_feerique";
+      if(this.hpBar){const b=this.hpBar.querySelector("b");if(b)b.textContent=meta.name;}
+      const eyeMat=new THREE.MeshStandardMaterial({color:meta.glow,emissive:meta.glow,emissiveIntensity:2.1,roughness:0.25});
+      for(const side of [-1,1]){
+        const eye=new THREE.Mesh(new THREE.SphereGeometry(0.045,7,6),eyeMat);
+        eye.position.set(side*(this.rig.S.w*0.18),this.rig.S.leg+this.rig.S.h*0.7,-this.rig.S.len*0.48);
+        this.group.add(eye);
+      }
+      const aura=new THREE.PointLight(meta.glow,0.58,8,2);
+      aura.position.y=this.rig.M.height*0.68;this.group.add(aura);
+      this._rafMagicAura=aura;this._rafMagicKind=kind;this._rafMagicPhase=Math.random()*6.28;
+    }
+    update(dt,p,world,camera){
+      const meta=RAF_MAGIC_FAUNA[this._rafMagicKind||this.kind];
+      if(!meta)return super.update(dt,p,world,camera);
+      const actual=this.kind;this.kind=meta.base;
+      let result;
+      try{result=super.update(dt,p,world,camera);}finally{this.kind=actual;}
+      const ground=heightAt(this.group.position.x,this.group.position.z);
+      if(meta.hover>0)this.group.position.y=ground+meta.hover+Math.sin(this.t*2.4+this._rafMagicPhase)*0.17;
+      if(this._rafMagicAura)this._rafMagicAura.intensity=0.42+0.2*(0.5+0.5*Math.sin(this.t*3+this._rafMagicPhase));
+      return result;
+    }
+  };
+
+  const rafBaseSpawn=Game.prototype.spawnWildlife;
+  Game.prototype.spawnWildlife=function(){
+    const night=!!(this.isNight&&this.isNight());
+    const magical=this.wildlife.filter(a=>a&&a._rafMagicKind).length;
+    if(night&&magical<4&&this.wildlife.length<12&&Math.random()<0.82){
+      const p=this.player.position,zone=zoneAt(p.x,p.z);
+      const byBiome={
+        forest:["cerf_astral","hibou_runique","loup_spectral"],
+        taiga:["hibou_runique","loup_spectral","drake_feerique"],
+        alpine:["cerf_astral","hibou_runique","drake_feerique"],
+        crystal:["drake_feerique","cerf_astral","hibou_runique"],
+        volcanic:["renard_igne","drake_feerique"],
+        rocky:["renard_igne","loup_spectral"],
+        desert:["renard_igne","drake_feerique"],
+        marsh:["hibou_runique","drake_feerique"],
+        meadow:["cerf_astral","renard_igne"],
+        plains:["cerf_astral","renard_igne"]
+      };
+      const pool=byBiome[zone]||["cerf_astral","renard_igne","hibou_runique","loup_spectral","drake_feerique"];
+      for(let attempt=0;attempt<20;attempt++){
+        const kind=pool[Math.floor(Math.random()*pool.length)],a=Math.random()*Math.PI*2,d=24+Math.random()*44;
+        const x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;
+        if(heightAt(x,z)<=CONFIG.waterLevel+1||villagesNear(x,z,12).length)continue;
+        if(this.wildlife.some(v=>v&&v.group&&Math.hypot(v.group.position.x-x,v.group.position.z-z)<9))continue;
+        const animal=new WildlifeAnimal(x,z,kind);
+        this.wildlife.push(animal);this.scene.add(animal.group);
+        return animal;
+      }
+    }
+    return rafBaseSpawn.call(this);
+  };
+
+  /* Manifestations de nuit : lucioles flottantes, anneaux runiques et flore luminescente. */
+  function rafBuildNightFX(g){
+    if(g._rafNightFX)return g._rafNightFX;
+    const group=new THREE.Group();
+    const count=28,positions=new Float32Array(count*3),angles=[],radii=[],heights=[],speeds=[];
+    for(let i=0;i<count;i++){
+      angles.push(Math.random()*Math.PI*2);radii.push(3+Math.random()*10);
+      heights.push(0.8+Math.random()*4.5);speeds.push(0.24+Math.random()*0.6);
+    }
+    const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(positions,3));
+    const motes=new THREE.Points(geo,new THREE.PointsMaterial({color:0x9beaff,size:0.17,transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true}));
+    group.add(motes);
+    const ringMat=new THREE.MeshBasicMaterial({color:0x77cfff,transparent:true,opacity:0.42,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false});
+    const ring=new THREE.Mesh(new THREE.RingGeometry(0.8,0.86,48),ringMat);ring.rotation.x=-Math.PI/2;ring.position.y=0.08;ring.scale.setScalar(1.9);group.add(ring);
+    const halo=new THREE.Mesh(new THREE.TorusGeometry(1.5,0.025,6,40),new THREE.MeshBasicMaterial({color:0xb78cff,transparent:true,opacity:0.55,blending:THREE.AdditiveBlending,depthWrite:false}));
+    halo.rotation.x=Math.PI/2;halo.position.y=1.7;group.add(halo);
+    for(let i=0;i<5;i++){
+      const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(0.12+Math.random()*0.08,0),new THREE.MeshStandardMaterial({color:0xc2f2ff,emissive:0x5ebeff,emissiveIntensity:1.8,roughness:0.2}));
+      const a=i*Math.PI*2/5;crystal.position.set(Math.cos(a)*1.9,0.5+Math.random()*1.1,Math.sin(a)*1.9);group.add(crystal);
+    }
+    const light=new THREE.PointLight(0x74cfff,0.5,18,2);light.position.y=2.2;group.add(light);
+    group.visible=false;g.scene.add(group);
+    g._rafNightFX={group,motes,angles,radii,heights,speeds,ring,halo,time:0,night:false};
+    return g._rafNightFX;
+  }
+  function rafSetNightPlants(g,night){
+    if(!g.world||!g.world.chunks)return;
+    for(const chunk of g.world.chunks.values()){
+      for(const part of chunk.parts||[]){
+        if(part&&part.userData&&part.userData.rafNightOnly)part.visible=night;
+      }
+    }
+  }
+  const rafOldStep=Game.prototype.step;
+  Game.prototype.step=function(dt){
+    const result=rafOldStep.call(this,dt);
+    try{
+      const fx=rafBuildNightFX(this),night=!!(this.isNight&&this.isNight()),p=this.player.position;
+      if(fx.night!==night){
+        fx.night=night;fx.group.visible=night;rafSetNightPlants(this,night);
+        if(night&&this.rpg&&this.rpg.toast&&!this._rafNightWelcomeShown){
+          this._rafNightWelcomeShown=true;
+          this.rpg.toast("🌙 La nuit réveille les lys de lune, les feux-follets et les créatures enchantées.");
+        }
+        if(!night)this._rafNightWelcomeShown=false;
+      }
+      if(night){
+        fx.time+=dt;fx.group.position.set(p.x,heightAt(p.x,p.z)+0.12,p.z);
+        const a=fx.motes.geometry.attributes.position.array;
+        for(let i=0;i<fx.angles.length;i++){
+          const q=fx.angles[i]+fx.time*fx.speeds[i],r=fx.radii[i];
+          a[i*3]=Math.cos(q)*r;
+          a[i*3+1]=fx.heights[i]+Math.sin(fx.time*1.8+i)*0.32;
+          a[i*3+2]=Math.sin(q)*r;
+        }
+        fx.motes.geometry.attributes.position.needsUpdate=true;
+        fx.ring.rotation.z+=dt*0.22;fx.halo.rotation.y+=dt*0.36;
+      }
+    }catch(e){if(window.__dbgErr)window.__dbgErr("night-magic",e);else console.warn("[RAFORI night magic]",e);}
+    return result;
+  };
+
+  /* Correctif de l'annonce : elle se ferme dès le premier clic et ne peut plus être relancée pendant le chargement. */
+  document.addEventListener("click",function(ev){
+    const target=ev.target,button=target&&target.closest?target.closest("#rafUpdateNow"):null;
+    if(!button)return;
+    const panel=document.getElementById("rafUpdateNotice");if(!panel)return;
+    if(panel.dataset.rafUpdating==="1"){ev.preventDefault();ev.stopImmediatePropagation();return;}
+    panel.dataset.rafUpdating="1";
+    try{
+      sessionStorage.setItem("rafUpdatePendingVersion",panel.dataset.version||"");
+      sessionStorage.setItem("rafUpdatePendingAt",String(Date.now()));
+    }catch(_){}
+    panel.classList.remove("show");panel.setAttribute("aria-hidden","true");
+  },true);
+  try{
+    const pending=sessionStorage.getItem("rafUpdatePendingVersion")||"";
+    const started=Number(sessionStorage.getItem("rafUpdatePendingAt")||0);
+    if(pending&&pending===window.RAFORI_BUILD_VERSION){
+      sessionStorage.removeItem("rafUpdatePendingVersion");sessionStorage.removeItem("rafUpdatePendingAt");
+    }else if(pending&&Date.now()-started<45000){
+      const hide=()=>{
+        const panel=document.getElementById("rafUpdateNotice");
+        if(panel){panel.classList.remove("show");panel.setAttribute("aria-hidden","true");}
+      };
+      const observer=new MutationObserver(hide);
+      observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+      hide();
+      setTimeout(()=>{
+        observer.disconnect();
+        try{sessionStorage.removeItem("rafUpdatePendingVersion");sessionStorage.removeItem("rafUpdatePendingAt");}catch(_){}
+        const panel=document.getElementById("rafUpdateNotice");
+        if(panel&&panel.dataset.version===pending&&window.RAFORI_BUILD_VERSION!==pending){
+          panel.removeAttribute("aria-hidden");panel.classList.add("show");
+        }
+      },Math.max(1000,45000-(Date.now()-started)));
+    }else if(pending){
+      sessionStorage.removeItem("rafUpdatePendingVersion");sessionStorage.removeItem("rafUpdatePendingAt");
+    }
+  }catch(_){}
+
+  console.info("[RAFORI V32.8.14] Continent unique, relief renforcé, 22 végétaux, 5 animaux magiques et magie nocturne activés.");
+})();
+</script>
