@@ -1,4 +1,4 @@
 {
-  "version": "32.8.9",
-  "message": "Créateur de personnage enrichi : silhouette low-poly facettée, détails d’armure et coiffures sculptées, aperçu dans un décor de camp vivant."
+  "version": "32.8.10",
+  "message": "Optimisation du monde : tri des secteurs et entités, LOD des bâtiments, éclairage jour/nuit, reflets d'eau et intérieurs téléportés réutilisables."
 }
