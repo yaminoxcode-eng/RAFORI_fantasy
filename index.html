@@ -14,7 +14,7 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
-<title>RAFORI FANTASY V32.8.7</title>
+<title>RAFORI FANTASY V32.8.9</title>
 <style>
 :root{--ink:#1d2a2a;--panel:rgba(250,246,232,.96);--accent:#2f7d5b;--hud:#fffbe8;--danger:#d6453a;--gold:#f2c14e;--pro-border:rgba(255,220,150,.28);}
 *{box-sizing:border-box}
@@ -617,29 +617,29 @@ body:has(#afSplash:not(.is-gone)) #studioIntro{visibility:hidden!important;point
 <div id="create" class="pro-screen" hidden>
   <div class="pro-card raf-charcreate">
     <div class="pro-header">
-      <div class="logo">CHARACTER CREATION</div>
+      <div class="logo">CRÉATION DU PERSONNAGE</div>
       <div class="step">RAFORI FANTASY · Apparence</div>
     </div>
     <div class="pro-body raf-cc-body">
       <!-- COLONNE GAUCHE : catégories Appearance -->
       <aside class="raf-cc-left" aria-label="Appearance">
-        <div class="raf-cc-cat-title">APPEARANCE</div>
+        <div class="raf-cc-cat-title">APPARENCE</div>
         <nav class="raf-cc-nav" id="rafCcNav">
-          <button type="button" class="raf-cc-nav-btn on" data-panel="presets">Presets</button>
+          <button type="button" class="raf-cc-nav-btn on" data-panel="presets">Modèles</button>
           <button type="button" class="raf-cc-nav-btn" data-panel="gender">Silhouette</button>
-          <button type="button" class="raf-cc-nav-btn" data-panel="skin">Skin</button>
-          <button type="button" class="raf-cc-nav-btn" data-panel="face">Face</button>
-          <button type="button" class="raf-cc-nav-btn" data-panel="brow">Brow</button>
-          <button type="button" class="raf-cc-nav-btn" data-panel="eyes">Eyes</button>
-          <button type="button" class="raf-cc-nav-btn" data-panel="ears">Ears</button>
-          <button type="button" class="raf-cc-nav-btn" data-panel="nose">Nose</button>
-          <button type="button" class="raf-cc-nav-btn" data-panel="mouth">Mouth</button>
-          <button type="button" class="raf-cc-nav-btn" data-panel="jaw">Jaw</button>
-          <button type="button" class="raf-cc-nav-btn" data-panel="hair">Hair</button>
-          <button type="button" class="raf-cc-nav-btn" data-panel="facial">Facial Hair</button>
-          <button type="button" class="raf-cc-nav-btn" data-panel="body">Body</button>
-          <button type="button" class="raf-cc-nav-btn" data-panel="clothes">Clothes</button>
-          <button type="button" class="raf-cc-nav-btn" data-panel="race">Race</button>
+          <button type="button" class="raf-cc-nav-btn" data-panel="skin">Peau</button>
+          <button type="button" class="raf-cc-nav-btn" data-panel="face">Visage</button>
+          <button type="button" class="raf-cc-nav-btn" data-panel="brow">Sourcils</button>
+          <button type="button" class="raf-cc-nav-btn" data-panel="eyes">Yeux</button>
+          <button type="button" class="raf-cc-nav-btn" data-panel="ears">Oreilles</button>
+          <button type="button" class="raf-cc-nav-btn" data-panel="nose">Nez</button>
+          <button type="button" class="raf-cc-nav-btn" data-panel="mouth">Bouche</button>
+          <button type="button" class="raf-cc-nav-btn" data-panel="jaw">Mâchoire</button>
+          <button type="button" class="raf-cc-nav-btn" data-panel="hair">Cheveux</button>
+          <button type="button" class="raf-cc-nav-btn" data-panel="facial">Barbe</button>
+          <button type="button" class="raf-cc-nav-btn" data-panel="body">Corps</button>
+          <button type="button" class="raf-cc-nav-btn" data-panel="clothes">Tenue</button>
+          <button type="button" class="raf-cc-nav-btn" data-panel="race">Peuple</button>
         </nav>
         <div class="raf-cc-name">
           <label for="cName">Nom</label>
@@ -651,13 +651,13 @@ body:has(#afSplash:not(.is-gone)) #studioIntro{visibility:hidden!important;point
       <main class="raf-cc-center">
         <div class="pro-preview-3d raf-cc-preview">
           <canvas id="avatarCanvas2D" width="500" height="600"></canvas>
-          <div class="rotate-hint">Glisse pour tourner · Molette pour zoomer</div>
+          <div class="rotate-hint">Glisse sur le héros pour le faire pivoter</div>
         </div>
       </main>
 
       <!-- DROITE : panneau d'options selon la catégorie -->
       <aside class="raf-cc-right" aria-label="Options">
-        <div class="raf-cc-panel-title" id="rafCcPanelTitle">PRESETS</div>
+        <div class="raf-cc-panel-title" id="rafCcPanelTitle">MODÈLES</div>
 
         <div class="raf-cc-panel" data-panel="gender" id="panelGender">
           <h3>Silhouette du personnage</h3>
@@ -801,7 +801,7 @@ body:has(#afSplash:not(.is-gone)) #studioIntro{visibility:hidden!important;point
       </aside>
     </div>
     <div class="pro-footer raf-cc-footer">
-      <div class="raf-cc-footer-hint">Choose / edit fully-formed head presets.</div>
+      <div class="raf-cc-footer-hint">Personnalise ton héros, puis valide son apparence.</div>
       <div class="btns"><button id="raceConfirmBtn" class="pro-primary">VALIDER</button></div>
     </div>
   </div>
@@ -1374,7 +1374,7 @@ function buildHumanoid(c={}){
   // Style low-poly flat-shaded, palette unie, modules géométriques sans textures complexes.
   // Contrat de compatibilité : group/body/head/cape, articulations, matériaux et fourreau conservés.
   // Le héros utilise des normales lissées : les facettes restent réservées aux créatures qui en ont besoin.
-  const M=(color,opts={})=>new THREE.MeshStandardMaterial({color,roughness:.78,flatShading:false,...opts});
+  const M=(color,opts={})=>new THREE.MeshStandardMaterial({color,roughness:.78,flatShading:true,...opts});
   // Palettes vestimentaires : le créateur peut choisir une tenue sans changer la morphologie.
   const outfitPalettes={
     aventurier:{shirt:0x315d83,secondary:0x243e58,pants:0x49372d,boot:0x34271f,belt:0x654126},
@@ -1398,7 +1398,7 @@ function buildHumanoid(c={}){
     const geo=THREE.CapsuleGeometry?new THREE.CapsuleGeometry(r,Math.max(.02,len-r*2),4,radial):new THREE.CylinderGeometry(r*.82,r,len,radial,2);
     const m=add(parent,geo,mat,...pos);return m;
   };
-  const plate=(parent,mat,pos,scale,rot=0)=>{const o=ell(parent,mat,pos,scale,12);o.rotation.y=rot;return o;};
+  const plate=(parent,mat,pos,scale,rot=0)=>{const o=add(parent,new THREE.DodecahedronGeometry(1,0),mat,...pos,'lowpoly_armor_plate');o.scale.set(...scale);o.rotation.y=rot;return o;};
 
   // Jambes : cuisses pleines, genoux lisibles, mollets galbés et bottes orientées vers l'avant (-Z).
   const physique=c.physique||'normal';
@@ -1627,6 +1627,34 @@ function buildHumanoid(c={}){
       const band=add(head,new THREE.TorusGeometry(.026,.008,5,10),gold,side*.153,-.205,.13,'braid_end_band');band.rotation.x=Math.PI/2;
     }
   }
+  // V32.8.9 — mèches sculptées en volumes séparés : coiffure lisible de face comme de profil.
+  if(hairStyle!=='hood'){
+    const crownLocks=[[-.090,.286,-.035],[-.050,.302,-.050],[0,.309,-.055],[.050,.300,-.048],[.090,.284,-.030]];
+    crownLocks.forEach(([x,y,z],i)=>{
+      const lock=add(head,new THREE.ConeGeometry(.027+(i===2?.004:0),.105,5),hair,x,y,z,'hair_crown_lock');
+      lock.rotation.z=(i-2)*-.105;lock.rotation.x=.20+(i%2)*.08;
+    });
+    for(const side of [-1,1]){
+      const sideLock=add(head,new THREE.ConeGeometry(.020,.105,5),hair,side*.132,-.005,-.012,'hair_side_lock');
+      sideLock.rotation.z=-side*.14;sideLock.rotation.x=-.10;
+    }
+    const strandLight=new THREE.Color(c.hair||0x38271e);strandLight.offsetHSL(0,.015,.075);
+    const highlight=M(strandLight,{roughness:.82,flatShading:true});
+    for(let i=0;i<3;i++){
+      const strand=add(head,new THREE.ConeGeometry(.010,.070,4),highlight,-.064+i*.063,.286,-.082,'hair_highlight_strand');
+      strand.rotation.z=(i-1)*-.18;strand.rotation.x=.28;
+    }
+  }
+  // Les plaques d’armure sont désormais facettées ; ces rivets renforcent leur lecture sans ajouter d’arme au héros.
+  for(const side of [-1,1]){
+    const shoulderFacet=add(body,new THREE.DodecahedronGeometry(.082,0),steel,side*.292,1.555,-.012,'shoulder_facet');
+    shoulderFacet.scale.set(1.28,.63,1.08);shoulderFacet.rotation.z=side*.18;
+    for(let j=0;j<2;j++){
+      const rivet=ell(body,gold,[side*(.292+j*.028),1.55-j*.035,-.066],[.010,.010,.008],7);
+      rivet.name='pauldron_rivet';
+    }
+  }
+
   if(c.npcRole==='fermier'||c.npcRole==='artisane'){
     const apron=box(body,leather,[0,1.02,-.238],[.20,.31,.025]);
     apron.name='work_apron';
@@ -4013,15 +4041,80 @@ class Game{
     const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false,powerPreference:"low-power"});
     renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.LinearEncoding;
     renderer.toneMapping=THREE.NoToneMapping;renderer.toneMappingExposure=1.0;
-    const scene=new THREE.Scene();scene.background=new THREE.Color(0x111e2b);
-    const camera=new THREE.PerspectiveCamera(36,1,0.1,80);camera.position.set(0,1.85,-3.85);camera.lookAt(0,1.45,0);
-    scene.add(new THREE.HemisphereLight(0xd9edff,0x51402c,0.62));
-    const key=new THREE.DirectionalLight(0xffe8c5,0.95);key.position.set(2.8,4.5,3.5);key.castShadow=true;scene.add(key);
-    const fill=new THREE.DirectionalLight(0x9acbff,0.3);fill.position.set(-3,2.5,2);scene.add(fill);
-    const rim=new THREE.DirectionalLight(0x9dc9ff,0.7);rim.position.set(-2.5,3.5,-3);scene.add(rim);
-    const floorMat=new THREE.MeshStandardMaterial({color:0x263a43,roughness:0.94,flatShading:false});
-    const floor=new THREE.Mesh(new THREE.CylinderGeometry(1.12,1.18,0.12,8),floorMat);floor.position.y=-0.08;floor.receiveShadow=true;scene.add(floor);
-    const ring=new THREE.Mesh(new THREE.TorusGeometry(0.86,0.025,4,8),new THREE.MeshStandardMaterial({color:0xd8ad58,metalness:0.45,roughness:0.5,flatShading:false}));ring.rotation.x=Math.PI/2;ring.position.y=-0.005;scene.add(ring);
+    const scene=new THREE.Scene();scene.background=new THREE.Color(0xb8d8e8);scene.fog=new THREE.Fog(0xb8d8e8,8,20);
+    const camera=new THREE.PerspectiveCamera(36,1,0.1,80);camera.position.set(0,1.85,-3.85);camera.lookAt(0,1.43,0);
+    scene.add(new THREE.HemisphereLight(0xe8f6ff,0x53613a,0.82));
+    const key=new THREE.DirectionalLight(0xffedcf,1.22);key.position.set(-3.5,6,-2.5);key.castShadow=true;scene.add(key);
+    const fill=new THREE.DirectionalLight(0xa8d9ff,0.42);fill.position.set(3,3,3);scene.add(fill);
+    const rim=new THREE.DirectionalLight(0xffd78b,0.68);rim.position.set(1.5,3.5,4);scene.add(rim);
+    const stageMat=(color,opts={})=>new THREE.MeshStandardMaterial({color,roughness:.9,flatShading:true,...opts});
+    const floorMat=stageMat(0x8eae58),floor=new THREE.Mesh(new THREE.CircleGeometry(2.72,18),floorMat);
+    floor.rotation.x=-Math.PI/2;floor.position.y=-.105;floor.receiveShadow=true;scene.add(floor);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(2.48,.026,4,20),stageMat(0xd3bd76,{metalness:.12}));
+    ring.rotation.x=Math.PI/2;ring.position.y=-.09;scene.add(ring);
+    const scenery=new THREE.Group();scenery.name='RAFORI_CREATION_CAMP_DIORAMA';scene.add(scenery);
+    const stageRock=(x,y,z,sx,sy,sz,color=0x85857a)=>{
+      const m=new THREE.Mesh(new THREE.DodecahedronGeometry(1,0),stageMat(color));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.set(.12*x,.18*z,.08*x);m.castShadow=true;m.receiveShadow=true;scenery.add(m);return m;
+    };
+    [[-2.75,.68,3.4,.95,1.45,.72],[-1.45,.54,4.15,.82,1.05,.66],[.10,.70,4.35,1.0,1.42,.72],[1.72,.58,3.9,.9,1.1,.70],[2.85,.72,3.3,1.0,1.5,.76]].forEach(v=>stageRock(...v,0xb5c1c2));
+    stageRock(-1.2,.19,.62,.37,.23,.28,0x727a78);stageRock(1.63,.18,.78,.42,.25,.32,0x777a72);
+    // Silhouette lointaine d'une petite citadelle aux toits bleus.
+    const castle=new THREE.Group();castle.position.set(0,.03,4.0);scenery.add(castle);
+    const stone=stageMat(0xc5b18e),roof=stageMat(0x347e9e),dark=stageMat(0x46515a);
+    const wall=new THREE.Mesh(new THREE.BoxGeometry(.78,.68,.30),stone);wall.position.set(0,.53,0);castle.add(wall);
+    const towerA=new THREE.Mesh(new THREE.BoxGeometry(.20,.92,.22),stone);towerA.position.set(-.43,.62,.02);castle.add(towerA);
+    const towerB=towerA.clone();towerB.position.x=.43;castle.add(towerB);
+    for(const x of [-.43,.43,0]){
+      const t=new THREE.Mesh(new THREE.ConeGeometry(x===0?.16:.14,.27,6),roof);t.position.set(x,x===0?1.15:1.19,.02);castle.add(t);
+    }
+    const gate=new THREE.Mesh(new THREE.BoxGeometry(.18,.34,.035),dark);gate.position.set(0,.20,-.166);castle.add(gate);
+    // Sapins low-poly et branches en étages.
+    const addPine=(x,z,h=1)=>{
+      const tree=new THREE.Group();tree.position.set(x,-.08,z);tree.scale.setScalar(h);scenery.add(tree);
+      const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.045,.075,.48,6),stageMat(0x60442f));trunk.position.y=.24;tree.add(trunk);
+      const greens=[0x315c3a,0x416e42,0x587b45];
+      for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.ConeGeometry(.34-i*.045,.62,7),stageMat(greens[i]));crown.position.y=.55+i*.35;crown.rotation.y=i*.3;tree.add(crown);}
+      tree.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});return tree;
+    };
+    addPine(-1.86,1.10,1.08);addPine(2.02,1.22,.92);addPine(-2.20,-.10,.72);
+    // Touffes d'herbe, fleurs et petites pierres pour donner de la vie au camp.
+    for(let i=0;i<28;i++){
+      const a=i*2.399963,r=.95+(i%7)*.19,x=Math.cos(a)*r,z=Math.sin(a)*r*.72;
+      const tuft=new THREE.Group();tuft.position.set(x,-.06,z);scenery.add(tuft);
+      for(let j=0;j<3;j++){const blade=new THREE.Mesh(new THREE.ConeGeometry(.035,.22+(j%2)*.08,4),stageMat(j%2?0x6c9847:0x9ab85a));blade.position.set((j-1)*.045,.10,0);blade.rotation.z=(j-1)*-.26;tuft.add(blade);}
+    }
+    for(const [x,z] of [[-1.55,-.68],[-.98,.62],[1.94,-.38]]){
+      const flower=new THREE.Group();flower.position.set(x,-.06,z);scenery.add(flower);
+      const stem=new THREE.Mesh(new THREE.CylinderGeometry(.009,.012,.20,5),stageMat(0x426b35));stem.position.y=.10;flower.add(stem);
+      const bloom=new THREE.Mesh(new THREE.DodecahedronGeometry(.065,0),stageMat(0xe85b39));bloom.position.y=.21;flower.add(bloom);
+      const leaf=new THREE.Mesh(new THREE.ConeGeometry(.05,.13,4),stageMat(0x75a548));leaf.position.set(.045,.09,0);leaf.rotation.z=-.9;flower.add(leaf);
+    }
+    // Feu de camp : pierres, bûches, braises, flammes et fumée animée.
+    const camp=new THREE.Group();camp.position.set(1.15,-.06,.56);scenery.add(camp);
+    for(let i=0;i<7;i++){const a=i/7*Math.PI*2;const stoneRing=new THREE.Mesh(new THREE.DodecahedronGeometry(.105,0),stageMat(0x6f716c));stoneRing.position.set(Math.cos(a)*.25,.055,Math.sin(a)*.19);stoneRing.scale.set(1,.75,1);camp.add(stoneRing);}
+    const logMat=stageMat(0x573a27),logA=new THREE.Mesh(new THREE.CylinderGeometry(.055,.065,.53,6),logMat),logB=logA.clone();
+    logA.rotation.z=Math.PI/2;logA.position.y=.13;logB.rotation.z=Math.PI/2+.52;logB.position.y=.18;camp.add(logA,logB);
+    const ember=new THREE.Mesh(new THREE.DodecahedronGeometry(.115,0),stageMat(0xf05a20,{emissive:0x9f2609,emissiveIntensity:.8}));ember.position.y=.18;camp.add(ember);
+    const fireMat=stageMat(0xff7a16,{emissive:0xff4a08,emissiveIntensity:1.8}),fireInnerMat=stageMat(0xffdc38,{emissive:0xffa600,emissiveIntensity:2.1});
+    const fireFlame=new THREE.Group();camp.add(fireFlame);
+    const flameOuter=new THREE.Mesh(new THREE.ConeGeometry(.19,.66,7),fireMat);flameOuter.position.y=.52;fireFlame.add(flameOuter);
+    const flameInner=new THREE.Mesh(new THREE.ConeGeometry(.105,.43,6),fireInnerMat);flameInner.position.set(0,.43,-.015);fireFlame.add(flameInner);
+    const fireLight=new THREE.PointLight(0xff8b2d,1.65,3.4);fireLight.position.set(0,.6,0);camp.add(fireLight);
+    const smokeMaterial=stageMat(0x9ba5a3,{transparent:true,opacity:.28,depthWrite:false}),smoke=[];
+    for(let i=0;i<5;i++){const puff=new THREE.Mesh(new THREE.DodecahedronGeometry(.075+(i%2)*.025,0),smokeMaterial.clone());puff.position.set(Math.sin(i*1.7)*.06,.84+i*.19,0);puff.userData={baseY:puff.position.y,phase:i*1.7};fireFlame.add(puff);smoke.push(puff);}
+    // Accessoires placés dans le décor, jamais attachés aux mains du héros.
+    const propWood=stageMat(0x61452f),propSteel=stageMat(0xaab8c2,{metalness:.42}),propBlue=stageMat(0x6049a0);
+    const stump=new THREE.Mesh(new THREE.CylinderGeometry(.16,.19,.28,7),propWood);stump.position.set(-1.20,.13,.58);scenery.add(stump);
+    const sword=new THREE.Group();sword.position.set(-1.20,.26,.58);sword.rotation.z=-.16;scenery.add(sword);
+    const blade=new THREE.Mesh(new THREE.BoxGeometry(.075,.66,.025),propSteel);blade.position.y=.42;sword.add(blade);
+    const hilt=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.18,6),propWood);hilt.position.y=.02;sword.add(hilt);
+    const guard=new THREE.Mesh(new THREE.BoxGeometry(.22,.045,.07),stageMat(0xc69c48));guard.position.y=.11;sword.add(guard);
+    const shield=new THREE.Group();shield.position.set(-1.62,.14,.50);shield.rotation.set(-.12,0,-.22);scenery.add(shield);
+    const shieldShape=new THREE.Shape();shieldShape.moveTo(0,.34);shieldShape.lineTo(.25,.24);shieldShape.lineTo(.22,-.10);shieldShape.lineTo(0,-.32);shieldShape.lineTo(-.22,-.10);shieldShape.lineTo(-.25,.24);shieldShape.closePath();
+    const shieldGeo=new THREE.ExtrudeGeometry(shieldShape,{depth:.045,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:.018,bevelThickness:.015});
+    const shieldMesh=new THREE.Mesh(shieldGeo,propBlue);shieldMesh.position.z=.02;shield.add(shieldMesh);
+    const shieldBoss=new THREE.Mesh(new THREE.OctahedronGeometry(.075,0),stageMat(0xd5bb77));shieldBoss.position.z=-.04;shield.add(shieldBoss);
+    scenery.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
     let hum=null,rot=0,dragging=false,lastX=0,raf=0,stopped=false;
     const disposeModel=()=>{if(!hum)return;scene.remove(hum.group);hum.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m&&m.dispose&&m.dispose());else if(o.material.dispose)o.material.dispose();}});hum=null;};
     const rebuild=()=>{disposeModel();hum=buildHumanoid({skin:temp.skin,shirt:temp.shirt,pants:temp.pants,boot:temp.boot||0x34271f,hair:temp.hair,belt:0xb48a42,eye:temp.eye||0x24160f,physique:temp.physique,faceShape:temp.faceShape,people:temp.people||"humain",gender:temp.gender,hairStyle:temp.hairStyle,earType:temp.earType,noseType:temp.noseType,mouthType:temp.mouthType,jawType:temp.jawType,outfitStyle:temp.outfitStyle||"aventurier",beard:temp.beard});hum.group.scale.setScalar(1.05);hum.body.scale.y=temp.bodyHeight||1;hum.body.scale.x=temp.bodyWidth||1;hum.body.scale.z=1+(1-(temp.bodyWidth||1))*0.35;hum.aL.top.scale.y=hum.aR.top.scale.y=temp.armLength||1;hum.lL.top.scale.y=hum.lR.top.scale.y=temp.legLength||1;scene.add(hum.group);};
@@ -4031,7 +4124,7 @@ class Game{
     const onUp=()=>{dragging=false;};
     cv.addEventListener("pointerdown",onDown);cv.addEventListener("pointermove",onMove);cv.addEventListener("pointerup",onUp);cv.addEventListener("pointercancel",onUp);
     const resizeHandler=()=>resize();window.addEventListener("resize",resizeHandler);resize();rebuild();
-    const animate=()=>{if(stopped)return;raf=requestAnimationFrame(animate);if(!dragging)rot+=0.0035;if(hum){hum.group.rotation.y=rot;hum.group.position.y=Math.sin(Date.now()*0.0018)*0.018;}renderer.render(scene,camera);};animate();
+    const animate=()=>{if(stopped)return;raf=requestAnimationFrame(animate);if(!dragging)rot+=0.0035;if(hum){hum.group.rotation.y=rot;hum.group.position.y=Math.sin(Date.now()*0.0018)*0.018;}const tick=Date.now()*.003;fireFlame.rotation.y=Math.sin(tick*.7)*.12;fireFlame.scale.y=.90+.14*(.5+.5*Math.sin(tick*3.1));fireLight.intensity=1.35+.48*(.5+.5*Math.sin(tick*4.3));smoke.forEach(p=>{p.position.y=p.userData.baseY+((tick*.20+p.userData.phase)%1.0)*.30;p.position.x=Math.sin(tick*.9+p.userData.phase)*.07;p.material.opacity=.24*(1-((p.position.y-p.userData.baseY)/.30));});renderer.render(scene,camera);};animate();
     this._createPreview={renderer,disposeModel,dispose:()=>{if(stopped)return;stopped=true;cancelAnimationFrame(raf);window.removeEventListener("resize",resizeHandler);cv.removeEventListener("pointerdown",onDown);cv.removeEventListener("pointermove",onMove);cv.removeEventListener("pointerup",onUp);cv.removeEventListener("pointercancel",onUp);disposeModel();try{renderer.dispose();}catch(_){};this._createPreview=null;}};
     const buildSwatches=(elId,key)=>{const el=$(elId);if(!el)return;el.innerHTML="";(PALETTES[key]||[]).forEach(c=>{const b=document.createElement("button");b.type="button";b.className="pro-swatch"+(c===temp[key]?" selected":"");b.style.background="#"+c.toString(16).padStart(6,"0");b.setAttribute("aria-label",key+" "+c.toString(16));b.title="#"+c.toString(16).padStart(6,"0");b.onclick=()=>{temp[key]=c;buildSwatches(elId,key);rebuild();};el.appendChild(b);});};
     buildSwatches("palSkin","skin");buildSwatches("palEye","eye");buildSwatches("palHair","hair");buildSwatches("palShirt","shirt");buildSwatches("palPants","pants");buildSwatches("palBoot","boot");
