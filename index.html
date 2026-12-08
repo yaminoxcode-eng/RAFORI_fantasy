@@ -14,7 +14,7 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
-<title>RAFORI FANTASY V32.8.11</title>
+<title>RAFORI FANTASY V32.8.12</title>
 <style>
 :root{--ink:#1d2a2a;--panel:rgba(250,246,232,.96);--accent:#2f7d5b;--hud:#fffbe8;--danger:#d6453a;--gold:#f2c14e;--pro-border:rgba(255,220,150,.28);}
 *{box-sizing:border-box}
@@ -1096,8 +1096,8 @@ if(!window.THREE){
 <script>
 "use strict";
 const CONFIG={
-  seed:1337,chunkSize:64,chunkSegments:12,viewRadius:1,waterLevel:-3,treesPerChunk:9,
-  regionWidth:5600,regionDepth:5600,regionLabel:"Continent de RAFORI · 5,6 × 5,6 km",
+  seed:1337,chunkSize:64,chunkSegments:16,viewRadius:1,waterLevel:-3,treesPerChunk:9,worldScale:0.5,
+  regionWidth:5600,regionDepth:5600,regionLabel:"Monde condensé de RAFORI · 2,8 × 2,8 km",
   player:{walk:7.5,run:13,jump:8,gravity:24,radius:0.5},
   camera:{dist:7,minDist:3,maxDist:14,sens:0.0025},
   perf:{maxPixelRatio:0.65,lowFpsThreshold:28,minPixelRatio:0.35},
@@ -1134,8 +1134,9 @@ function encryptSave(o){const j=JSON.stringify(o),k=CONFIG.saveSecret;let out=""
 function decryptSave(s){try{const raw=decodeURIComponent(escape(atob(s))),k=CONFIG.saveSecret;let out="";for(let i=0;i<raw.length;i++)out+=String.fromCharCode(raw.charCodeAt(i)^((k>>(i%24))&0xff));return JSON.parse(out);}catch(e){return null;}}
 function valueNoise(x,z){const xi=Math.floor(x),zi=Math.floor(z),xf=smooth(x-xi),zf=smooth(z-zi);const a=hash2(xi,zi,CONFIG.seed),b=hash2(xi+1,zi,CONFIG.seed),c=hash2(xi,zi+1,CONFIG.seed),d=hash2(xi+1,zi+1,CONFIG.seed);return a+(b-a)*xf+(c-a)*zf+(a-b-c+d)*xf*zf;}
 function fbm(x,z){let v=0,a=0.5,f=1;for(let i=0;i<4;i++){v+=valueNoise(x*f,z*f)*a;a*=0.5;f*=2;}return v;}
-function rawH(x,z){const cl=(v,l,h)=>Math.min(h,Math.max(l,v));const p=(fbm(x*0.004+50,z*0.004)-0.47)*28+(valueNoise(x*0.015,z*0.015)-0.5)*3+(valueNoise(x*0.06,z*0.06)-0.5)*0.6+1.5;const m=smooth(cl((valueNoise(x*0.0035+200,z*0.0035-90)-0.65)/0.24,0,1));const r=1-Math.abs(2*fbm(x*0.008+10,z*0.008+10)-1);const h=p+m*(12+54*r*r);const sf=smooth(cl((Math.hypot(x,z)-12)/40,0,1));return h*sf+1.5*(1-sf);}
-function zoneAt(x,z){const n1=valueNoise(x*0.006+300,z*0.006),n2=valueNoise(x*0.012-100,z*0.012),h=heightAt(x,z);if(h<CONFIG.waterLevel+0.5)return"marsh";const territory=territoryAt(x,z);if(territory&&territory.distance>70)return territory.biome;if(h>20&&n2<0.34)return"crystal";if(h>24&&n1>0.55)return"volcanic";if(n1<0.20&&n2<0.42&&h>CONFIG.waterLevel+2)return"desert";if(n1>0.72&&n2<0.45)return"taiga";if(n1>0.72)return"forest";if(n1<0.28&&n2>0.5)return"meadow";if(Math.abs(h-CONFIG.waterLevel)<1.2)return"beach";if(h>20)return"rocky";return"plains";}
+function mountainRelief(x,z){const cl=(v,l,h)=>Math.min(h,Math.max(l,v));const n1=valueNoise(x*0.0028+31,z*0.0028-17),spineZ=-1900+145*Math.sin(x*0.00135)+(n1-0.5)*150,d1=Math.abs(z-spineZ),m1=1-smooth(cl((d1-95)/250,0,1)),c1=0.5+0.5*Math.abs(Math.sin(x*0.0052+n1*11));const n2=valueNoise(x*0.0024-83,z*0.0024+61),spineX=-2020+135*Math.sin(z*0.00155)+(n2-0.5)*130,d2=Math.abs(x-spineX),m2=1-smooth(cl((d2-90)/235,0,1)),c2=0.5+0.5*Math.abs(Math.sin(z*0.0058+n2*13));const n3=valueNoise(x*0.0021+140,z*0.0021-95),spineZ3=1770+115*Math.sin(x*0.0018)+(n3-0.5)*125,d3=Math.abs(z-spineZ3),m3=1-smooth(cl((d3-80)/210,0,1)),c3=0.5+0.5*Math.abs(Math.sin(x*0.0061+n3*9));const fade=smooth(cl((Math.hypot(x,z)-180)/420,0,1));return Math.max(m1*(55+165*c1),m2*(48+150*c2),m3*(42+130*c3))*fade;}
+function rawH(x,z){const cl=(v,l,h)=>Math.min(h,Math.max(l,v));const p=(fbm(x*0.004+50,z*0.004)-0.47)*28+(valueNoise(x*0.015,z*0.015)-0.5)*3+(valueNoise(x*0.06,z*0.06)-0.5)*0.6+1.5;const m=smooth(cl((valueNoise(x*0.0035+200,z*0.0035-90)-0.65)/0.24,0,1));const r=1-Math.abs(2*fbm(x*0.008+10,z*0.008+10)-1);const h=p+m*(12+54*r*r)+mountainRelief(x,z);const sf=smooth(cl((Math.hypot(x,z)-12)/40,0,1));return h*sf+1.5*(1-sf);}
+function zoneAt(x,z){const n1=valueNoise(x*0.006+300,z*0.006),n2=valueNoise(x*0.012-100,z*0.012),h=heightAt(x,z);if(h<CONFIG.waterLevel+0.5)return"marsh";if(h>105)return"alpine";const territory=territoryAt(x,z);if(territory&&territory.distance>70)return territory.biome;if(h>20&&n2<0.34)return"crystal";if(h>24&&n1>0.55)return"volcanic";if(n1<0.20&&n2<0.42&&h>CONFIG.waterLevel+2)return"desert";if(n1>0.72&&n2<0.45)return"taiga";if(n1>0.72)return"forest";if(n1<0.28&&n2>0.5)return"meadow";if(Math.abs(h-CONFIG.waterLevel)<1.2)return"beach";if(h>20)return"rocky";return"plains";}
 
 const REGION=240,vCache=new Map();
 const LYNDRASILE={x:1600,z:-1600};
@@ -2232,7 +2233,7 @@ class WildlifeAnimal{
     this.hpBar.innerHTML=`<b>${p.name}</b><div class="track"><i></i></div>`;
     document.body.appendChild(this.hpBar);this.hpBarEl=this.hpBar.querySelector("i");
   }
-  placeBar(camera,show){const b=this.hpBar;if(!b)return;if(!show||!camera){b.style.display="none";return;}const v=this.group.position.clone();v.y+=(this.barY||2.2);v.project(camera);if(v.z>=1||Math.abs(v.x)>1.05||Math.abs(v.y)>1.05){b.style.display="none";return;}b.style.left=((v.x*0.5+0.5)*innerWidth)+"px";b.style.top=((-v.y*0.5+0.5)*innerHeight)+"px";b.style.display="block";if(this.hpBarEl)this.hpBarEl.style.width=Math.max(0,this.hp/this.hpMax*100)+"%";}
+  placeBar(camera,show){const b=this.hpBar;if(!b)return;if(!show||!camera){b.style.display="none";return;}const v=new THREE.Vector3();this.group.getWorldPosition(v);v.y+=(this.barY||2.2)*(CONFIG.worldScale||0.5);v.project(camera);if(v.z>=1||Math.abs(v.x)>1.05||Math.abs(v.y)>1.05){b.style.display="none";return;}b.style.left=((v.x*0.5+0.5)*innerWidth)+"px";b.style.top=((-v.y*0.5+0.5)*innerHeight)+"px";b.style.display="block";if(this.hpBarEl)this.hpBarEl.style.width=Math.max(0,this.hp/this.hpMax*100)+"%";}
   update(dt,p,world,camera){
     const pos=this.group.position,dx=p.x-pos.x,dz=p.z-pos.z,d=Math.hypot(dx,dz),kind=this.kind;
     const prey=kind==="cerf"||kind==="sanglier"||kind==="renard"||kind==="lapin",predator=!prey;
@@ -2272,7 +2273,7 @@ class Chunk{
       nor.setXYZ(i,nx/l,2/l,nz/l);
       const slope=1-2/l,patch=valueNoise(wx*0.07,wz*0.07),zone=zoneAt(wx,wz);
       if(zone==="marsh")c.set(0x4d9e6a);else if(zone==="forest")c.set(0x2a8f2e).lerp(c2.set(0x6cc44a),patch);
-      else if(zone==="meadow")c.set(0x8ee04a).lerp(c2.set(0xe0f070),patch);else if(zone==="rocky")c.set(0x9a8c74);
+      else if(zone==="meadow")c.set(0x8ee04a).lerp(c2.set(0xe0f070),patch);else if(zone==="rocky"||zone==="alpine")c.set(zone==="alpine"?0x7f8993:0x9a8c74);
       else if(zone==="desert")c.set(0xe0b060).lerp(c2.set(0xf5d888),patch);else if(zone==="taiga")c.set(0x2a7a48).lerp(c2.set(0x6ab068),patch);
       else if(zone==="crystal")c.set(0x5a7ad4).lerp(c2.set(0xb8a0ff),patch);else if(zone==="volcanic")c.set(0x6a3a30).lerp(c2.set(0xb04a28),patch);
       else if(zone==="beach")c.set(0xf0d488);
@@ -2280,7 +2281,7 @@ class Chunk{
       if(h<W+1.3)c.set(0xd8c690);
       // Les pentes deviennent rocheuses progressivement, sans mélange gris dominant.
       if(slope>0.24)c.lerp(c2.set(0x8b8067),Math.min(0.68,(slope-0.24)*2.4));
-      if(h>48&&slope<0.5)c.lerp(c2.set(0xe7eef4),Math.min(0.82,(h-48)/10));
+      if(h>58&&slope<0.72)c.lerp(c2.set(0xf3f7fb),Math.min(0.98,(h-58)/72));
       for(const v of vill){const d=Math.hypot(wx-v.x,wz-v.z);if(d<v.radius)c.lerp(c2.set(0x9b8a62),Math.min(0.75,(v.radius-d)/8));}
       c.offsetHSL(0,0,(hash2(i,cx*31+cz,7)-0.5)*0.05);col.set([c.r,c.g,c.b],i*3);
     }
@@ -2293,8 +2294,9 @@ class Chunk{
     const centerBiome=zoneAt(ox+S/2,oz+S/2),treeFactor=centerBiome==="forest"?1.34:0.92;
     for(let i=0;i<Math.floor(CONFIG.treesPerChunk*treeFactor);i++){
       const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z),s=0.8+rng()*0.9,r=rng(),rot=rng()*6.28,biome=zoneAt(x,z);
-      if(y>W+1.2&&y<(biome==="forest"?26:16)&&free(x,z)){
-        if(biome==="forest"&&r>0.62)birches.push({x,y,z,s,rot});
+      if(y>W+1.2&&y<(biome==="alpine"?118:(biome==="forest"?26:16))&&free(x,z)){
+        if(biome==="alpine"&&y>62)pines.push({x,y,z,s,rot,snow:true});
+        else if(biome==="forest"&&r>0.62)birches.push({x,y,z,s,rot});
         else if(y>8||r<0.4)pines.push({x,y,z,s,rot});
         else oaks.push({x,y,z,s,rot});
       }
@@ -2311,7 +2313,7 @@ class Chunk{
     const oak=mk(sh.oakGeo,sh.leafMat,oaks.length);
     oaks.forEach((t,i)=>placeInst(oak,i,t.x,t.y+3.6*t.s,t.z,1.25*t.s,t.s,1.25*t.s,t.rot,tint4([0x3fbb3a,0x65ad39,0x4f963e,0xc18b43][Math.floor(rng()*4)],rng)));
     const lo=mk(sh.pineLoGeo,sh.leafMat,pines.length),hi=mk(sh.pineHiGeo,sh.leafMat,pines.length);
-    pines.forEach((t,i)=>{const k=tint4([0x2a9a50,0x357f50,0x4c8b5d][Math.floor(rng()*3)],rng);placeInst(lo,i,t.x,t.y+2.6*t.s,t.z,t.s,t.s,t.s,t.rot,k);placeInst(hi,i,t.x,t.y+4.4*t.s,t.z,t.s,t.s,t.s,t.rot,k);});
+    pines.forEach((t,i)=>{const k=t.snow?0x91a4a8:tint4([0x2a9a50,0x357f50,0x4c8b5d][Math.floor(rng()*3)],rng);placeInst(lo,i,t.x,t.y+2.6*t.s,t.z,t.s,t.s,t.s,t.rot,k);placeInst(hi,i,t.x,t.y+4.4*t.s,t.z,t.s,t.s,t.s,t.rot,t.snow?0xdce7ee:k);});
     const birch=mk(sh.oakGeo,sh.leafMat,birches.length);
     birches.forEach((t,i)=>placeInst(birch,i,t.x,t.y+3.7*t.s,t.z,1.12*t.s,1.18*t.s,1.12*t.s,t.rot,tint4(0x9dbb72,rng)));
     const fern=mk(sh.herbGeo,sh.herbMat,ferns.length);
@@ -2331,6 +2333,8 @@ class Chunk{
     const rk=mk(sh.rockGeo,sh.rockMat,rocks.length);
     rocks.forEach((t,i)=>placeInst(rk,i,t.x,t.y+0.25*t.sy,t.z,t.sx,t.sy,t.sz,t.rot));
     rocks.forEach((t,i)=>this.colliders.push({x:t.x,z:t.z,r:0.8*t.sx,k:"rock",kindName:"Rocher",id:`rock:${t.x.toFixed(2)}:${t.z.toFixed(2)}`,hits:0,visuals:[{mesh:rk,index:i,matrix:bm(rk,i)}]}));
+     const snowyRocks=rocks.filter(t=>t.y>86),snowRockCaps=mk(sh.snowCapGeo,sh.snowMat,snowyRocks.length);snowyRocks.forEach((t,i)=>placeInst(snowRockCaps,i,t.x,t.y+t.sy*0.52,t.z,t.sx*0.72,Math.max(0.18,t.sy*0.18),t.sz*0.72,t.rot));
+     const snowyPines=pines.filter(t=>t.snow),snowTreeCaps=mk(sh.snowCapGeo,sh.snowMat,snowyPines.length);snowyPines.forEach((t,i)=>placeInst(snowTreeCaps,i,t.x,t.y+5.35*t.s,t.z,0.52*t.s,0.5*t.s,0.52*t.s,t.rot));
     const herbMesh=new THREE.InstancedMesh(sh.herbGeo,sh.herbMat,Math.max(1,herbs.length));herbMesh.count=herbs.length;herbMesh.frustumCulled=false;this.group.add(herbMesh);this.parts.push(herbMesh);
     herbs.forEach((t,i)=>{placeInst(herbMesh,i,t.x,t.y-0.02,t.z,1.2,1.2,1.2,rng()*6.28);herbMesh.setColorAt(i,tint4(0xe8f0e0,rng));});
     herbMesh.instanceMatrix.needsUpdate=true;if(herbMesh.instanceColor)herbMesh.instanceColor.needsUpdate=true;
@@ -2401,7 +2405,7 @@ class Chunk{
         this.colliders.push({k:"building",buildingType:"guild",name:"Guilde",x:v.guild.x,z:v.guild.z,w:4,d:4,rot:0,doorX:v.guild.x,doorZ:v.guild.z+2,r:3});
       }
     }
-    for(const im of[trunks,oak,lo,hi,birch,fern,logMesh,stumpMesh,rk,walls,roofs,doors,windows,steps,lowWalls,lowRoofs,lowWindows]){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;}
+    for(const im of[trunks,oak,lo,hi,birch,fern,logMesh,stumpMesh,rk,snowRockCaps,snowTreeCaps,walls,roofs,doors,windows,steps,lowWalls,lowRoofs,lowWindows]){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;}
   }
   dispose(){this.terrain.geometry.dispose();this.parts.forEach(p=>p.dispose());}
 }
@@ -2419,7 +2423,7 @@ class World{
       logMat:M({color:0x634126,roughness:0.98}),
       oakGeo:NAT.oak,leafMat:M({color:0xffffff,roughness:0.85,vertexColors:true,side:THREE.DoubleSide}),
       pineLoGeo:NAT.pineLo,pineHiGeo:NAT.pineHi,
-      rockGeo:NAT.rock,rockMat:M({color:0xffffff,roughness:0.95,vertexColors:true}),
+      rockGeo:NAT.rock,rockMat:M({color:0xffffff,roughness:0.95,vertexColors:true}),snowCapGeo:new THREE.ConeGeometry(0.48,0.3,5),snowMat:M({color:0xf4f8fc,roughness:0.98}),
       boxGeo:new THREE.BoxGeometry(1,1,1).translate(0,0.5,0),
       roofGeo:new THREE.ConeGeometry(0.78,1,4).rotateY(Math.PI/4).translate(0,0.5,0),
       wallGeo:NAT.wall,houseRoofGeo:NAT.roof,doorGeo:NAT.door,windowGeo:NAT.window,
@@ -2471,7 +2475,7 @@ class World{
     if(!this._fr){this._fr=new THREE.Frustum();this._m=new THREE.Matrix4();this._s=new THREE.Sphere();}
     cam.updateMatrixWorld();this._m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);this._fr.setFromProjectionMatrix(this._m);
     const S=CONFIG.chunkSize;
-    for(const ch of this.chunks.values()){this._s.center.set(ch.cx*S+S/2,10,ch.cz*S+S/2);this._s.radius=S*0.72+45;ch.group.visible=this._fr.intersectsSphere(this._s);}
+    for(const ch of this.chunks.values()){const k=CONFIG.worldScale||0.5;this._s.center.set((ch.cx*S+S/2)*k,10*k,(ch.cz*S+S/2)*k);this._s.radius=(S*0.72+45)*k;ch.group.visible=this._fr.intersectsSphere(this._s);}
   }
   update(px,pz){
     const S=CONFIG.chunkSize,R=CONFIG.viewRadius,ccx=Math.floor(px/S),ccz=Math.floor(pz/S);
@@ -3884,9 +3888,9 @@ class Enemy{
     if(this.legendary&&this.sleeping&&this.flashT<=0){pos.y=heightAt(pos.x,pos.z)+2+Math.sin(this.t*1.2)*0.1;this.rig.update({t:this.t,phase:0,amp:0,raise:0,sw:-1,flash:false});this.placeBar(camera,d<40);return 0;}
     if(this.legendary&&this.sleeping&&this.flashT>0)this.sleeping=false;
     if(this.flying){const ground=heightAt(pos.x,pos.z);const targetY=ground+(this.legendary?4.5:2.5)+Math.sin(this.t*2+(this.bobPhase||0))*0.4;pos.y+=(targetY-pos.y)*Math.min(1,dt*3);if(this.wings)this.wings.forEach((w,i)=>{w.rotation.z=(i===0?1:-1)*Math.sin(this.t*8)*0.4;});}
-    const chase=!(this.legendary&&this.sleeping)&&d<30;const reach=(this.legendary?5:2.2)*this.mesh.scale.x;
-    if(chase&&this.windup<=0)this.heading=Math.atan2(-dx,-dz);else if(!chase&&this.windup<=0&&(this.timer-=dt)<=0){this.timer=2+Math.random()*3;this.heading=Math.random()*6.28;}
-    let speed=0,strike=false;if(chase&&this.windup<=0)speed=d>reach*0.95?(this.legendary?7:4.5):0;else if(!chase)speed=1.2;
+    const chase=!(this.legendary&&this.sleeping)&&d<30;const reach=(this.legendary?5:(this._rafRanged?6.2:2.2))*this.mesh.scale.x;
+    if(chase&&this.windup<=0){const wp=this._rafNavWaypoint,wd=wp?Math.hypot(wp.x-pos.x,wp.z-pos.z):0;if(this._rafRanged&&d<reach*0.62)this.heading=Math.atan2(dx,dz);else if(wp&&wd>0.8&&d>reach*0.95)this.heading=Math.atan2(pos.x-wp.x,pos.z-wp.z);else this.heading=Math.atan2(-dx,-dz);}else if(!chase&&this.windup<=0&&(this.timer-=dt)<=0){this.timer=2+Math.random()*3;this.heading=Math.random()*6.28;}
+    let speed=0,strike=false;if(chase&&this.windup<=0){if(this._rafRanged&&d<reach*0.62)speed=1.7;else speed=d>reach*0.95?(this.legendary?7:4.5):0;}else if(!chase)speed=1.2;
     if(this.windup>0){this.windup-=dt;speed=0;if(this.telegraph){this.telegraph.visible=true;const pulse=1+Math.sin(this.t*22)*0.07;this.telegraph.scale.setScalar(Math.max(1.2,(this.legendary?5:2.2)*(this.mesh.scale.x||1)*0.72)*pulse);this.telegraph.material.opacity=0.52+0.35*(0.5+0.5*Math.sin(this.t*22));}if(this.windup<=0){this.windup=0;strike=true;this.followT=0.3;if(this.telegraph)this.telegraph.visible=false;}}else if(this.telegraph){this.telegraph.visible=false;}
     if(chase&&!strike&&d<reach+0.8&&this.cd<=0&&this.windup<=0){this.windup=this.legendary?0.72:(this.boss?0.58:0.42);this.attackAnim=this.windup;this.attackAnimMax=this.windup;this.cd=this.attackCooldownBase+this.windup;}
     if(this.attackAnim>0)this.attackAnim-=dt;
@@ -3903,7 +3907,7 @@ class Enemy{
     if(strike&&d<reach+1.0&&chase){let dmg=this.dmg;if(this.effect==="fire"&&Math.random()<0.3)dmg+=3;if(this.element==="fire")dmg+=2;if(this.element==="ancient")dmg+=6;if(this.guardianAttack)dmg+=3;return dmg;}
     return 0;
   }
-  placeBar(camera,show){const b=this.hpBar;if(!b)return;if(!show||!camera){b.style.display="none";return;}const v=this.mesh.position.clone();v.y+=(this.rig?this.rig.barH:1.5)*(this.mesh.scale.y||1);v.project(camera);if(v.z>=1||Math.abs(v.x)>1.05||Math.abs(v.y)>1.05){b.style.display="none";return;}b.style.left=((v.x*0.5+0.5)*innerWidth)+"px";b.style.top=((-v.y*0.5+0.5)*innerHeight)+"px";b.style.display="block";if(this.hpBarEl)this.hpBarEl.style.width=Math.max(0,this.hp/this.hpMax*100)+"%";}
+  placeBar(camera,show){const b=this.hpBar;if(!b)return;if(!show||!camera){b.style.display="none";return;}const v=new THREE.Vector3();this.mesh.getWorldPosition(v);v.y+=(this.rig?this.rig.barH:1.5)*(this.mesh.scale.y||1)*(CONFIG.worldScale||0.5);v.project(camera);if(v.z>=1||Math.abs(v.x)>1.05||Math.abs(v.y)>1.05){b.style.display="none";return;}b.style.left=((v.x*0.5+0.5)*innerWidth)+"px";b.style.top=((-v.y*0.5+0.5)*innerHeight)+"px";b.style.display="block";if(this.hpBarEl)this.hpBarEl.style.width=Math.max(0,this.hp/this.hpMax*100)+"%";}
   dispose(){if(this.hpBar&&this.hpBar.parentNode)this.hpBar.parentNode.removeChild(this.hpBar);this.hpBar=null;this.hpBarEl=null;if(this.mesh){if(this.mesh.parent)this.mesh.parent.remove(this.mesh);this.mesh.traverse(o=>{if(o.geometry&&!(o.geometry.userData&&o.geometry.userData.shared))o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m&&m.dispose&&m.dispose());else if(o.material.dispose)o.material.dispose();}});}}
 }
 
@@ -4064,7 +4068,7 @@ class MountableHorse{
     this.mode="idle";this.modeT=2;this.look=0;this._threat=false;this.seatY=this.rig.M.seat;this.name="Cheval";
     this.hpBar=document.createElement("div");this.hpBar.className="ebar ab";this.hpBar.innerHTML=`<b>Cheval</b><div class="track"><i></i></div>`;document.body.appendChild(this.hpBar);this.hpBarEl=this.hpBar.querySelector("i");
   }
-  placeBar(camera,show){const b=this.hpBar;if(!b)return;if(!show||!camera){b.style.display="none";return;}const v=this.group.position.clone();v.y+=2.2;v.project(camera);if(v.z>=1||Math.abs(v.x)>1.05||Math.abs(v.y)>1.05){b.style.display="none";return;}b.style.left=((v.x*0.5+0.5)*innerWidth)+"px";b.style.top=((-v.y*0.5+0.5)*innerHeight)+"px";b.style.display="block";if(this.hpBarEl)this.hpBarEl.style.width=Math.max(0,this.hp/this.hpMax*100)+"%";}
+  placeBar(camera,show){const b=this.hpBar;if(!b)return;if(!show||!camera){b.style.display="none";return;}const v=new THREE.Vector3();this.group.getWorldPosition(v);v.y+=2.2*(CONFIG.worldScale||0.5);v.project(camera);if(v.z>=1||Math.abs(v.x)>1.05||Math.abs(v.y)>1.05){b.style.display="none";return;}b.style.left=((v.x*0.5+0.5)*innerWidth)+"px";b.style.top=((-v.y*0.5+0.5)*innerHeight)+"px";b.style.display="block";if(this.hpBarEl)this.hpBarEl.style.width=Math.max(0,this.hp/this.hpMax*100)+"%";}
   update(dt,pl,world,camera){
     // BUG FIX : le jeu passe l'objet Player (et non sa position) -> avant, p.x était undefined et le cheval ne réagissait jamais.
     const P=pl.position||pl,pos=this.group.position;this.t+=dt;
@@ -4116,11 +4120,11 @@ class Game{
     // Couleurs fidèles : les teintes (0xRRGGBB) sont des couleurs d'écran → ni sRGB ni ACES (qui les blanchissaient).
     this.renderer.toneMapping=THREE.NoToneMapping;this.renderer.toneMappingExposure=1.0;
     this.renderer.outputEncoding=THREE.LinearEncoding;
-    this.scene=new THREE.Scene();
+    this.scene=new THREE.Scene();this.worldScaleRoot=new THREE.Group();this.worldScaleRoot.name="RAFORI_WORLD_SCALE_1_2";this.worldScaleRoot.scale.setScalar(CONFIG.worldScale||0.5);const _rafSceneAdd=this.scene.add.bind(this.scene),_rafSceneRemove=this.scene.remove.bind(this.scene);_rafSceneAdd(this.worldScaleRoot);this.scene.add=(...objects)=>{this.worldScaleRoot.add(...objects);return this.scene;};this.scene.remove=(...objects)=>{const direct=objects.filter(o=>o===this.worldScaleRoot),nested=objects.filter(o=>o!==this.worldScaleRoot);if(direct.length)_rafSceneRemove(...direct);if(nested.length)this.worldScaleRoot.remove(...nested);return this.scene;};
     const sky=new THREE.Color(0x9fcff0);
     // La brume commence loin du joueur : elle ne doit plus blanchir les arbres ni le terrain proche.
-    this.scene.fog=new THREE.Fog(0xa8d4e8,CONFIG.chunkSize*(CONFIG.viewRadius+0.45),CONFIG.chunkSize*(CONFIG.viewRadius+2.0));
-    this.camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.1,900);
+    this.scene.fog=new THREE.Fog(0xa8d4e8,CONFIG.chunkSize*(CONFIG.viewRadius+0.45)*(CONFIG.worldScale||0.5),CONFIG.chunkSize*(CONFIG.viewRadius+2.0)*(CONFIG.worldScale||0.5));
+    this.camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.05,450);this.worldScaleRoot.add(this.camera);
     this.hemi=new THREE.HemisphereLight(0xd4ecff,0x5a7a3a,0.72);this.scene.add(this.hemi);
     this.sun=new THREE.DirectionalLight(0xfff4d6,1.0);this.sun.castShadow=!lowMemoryDevice;
     this.rimLight=new THREE.DirectionalLight(0xa080ff,0.2);this.rimLight.position.set(-50,30,-80);this.scene.add(this.rimLight);
@@ -5253,7 +5257,7 @@ class Game{
                 if(zone==="marsh")cc.set(0x5a8a5a);
                 else if(zone==="forest")cc.set(0x347b2c).lerp(cc2.set(0x55a842),patch);
                 else if(zone==="meadow")cc.set(0x91c451).lerp(cc2.set(0xc8dc78),patch);
-                else if(zone==="rocky")cc.set(0x8a8070);
+                else if(zone==="rocky"||zone==="alpine")cc.set(zone==="alpine"?0x89939b:0x8a8070);
                 else if(zone==="desert")cc.set(0xc7a05d).lerp(cc2.set(0xe4c77d),patch);
                 else if(zone==="taiga")cc.set(0x2e6340).lerp(cc2.set(0x548754),patch);
                 else if(zone==="crystal")cc.set(0x5b668f).lerp(cc2.set(0x9b8acb),patch);
@@ -5280,7 +5284,7 @@ class Game{
               const colors=new Float32Array(pos.count*3),cc=new THREE.Color(),cc2=new THREE.Color();
               for(let vi=0;vi<pos.count;vi++){
                 const x=pos.getX(vi),z=pos.getZ(vi),h=pos.getY(vi),patch=valueNoise(x*0.07,z*0.07),zone=zoneAt(x,z);
-                if(zone==="marsh")cc.set(0x5a8a5a);else if(zone==="forest")cc.set(0x347b2c).lerp(cc2.set(0x55a842),patch);else if(zone==="meadow")cc.set(0x91c451).lerp(cc2.set(0xc8dc78),patch);else if(zone==="rocky")cc.set(0x8a8070);else if(zone==="desert")cc.set(0xc7a05d).lerp(cc2.set(0xe4c77d),patch);else if(zone==="taiga")cc.set(0x2e6340).lerp(cc2.set(0x548754),patch);else if(zone==="crystal")cc.set(0x5b668f).lerp(cc2.set(0x9b8acb),patch);else if(zone==="volcanic")cc.set(0x514044).lerp(cc2.set(0x8b4b37),patch);else if(zone==="beach"||h<CONFIG.waterLevel+1.3)cc.set(0xd0bd83);else cc.set(0x65b84a).lerp(cc2.set(0xb5ce5d),patch*0.9);
+                if(zone==="marsh")cc.set(0x5a8a5a);else if(zone==="forest")cc.set(0x347b2c).lerp(cc2.set(0x55a842),patch);else if(zone==="meadow")cc.set(0x91c451).lerp(cc2.set(0xc8dc78),patch);else if(zone==="rocky"||zone==="alpine")cc.set(zone==="alpine"?0x89939b:0x8a8070);else if(zone==="desert")cc.set(0xc7a05d).lerp(cc2.set(0xe4c77d),patch);else if(zone==="taiga")cc.set(0x2e6340).lerp(cc2.set(0x548754),patch);else if(zone==="crystal")cc.set(0x5b668f).lerp(cc2.set(0x9b8acb),patch);else if(zone==="volcanic")cc.set(0x514044).lerp(cc2.set(0x8b4b37),patch);else if(zone==="beach"||h<CONFIG.waterLevel+1.3)cc.set(0xd0bd83);else cc.set(0x65b84a).lerp(cc2.set(0xb5ce5d),patch*0.9);
                 if(h>52&&zone!=="desert"&&zone!=="volcanic")cc.lerp(cc2.set(0xd6e0e8),Math.min(0.38,Math.max(0,(h-52)/22)*0.38));
                 colors[vi*3]=cc.r;colors[vi*3+1]=cc.g;colors[vi*3+2]=cc.b;
               }
@@ -5476,7 +5480,7 @@ class Game{
 
     const pl=this.player,p=pl.position;
     if(!isFinite(p.x+p.y+p.z))p.set(0,heightAt(0,0)+1,0);
-    const RAFORI_HALF_WORLD=(CONFIG.regionWidth||5600)*0.5-80;p.x=Math.max(-RAFORI_HALF_WORLD,Math.min(RAFORI_HALF_WORLD,p.x));p.z=Math.max(-RAFORI_HALF_WORLD,Math.min(RAFORI_HALF_WORLD,p.z));
+    const RAFORI_HALF_WORLD=(CONFIG.regionWidth||5600)*0.5-80;p.x=Math.max(-RAFORI_HALF_WORLD,Math.min(RAFORI_HALF_WORLD,p.x));p.z=Math.max(-RAFORI_HALF_WORLD,Math.min(RAFORI_HALF_WORLD,p.z));if(window.RAFORI_ECOLOGY)window.RAFORI_ECOLOGY.updateResidents(this,dt,p,this.world);
     if(pl.mounted&&this.mountedHorse&&pl.mesh){
       const horse=this.mountedHorse,ground=heightAt(p.x,p.z);
       // Le héros reste dans la scène : le reparentage au cheval mélangeait coordonnées locales et monde.
@@ -5505,21 +5509,23 @@ class Game{
     const input=this.input;
     // Attaque native désactivée : le système unifié (touche E uniquement) gère le coup une seule fois.
 
-    for(let i=this.enemies.length-1;i>=0;i--){const e=this.enemies[i];if(e.hp<=0||e.mesh.position.distanceTo(p)>130){if(e.hp<=0)this.onEnemyKilled(e);this.scene.remove(e.mesh);e.dispose();this.enemies.splice(i,1);continue;}const hit=e.update(dt,p,this.world,this.camera);if(hit&&hit>0){const levelPressure=1+Math.max(0,(e.level||1)-this.rpg.level)*0.055;const nightBoost=this.isNight()?1.35:1;const dealt=Math.max(2,hit*levelPressure*nightBoost-this.rpg.st.def*0.22);pl.hp-=dealt;AudioEngine.hurt();ScreenShake.shake(0.5);ScreenFlash.red();this.particles.emit(p.clone().setY(p.y+1.5),0xff3030,8,{speed:4});}}
+    for(let i=this.enemies.length-1;i>=0;i--){const e=this.enemies[i];if(e.hp<=0||e.mesh.position.distanceTo(p)>130){if(e.hp<=0)this.onEnemyKilled(e);if(e._rafPooled&&window.RAFORI_ECOLOGY)window.RAFORI_ECOLOGY.release(this,e);else{this.scene.remove(e.mesh);e.dispose();}this.enemies.splice(i,1);continue;}if(window.RAFORI_ECOLOGY)window.RAFORI_ECOLOGY.prepareEnemy(e,p,this.world,dt);const hit=e.update(dt,p,this.world,this.camera);if(hit&&hit>0){const levelPressure=1+Math.max(0,(e.level||1)-this.rpg.level)*0.055;const nightBoost=this.isNight()?1.35:1;const dealt=Math.max(2,hit*levelPressure*nightBoost-this.rpg.st.def*0.22);pl.hp-=dealt;AudioEngine.hurt();ScreenShake.shake(0.5);ScreenFlash.red();this.particles.emit(p.clone().setY(p.y+1.5),0xff3030,8,{speed:4});}}
 
     // Défense active des Gardes de la cité
     if(this.cityGuards && this.cityGuards.length){
       for(const guard of this.cityGuards){
         guard.guardAtkCooldown = (guard.guardAtkCooldown||0) - dt;
         const gPos = guard.mesh.position;
+        if(Math.hypot(gPos.x-p.x,gPos.z-p.z)>70){guard._rafNavWaypoint=null;continue;}
         const target = this.enemies.find(e => e.hp > 0 && e.mesh.position.distanceTo(gPos) < 18);
         if(target){
           const tPos = target.mesh.position;
           const dist = gPos.distanceTo(tPos);
-          guard.mesh.rotation.y = Math.atan2(tPos.x - gPos.x, tPos.z - gPos.z);
-          if(dist > 2.2){
-            gPos.x += Math.sin(guard.mesh.rotation.y) * 3.6 * dt;
-            gPos.z += Math.cos(guard.mesh.rotation.y) * 3.6 * dt;
+          const nav=guard._rafNavWaypoint,tx=nav&&Math.hypot(nav.x-gPos.x,nav.z-gPos.z)>0.7?nav.x:tPos.x,tz=nav&&Math.hypot(nav.x-gPos.x,nav.z-gPos.z)>0.7?nav.z:tPos.z;
+           guard.mesh.rotation.y = Math.atan2(tx-gPos.x,tz-gPos.z);
+           if(dist > 2.2){
+             gPos.x += Math.sin(guard.mesh.rotation.y) * 3.6 * dt;
+             gPos.z += Math.cos(guard.mesh.rotation.y) * 3.6 * dt;
             gPos.y = heightAt(gPos.x, gPos.z);
           } else if(guard.guardAtkCooldown <= 0){
             guard.guardAtkCooldown = 0.75;
@@ -5544,12 +5550,13 @@ class Game{
       }
     }
     for(let i=this.wildlife.length-1;i>=0;i--){const a=this.wildlife[i];if(a.hp<=0){this.onAnimalKilled(a);this.scene.remove(a.group);a.dispose();this.wildlife.splice(i,1);continue;}}
-    if(!this.dungeonRun&&!this.caveRun&&!this.guardianArena&&!this.ancestralFight&&this.enemies.length<8&&Math.random()<dt*0.7){
+    if(false&&!this.dungeonRun&&!this.caveRun&&!this.guardianArena&&!this.ancestralFight&&this.enemies.length<8&&Math.random()<dt*0.7){
       const a=Math.random()*6.283,r=55+Math.random()*35,x=p.x+Math.cos(a)*r,z=p.z+Math.sin(a)*r;
       // ✅ BUG FIX #3 : villagesNear avec range > 0
       if(isFarFromVillages(x,z,10)&&heightAt(x,z)>CONFIG.waterLevel+0.6){const zone=zoneAt(x,z);let pool=["gobelin","kobold","slime_green"];if(zone==="forest")pool.push("spider");const base=ENEMY_TYPES[pool[Math.floor(Math.random()*pool.length)]];if(base.minLv&&this.rpg.level<base.minLv)return;const e=new Enemy(x,z,base);this.enemies.push(e);this.scene.add(e.mesh);}
     }
-    const st=this.rpg.st;pl.hp=Math.min(st.maxHp,pl.hp+dt*CONFIG.hpRegen);this.rpg.mp=Math.min(st.maxMp,this.rpg.mp+dt*CONFIG.manaRegen);safe(()=>this.updateUndeadSummons(dt));
+    if(window.RAFORI_ECOLOGY)window.RAFORI_ECOLOGY.updatePopulation(dt,this,p);
+     const st=this.rpg.st;pl.hp=Math.min(st.maxHp,pl.hp+dt*CONFIG.hpRegen);this.rpg.mp=Math.min(st.maxMp,this.rpg.mp+dt*CONFIG.manaRegen);safe(()=>this.updateUndeadSummons(dt));
     if(pl.hp<=0){if(this.summons&&this.summons.length)this.clearUndeadSummons();AudioEngine.death();pl.hp=st.maxHp;pl.vel.set(0,0,0);if(this.dungeonRun)this.finishDungeon(false);else if(this.caveRun)this.exitCave();else if(this.guardianArena)this.abortGuardian();else if(this.ancestralFight)this.abortAncestral();else{p.set(0,heightAt(0,0),0);this.rpg.toast("Réveil au camp.");}}
     safe(()=>this.rpg.update(dt));safe(()=>this.dayNight(dt));
     if(!this.interior&&!this.dungeonRun&&!this.caveRun&&!this.guardianArena&&!this.ancestralFight){this.world.update(p.x,p.z);this.updateWildlife(dt);for(const h of this.horses)h.update(dt,this.player,this.world,this.camera);}
@@ -10825,7 +10832,7 @@ window.addEventListener("load",()=>{
     ensureLOD(g);
     patchCombat(g);
     upgradeHumanMeshes(g);
-    spawnCommonRoamers(g);
+    // La réserve fixe gère désormais les monstres ambiants.
     console.info("[RAFORI] LOD + combat + modeles humains + monstres communs");
     return true;
   }
@@ -12484,7 +12491,7 @@ window.addEventListener("load",()=>{
     if(!g) return false;
     spawnGatherables(g);
     patchLoot(g);
-    spawnRoamers(g);
+    // Les apparitions sont pilotées par le cycle de population.
     console.info("[RAFORI FANTASY] Objets & monstres ajoutes");
     return true;
   }
@@ -17383,6 +17390,28 @@ body.touch-device #rafMobileRunBtn{display:block}
 })();
 </script>
 
+<script>
+/* RAFORI V32.8.12 — réserve fixe, popcycle et IA à deux niveaux */
+(function(){
+"use strict";
+const POP={forest:{day:{monsters:["gobelin","slime_green","kobold"],merchants:0,guards:0},night:{monsters:["spider","kobold","gobelin"],merchants:0,guards:0}},taiga:{day:{monsters:["kobold","gobelin"],merchants:0,guards:0},night:{monsters:["spider","kobold"],merchants:0,guards:0}},alpine:{day:{monsters:["kobold","spider"],merchants:0,guards:0},night:{monsters:["spider","kobold"],merchants:0,guards:0}},plains:{day:{monsters:["gobelin","slime_green"],merchants:0,guards:0},night:{monsters:["kobold","gobelin"],merchants:0,guards:0}},meadow:{day:{monsters:["slime_green","gobelin"],merchants:0,guards:0},night:{monsters:["gobelin","kobold"],merchants:0,guards:0}},rocky:{day:{monsters:["kobold","gobelin"],merchants:0,guards:0},night:{monsters:["spider","kobold"],merchants:0,guards:0}},marsh:{day:{monsters:["slime_green","spider"],merchants:0,guards:0},night:{monsters:["spider","slime_green"],merchants:0,guards:0}},desert:{day:{monsters:["gobelin","kobold"],merchants:0,guards:0},night:{monsters:["kobold","spider"],merchants:0,guards:0}},volcanic:{day:{monsters:["gobelin","kobold"],merchants:0,guards:0},night:{monsters:["spider","kobold"],merchants:0,guards:0}},crystal:{day:{monsters:["slime_green","spider"],merchants:0,guards:0},night:{monsters:["spider","slime_green"],merchants:0,guards:0}},village:{day:{monsters:[],merchants:1,guards:0},night:{monsters:[],merchants:0,guards:1}},tavern:{day:{monsters:[],merchants:2,guards:1},night:{monsters:[],merchants:1,guards:2}},dungeon:{day:{monsters:["spider","kobold","slime_green","gobelin"],merchants:0,guards:0},night:{monsters:["spider","kobold","slime_green","gobelin"],merchants:0,guards:0}}};
+function modelKey(d){return d.model||(d.slime?"slime":(d.special==="spider"?"spider":(d.special==="bat"?"bat":(d.special==="dragon"?"dragon":(d.flying?"bat":"goblin")))));}
+function createState(g){const st={pools:new Map(),warmQueue:[],residents:[],spawnTimer:2,ready:false};[["gobelin",4],["slime_green",3],["spider",2],["kobold",2]].forEach(p=>{const d=ENEMY_TYPES[p[0]];if(d)for(let i=0;i<p[1];i++)st.warmQueue.push({kind:"enemy",data:d,key:modelKey(d)});});for(let i=0;i<2;i++)st.warmQueue.push({kind:"resident",role:"marchand",index:i});for(let i=0;i<2;i++)st.warmQueue.push({kind:"resident",role:"guard",index:i});g._rafPopulationState=st;warmNext(g,st);return st;}
+function warmNext(g,st){if(st.warming)return;st.warming=true;const next=()=>{st.warming=false;if(st.warmQueue.length){const it=st.warmQueue.shift();try{if(it.kind==="enemy"){const e=new Enemy(0,0,it.data,{});e._rafPooled=true;e._rafInUse=false;e._rafPoolKey=it.key;e.mesh.visible=false;e.mesh.position.set(0,-500,0);if(e.hpBar)e.hpBar.style.display="none";g.scene.add(e.mesh);if(!st.pools.has(it.key))st.pools.set(it.key,[]);st.pools.get(it.key).push(e);}else{const guard=it.role==="guard",h=buildHumanoid({skin:guard?0xc3a47d:0xd2a17c,shirt:guard?0x60758a:0x6b8b54,pants:guard?0x394958:0x4b392b,boot:0x211c19,hair:guard?0x29201a:0x5a3520,belt:guard?0xc9a64a:0x8a6333,eye:0x181818,people:"humain"});if(guard){const sword=new THREE.Mesh(new THREE.BoxGeometry(0.09,1.1,0.11),new THREE.MeshStandardMaterial({color:0xc7cdd4,metalness:0.72,roughness:0.4}));sword.position.set(0.55,1.02,0.12);h.group.add(sword);}h.group.visible=false;g.scene.add(h.group);st.residents.push({name:guard?"Garde itinérant":"Marchand itinérant",mesh:h.group,x:0,z:0,type:guard?"guard":"marchand",dialog:guard?"Je veille sur les routes et les voyageurs.":"J'ai quelques marchandises pour les voyageurs.",_rafPooled:true,_rafPoolActive:false,_rafPoolKind:it.role,_rafPoolIndex:it.index});}}catch(e){console.warn("[RAFORI pool]",e);}requestAnimationFrame(next);}else{st.ready=true;console.info("[RAFORI] Réserve fixe prête : "+Array.from(st.pools.values()).reduce((n,a)=>n+a.length,0)+" monstres et "+st.residents.length+" PNJ.");}};requestAnimationFrame(next);}
+function ensure(g){return g._rafPopulationState||createState(g);}
+function activateEnemy(g,st,x,z,id){const d=ENEMY_TYPES[id]||ENEMY_TYPES.gobelin;if(!d)return null;const a=st.pools.get(modelKey(d));if(!a)return null;const e=a.find(q=>!q._rafInUse);if(!e)return null;const lv=Math.max(1,d.minLv||1),adj=(!d.boss&&!d.legendary&&g.rpg)?Math.max(0,Math.floor(g.rpg.level*0.8)-lv):0,night=g.isNight&&g.isNight()?1.55:1;e.type=d;e.name=d.n||id;e.slime=!!d.slime;e.flying=!!d.flying;e.legendary=!!d.legendary;e.ancestral=!!d.ancestral;e.guardian=!!d.guardian;e.guardianAttack=!!d.guardian_attack;e.dungeon=!!g.dungeonRun||!!g.caveRun;e.element=d.element||"none";e.effect=d.effect||"none";e.special=d.special||"humanoid";e.sleeping=e.legendary&&!e.ancestral;e.tier=d.tier||"common";e.baseScale=d.sc||1;e.mesh.scale.setScalar(e.baseScale);e.mesh.position.set(x,e.flying?heightAt(x,z)+2.8:heightAt(x,z)+0.02,z);e.mesh.rotation.set(0,Math.random()*6.28,0);e.mesh.visible=true;e.level=lv+adj;e.hpMax=Math.round((d.hp||24)*(1+adj*0.22)*night);e.hp=e.hpMax;e.dmg=Math.round((d.dmg||d.atk||6)*(1+adj*0.14)*night);e.boss=!!d.boss;e.nightBoost=night;e._nightMode=night>1;e.specialAttackCd=3+Math.random()*2;e.specialWindup=0;e.phase=Math.random()*6.28;e.heading=e.facing=Math.random()*6.28;e.timer=0;e.cd=0;e.t=0;e.windup=0;e.attackAnim=0;e.attackAnimMax=0;e.flashT=0;e.followT=0;e.attackCooldownBase=1.05;e._rafStatus=null;e._specialHit=0;e._rafNavWaypoint=null;e._rafNavTimer=0;e._rafRanged=!!(d.ranged||d.role==="archer"||/archer|mage|shaman/i.test(e.name));if(e.telegraph)e.telegraph.visible=false;if(e.aoeTelegraph)e.aoeTelegraph.visible=false;e._rafInUse=true;g.enemies.push(e);if(e.hpBar){e.hpBar.innerHTML="<b>"+e.name+" <span style=\"opacity:.6;font-size:9px\">Niv "+e.level+"</span></b><div class=\"track\"><i></i></div>";e.hpBarEl=e.hpBar.querySelector("i");e.hpBar.style.display="none";if(e.hpBarEl)e.hpBarEl.style.width="100%";}return e;}
+function release(e){e._rafInUse=false;e._rafNavWaypoint=null;e._rafNavTimer=0;e._rafStatus=null;e._specialHit=0;if(e.mesh){e.mesh.visible=false;e.mesh.position.set(0,-500,0);}if(e.hpBar)e.hpBar.style.display="none";}
+function canWalk(x,z,w){if(heightAt(x,z)<=CONFIG.waterLevel+0.6)return false;if(!w||!w.collide)return true;const q=new THREE.Vector3(x,heightAt(x,z),z);w.collide(q,0.5);return Math.hypot(q.x-x,q.z-z)<0.72;}
+function findPath(s,t,w){const step=3.4,gx=Math.round((t.x-s.x)/step),gz=Math.round((t.z-s.z)/step);if(Math.abs(gx)+Math.abs(gz)<2)return null;const key=(x,z)=>x+","+z,heur=(x,z)=>Math.hypot(gx-x,gz-z),open=[{x:0,z:0,g:0,f:heur(0,0),parent:null}],best=new Map([[key(0,0),0]]),closed=new Set();let goal=null,loops=0;const dirs=[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];while(open.length&&loops++<90){open.sort((a,b)=>a.f-b.f);const c=open.shift(),ck=key(c.x,c.z);if(closed.has(ck))continue;closed.add(ck);if(Math.hypot(c.x-gx,c.z-gz)<=1){goal=c;break;}for(const d of dirs){const nx=c.x+d[0],nz=c.z+d[1],nk=key(nx,nz);if(Math.abs(nx)>13||Math.abs(nz)>13||closed.has(nk))continue;const x=s.x+nx*step,z=s.z+nz*step;if(!(nx===gx&&nz===gz)&&!canWalk(x,z,w))continue;const cost=c.g+((d[0]&&d[1])?1.414:1),old=best.get(nk);if(old!==undefined&&old<=cost)continue;best.set(nk,cost);open.push({x:nx,z:nz,g:cost,f:cost+heur(nx,nz),parent:c});}}if(!goal)return null;const path=[];for(let n=goal;n;n=n.parent)path.push({x:s.x+n.x*step,z:s.z+n.z*step});path.reverse();return path.length>1?path[1]:null;}
+function prepareEnemy(e,p,w,dt){if(!e||!e._rafPooled||!e._rafInUse)return;const q=e.mesh.position,d=Math.hypot(p.x-q.x,p.z-q.z);if(d>34){e._rafNavWaypoint=null;e._rafNavTimer=0;return;}e._rafNavTimer=(e._rafNavTimer||0)-dt;if(e._rafNavTimer<=0){e._rafNavWaypoint=findPath(q,p,w);e._rafNavTimer=0.85+Math.random()*0.2;}}
+function context(g,p){if(g.dungeonRun||g.caveRun||g.guardianArena||g.ancestralFight)return{zone:"dungeon",village:null};const a=villagesNear(p.x,p.z,90).sort((x,y)=>Math.hypot(x.x-p.x,x.z-p.z)-Math.hypot(y.x-p.x,y.z-p.z)),v=a[0]||null,d=v?Math.hypot(v.x-p.x,v.z-p.z):1e9;if(v&&d<70)return{zone:(v.city||v.castle||v.guild)?"tavern":"village",village:v};return{zone:zoneAt(p.x,p.z),village:null};}
+function nearCapital(p){return Object.values(CAPITALS).some(c=>Math.hypot(c.x-p.x,c.z-p.z)<90);}
+function setActive(g,n,on,home){if(n._rafPoolActive===on)return;n._rafPoolActive=on;if(on){const p=home||g.player.position;n.x=p.x;n.z=p.z;n._rafHome={x:p.x,z:p.z};n.mesh.position.set(p.x,heightAt(p.x,p.z),p.z);n.mesh.rotation.y=Math.random()*6.28;n.mesh.visible=true;if(!g.npcs.includes(n))g.npcs.push(n);if(n.type==="guard"){n.guardOrigin={x:p.x,z:p.z};n.guardAtkCooldown=0;if(!g.cityGuards)g.cityGuards=[];if(!g.cityGuards.includes(n))g.cityGuards.push(n);}}else{n.mesh.visible=false;n.mesh.position.set(0,-500,0);g.npcs=g.npcs.filter(x=>x!==n);if(g.cityGuards)g.cityGuards=g.cityGuards.filter(x=>x!==n);}}
+function updateResidents(g,dt,p,w){for(const n of g.npcs||[]){if(!n||!n.mesh||n._rafPoolActive===false)continue;const v=n.mesh.position,d=Math.hypot(v.x-p.x,v.z-p.z);n._rafAILevel=d<60?"complete":"rail";n.mesh.visible=d<125;if(n.type==="guard"&&d<60){const target=(g.enemies||[]).filter(e=>e&&e.hp>0&&e.mesh).sort((a,b)=>v.distanceTo(a.mesh.position)-v.distanceTo(b.mesh.position))[0]||null;n._rafNavTimer=(n._rafNavTimer||0)-dt;if(target&&n._rafNavTimer<=0){n._rafNavWaypoint=findPath(v,target.mesh.position,w);n._rafNavTimer=0.8;}else if(!target)n._rafNavWaypoint=null;}else if(d>=60){n._rafNavWaypoint=null;if(!n._rafRail){const h=n.guardOrigin||n._rafHome||{x:n.x||v.x,z:n.z||v.z};n._rafRail={x:h.x,z:h.z,phase:Math.random()*6.28};}const q=n._rafRail;q.phase+=dt*0.24;const x=q.x+Math.sin(q.phase)*3.1,z=q.z+Math.sin(q.phase*0.5)*1.35,dx=x-v.x,dz=z-v.z,dist=Math.hypot(dx,dz),m=Math.min(dist,0.72*dt);if(dist>0.05){v.x+=dx/dist*m;v.z+=dz/dist*m;n.mesh.rotation.y=Math.atan2(dx,dz);v.y=heightAt(v.x,v.z);}}}}
+function updatePopulation(dt,g,p){const st=ensure(g);if(!st.ready)return;st.spawnTimer-=dt;const period=g.isNight&&g.isNight()?"night":"day",ctx=context(g,p),cfg=(POP[ctx.zone]&&POP[ctx.zone][period])||POP.plains[period];let merchants=cfg.merchants||0,guards=cfg.guards||0,home=ctx.village;if((ctx.zone==="village"||ctx.zone==="tavern")&&nearCapital(p)){merchants=0;guards=0;}if(!home){merchants=0;guards=0;}let m=0,k=0;for(const n of st.residents){const on=n._rafPoolKind==="marchand"?m++<merchants:k++<guards;setActive(g,n,on,home?{x:home.x+(n._rafPoolKind==="guard"?-7+2*n._rafPoolIndex:4+3*n._rafPoolIndex),z:home.z+(n._rafPoolKind==="guard"?3+3*n._rafPoolIndex:-3+4*n._rafPoolIndex)}:p);}if(g.interior||st.spawnTimer>0)return;const max=ctx.zone==="dungeon"?7:((ctx.zone==="tavern"||ctx.zone==="village")?0:6);if(g.enemies.length>=max||!cfg.monsters||!cfg.monsters.length)return;st.spawnTimer=ctx.zone==="dungeon"?3.5+Math.random()*1.7:4.8+Math.random()*2.5;for(let i=0;i<5;i++){const a=Math.random()*6.28,r=ctx.zone==="dungeon"?12+Math.random()*18:32+Math.random()*20,x=p.x+Math.cos(a)*r,z=p.z+Math.sin(a)*r;if(heightAt(x,z)<=CONFIG.waterLevel+0.65)continue;if(ctx.zone!=="dungeon"&&!isFarFromVillages(x,z,10))continue;const options=cfg.monsters.filter(id=>ENEMY_TYPES[id]&&st.pools.has(modelKey(ENEMY_TYPES[id])));if(!options.length)return;const id=options[Math.floor(Math.random()*options.length)],d=ENEMY_TYPES[id];if(d.minLv&&g.rpg&&g.rpg.level<d.minLv)continue;if(activateEnemy(g,st,x,z,id))return;}}
+window.RAFORI_POP_CYCLE=POP;window.RAFORI_ECOLOGY={updateResidents,updatePopulation,prepareEnemy,release:(g,e)=>release(e),findPath,getState:g=>g&&g._rafPopulationState||null};let tries=0;const timer=setInterval(()=>{const g=window.__game;if(g&&g.scene&&g.enemies){ensure(g);clearInterval(timer);}if(++tries>80)clearInterval(timer);},350);
+})();
+</script>
 </body>
 </html><script>
 /* ============================================================
