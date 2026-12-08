@@ -5788,9 +5788,9 @@ window.addEventListener("load",()=>{
   #rafObjectivePanel[hidden]{display:none} #rafObjectivePanel h3{margin:0 0 8px;color:#f2d38c;font:700 18px Georgia,serif} #rafObjectivePanel .obj{padding:9px;margin:7px 0;border-radius:8px;background:#ffffff0a;border:1px solid #ffffff1a} #rafObjectivePanel .done{border-color:#62b58b;color:#b4e5c5} #rafObjectivePanel button{float:right;background:#35464d;color:#fff;border:1px solid #9b885e;border-radius:6px;padding:4px 8px}
   #rafChestHint{position:fixed;left:50%;bottom:18%;transform:translateX(-50%);z-index:7500;padding:9px 14px;border-radius:10px;background:#111d;color:#ffe7a6;border:1px solid #d4af58;font:700 13px system-ui;pointer-events:none;display:none}
   `;document.head.appendChild(style);
-  const btn=document.createElement('button');btn.id='rafObjectiveBtn';btn.style.display=(document.body.classList.contains("intro-active")||!document.getElementById("studioIntro")?.hidden)?"none":"";btn.title='Objectifs de la légende';btn.textContent='🎯';btn.setAttribute('aria-label','Objectifs de la légende');
+  const btn=document.createElement('button');btn.id='rafObjectiveBtn';btn.style.display=(document.body.classList.contains("intro-active")||!document.getElementById("studioIntro")?.hidden)?"none":"";btn.title='Objectifs de l’exploration';btn.textContent='🎯';btn.setAttribute('aria-label','Objectifs de l’exploration');
   const panel=document.createElement('div');panel.id='rafObjectivePanel';panel.hidden=true;
-  panel.innerHTML='<button id="rafObjClose">Fermer</button><h3>🎯 Objectif principal</h3><p>Explorer le monde sauvage et progresser pendant que l'histoire des quatre peuples est reconstruite.</p><div id="rafObjectiveList"></div><p style="color:#c5c9c7;font-size:11px">Les objectifs se mettent à jour pendant l’aventure.</p>';
+  panel.innerHTML='<button id="rafObjClose">Fermer</button><h3>🎯 Objectif principal</h3><p>Explorer le monde sauvage et progresser pendant que la nouvelle histoire des quatre peuples se prépare.</p><div id="rafObjectiveList"></div><p style="color:#c5c9c7;font-size:11px">Les objectifs se mettent à jour pendant l’aventure.</p>';
   const hint=document.createElement('div');hint.id='rafChestHint';hint.textContent='Appuie sur F pour ouvrir le coffre';
   document.body.append(btn,panel,hint);
   const creationScreenIds=['studioIntro','create','avatarConfirm','raceChoice','skillsBase','rafPrologue'];
@@ -6376,7 +6376,7 @@ window.addEventListener("load",()=>{
     const lines=[
       {n:"Aventurière Lira",t:"Les herbes de tour ne poussent qu'ici. Rapporte-en trois à la réceptionniste pour une prime."},
       {n:"Vétéran Borin",t:"Chaque étage change d'ambiance. Plus haut, les pièges sont plus denses — observe le sol."},
-      {n:"Érudit Nox",t:"La Tour de Babel ouvre parfois un mini-monde. Ce n'est plus un simple hall de combat…"}
+      {n:"Érudit Nox",t:"Les anciennes légendes ont été retirées. Une nouvelle histoire sera écrite."}
     ];
     for(let i=0;i<lines.length;i++){
       try{
@@ -6402,7 +6402,7 @@ window.addEventListener("load",()=>{
             {t: this.rpg.guildMember?"📋 Infos donjons proches":"✍️ S'inscrire à la Guilde", f:()=>{
               if(!this.rpg.guildMember){this.rpg.guildMember=true;this.rpg.toast("🏅 Tu es désormais membre de la Guilde !");this.rpg.notify?.("Inscription à la Guilde","rare");}
               else {
-                this.openDialog("Archives de la Guilde",`<p>Donjons signalés dans la région : grottes cristallines, tours de Babel, labyrinthes nains.</p><p>Les villages n'abritent pas de donjons — seulement des contrats locaux.</p><p>Ta quête principale : réunir les <b>quatre Sceaux</b>, puis affronter le Dragon Ancestral.</p>`,[]);
+                this.openDialog("Archives de la Guilde",`<p>Donjons signalés dans la région : grottes cristallines, tours de Babel, labyrinthes nains.</p><p>Les villages n'abritent pas de donjons — seulement des contrats locaux.</p><p>Ta priorité : explorer les territoires et progresser dans un monde sauvage.</p>`,[]);
               }
               return true;
             }},
@@ -7371,7 +7371,7 @@ window.addEventListener("load",()=>{
         {t:"Rumeurs", f:()=>{
           const rumors=[
             "On dit qu'un Roi Slime a pris goût aux collines de l'est.",
-            "La Tour de Babel chante la nuit — certains entendent des pas au-dessus du dernier étage.",
+            "Les montagnes résonnent parfois sous le vent nocturne.",
             "Lyra de la Guilde connaît le vrai nom du Dragon. Elle ne le dira pas pour de l'or."
           ];
           g.openDialog("Rumeur",`<p>« ${rumors[Math.floor(Math.random()*rumors.length)]} »</p>`,[]);
@@ -18328,67 +18328,10 @@ let tries=0;const timer=setInterval(()=>{const g=window.__game;if(g&&install(g))
 
   const APOTA = {
     countries: {
-      aurelheim: {
-        id: "aurelheim",
-        name: "Aurelheim",
-        race: "Humains",
-        capital: "Cité d’Aurel",
-        color: "#7fd0ff",
-        mainQuests: [
-          { id: "aur_01", title: "Les portes de la cité",  target: {x: 120, z: -40}, desc: "Rejoins les portes d’Aurelheim." },
-          { id: "aur_02", title: "Le Sceau d’Aurel",       target: {x: 180, z:  20}, desc: "Récupère le premier Sceau." },
-          { id: "aur_03", title: "Garde du trône",         target: {x: 200, z:  55}, desc: "Affronte le gardien de la capitale." }
-        ],
-        sideQuests: [
-          { id: "aur_s1", title: "Provisions du voyageur", giver: "elfe",   reward: {xp:40, gold:25} },
-          { id: "aur_s2", title: "Minerai perdu",           giver: "nain",   reward: {xp:55, gold:40} }
-        ]
-      },
-      sylvandor: {
-        id: "sylvandor",
-        name: "Sylvandor",
-        race: "Elfes",
-        capital: "Clairière d’Argent",
-        color: "#8de08a",
-        mainQuests: [
-          { id: "syl_01", title: "Sentier des anciens",   target: {x: -90, z: 160}, desc: "Trouve le sentier elfique." },
-          { id: "syl_02", title: "Larmes de l’arbre-mère", target: {x:-140, z: 210}, desc: "Récolte 3 larmes d’arbre." },
-          { id: "syl_03", title: "Sceau de Sylvandor",     target: {x:-170, z: 240}, desc: "Libère le second Sceau." }
-        ],
-        sideQuests: [
-          { id: "syl_s1", title: "Chant des lucioles", giver: "elfe", reward: {xp:45, gold:20} }
-        ]
-      },
-      "karak-dun": {
-        id: "karak-dun",
-        name: "Karak-Dun",
-        race: "Nains",
-        capital: "Forteresse de Fer",
-        color: "#ffd36b",
-        mainQuests: [
-          { id: "kar_01", title: "Porte de la montagne",  target: {x:  80, z: 280}, desc: "Pénètre dans les halls nains." },
-          { id: "kar_02", title: "Forge oubliée",         target: {x: 110, z: 320}, desc: "Allume la grande forge." },
-          { id: "kar_03", title: "Sceau de Karak-Dun",    target: {x: 130, z: 350}, desc: "Obtiens le troisième Sceau." }
-        ],
-        sideQuests: [
-          { id: "kar_s1", title: "Pioche brisée", giver: "nain", reward: {xp:50, item: "pickaxe"} }
-        ]
-      },
-      meuteval: {
-        id: "meuteval",
-        name: "Meuteval",
-        race: "Loups / Semi-humains",
-        capital: "Camp des Quatre Vents",
-        color: "#ff8a6b",
-        mainQuests: [
-          { id: "meu_01", title: "Appel de la meute",     target: {x:-200, z: -80}, desc: "Réponds à l’appel des anciens." },
-          { id: "meu_02", title: "Piste du prédateur",    target: {x:-240, z:-120}, desc: "Traque la bête légendaire." },
-          { id: "meu_03", title: "Sceau de Meuteval",     target: {x:-270, z:-150}, desc: "Scelle le quatrième pouvoir." }
-        ],
-        sideQuests: [
-          { id: "meu_s1", title: "Fourrure rare", giver: "elfe", reward: {xp:60, gold:35} }
-        ]
-      }
+      humain:{id:"humain",name:"Territoire humain",race:"Humains",capital:"Aucun établissement",color:"#c9a64a",emblem:"🛡️",mainQuests:[],sideQuests:[]},
+      elfe:{id:"elfe",name:"Territoire elfique",race:"Elfes",capital:"Aucun établissement",color:"#2f8a4a",emblem:"🌿",mainQuests:[],sideQuests:[]},
+      nain:{id:"nain",name:"Territoire nain",race:"Nains",capital:"Aucun établissement",color:"#8a8a9a",emblem:"⚒️",mainQuests:[],sideQuests:[]},
+      semi:{id:"semi",name:"Territoire semi-humain",race:"Semi-humains",capital:"Aucun établissement",color:"#8a4a2a",emblem:"🐾",mainQuests:[],sideQuests:[]}
     }
   };
 
