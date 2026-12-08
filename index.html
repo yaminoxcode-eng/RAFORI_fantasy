@@ -19145,6 +19145,23 @@ let tries=0;const timer=setInterval(()=>{const g=window.__game;if(g&&install(g))
     return rafBaseSpawn.call(this);
   };
 
+  /* Libère une place à la tombée de la nuit pour que les espèces enchantées apparaissent même si la faune diurne a atteint son plafond. */
+  const rafBaseUpdateWildlife=Game.prototype.updateWildlife;
+  Game.prototype.updateWildlife=function(dt){
+    if(this.isNight&&this.isNight()&&this.wildlife&&this.wildlife.length>=12){
+      const magicCount=this.wildlife.filter(a=>a&&a._rafMagicKind).length;
+      if(magicCount<3){
+        const idx=this.wildlife.findIndex(a=>a&&!a._rafMagicKind);
+        if(idx>=0){
+          const old=this.wildlife[idx];
+          this.scene.remove(old.group);old.dispose();this.wildlife.splice(idx,1);
+          this.wildlifeTimer=0;
+        }
+      }
+    }
+    return rafBaseUpdateWildlife.call(this,dt);
+  };
+
   /* Manifestations de nuit : lucioles flottantes, anneaux runiques et flore luminescente. */
   function rafBuildNightFX(g){
     if(g._rafNightFX)return g._rafNightFX;
