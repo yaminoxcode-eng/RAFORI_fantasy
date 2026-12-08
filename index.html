@@ -561,6 +561,130 @@ body:has(#afSplash:not(.is-gone)) #studioIntro{visibility:hidden!important;point
 </style>
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&display=swap" rel="stylesheet">
+<style id="rafFantasyPagesTheme">
+:root{--raf-parchment:#f2e6cc;--raf-paper:#e7d7b5;--raf-ink:#29363a;--raf-navy:#29465a;--raf-gold:#bd9147;--raf-gold-light:#e4c782;--raf-moss:#718c59}
+.pro-screen:not(#studioIntro){background:
+ radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.66),transparent 42%),
+ radial-gradient(ellipse at 8% 92%,rgba(93,133,83,.24),transparent 45%),
+ linear-gradient(180deg,#a8cbdc 0%,#d8e2d7 47%,#849b70 100%)!important;color:var(--raf-ink)!important}
+.pro-card{background:linear-gradient(150deg,#f6ecd9 0%,#e6d4b1 100%)!important;border:2px solid #8d7047!important;border-radius:14px!important;box-shadow:0 24px 65px rgba(26,39,36,.32),inset 0 0 0 1px rgba(255,255,255,.65)!important;color:var(--raf-ink)!important}
+.pro-header{background:linear-gradient(90deg,#29465a,#3f6573 62%,#557b76)!important;border-bottom:2px solid var(--raf-gold)!important}
+.pro-header .logo{color:#f7e6b8!important;text-shadow:0 2px 2px #182b32!important}
+.pro-header .step{color:#dce4d8!important}.pro-header .step b{color:#f1d38d!important}
+.pro-main{background:linear-gradient(180deg,rgba(255,251,239,.72),rgba(235,222,194,.72))!important;color:var(--raf-ink)!important}
+.pro-side{background:linear-gradient(180deg,#e6d6b7,#d8c49d)!important;border-left:1px solid #b39a6a!important;color:var(--raf-ink)!important}
+.pro-title{color:#334e58!important;text-shadow:0 1px #fff8!important}
+.pro-sub{color:#64746c!important}
+.pro-section h3,.pro-main h3,.pro-side h3{color:#80602e!important}
+.pro-input{background:#fffaf0!important;border:1px solid #b69a69!important;color:#29363a!important;box-shadow:inset 0 1px 2px #7a62301c}
+.pro-input::placeholder{color:#9a8b70!important}
+.pro-input:focus{border-color:#b58b42!important;box-shadow:0 0 0 3px #d5ae5b35!important}
+.pro-footer{background:linear-gradient(90deg,#e6d3af,#f5ead3)!important;border-top:1px solid #bda474!important;color:#5e675e!important}
+.pro-primary{background:linear-gradient(180deg,#d5ad61,#9b6e35)!important;border:1px solid #775329!important;color:#fff9eb!important;box-shadow:0 4px 12px #5e48232e!important}
+.pro-primary:disabled{opacity:.48!important;filter:grayscale(.35)}
+.pro-secondary{background:linear-gradient(180deg,#f8f0df,#ddcaa5)!important;border:1px solid #9a8052!important;color:#41545a!important}
+.pro-preview-3d{background:radial-gradient(ellipse at 50% 24%,#dcecf0,#a5c1b7 65%,#627b59)!important;border:1px solid #b69a69!important;box-shadow:inset 0 0 36px #fff8}
+.pro-preview-3d .rotate-hint{color:#425c59!important;text-shadow:0 1px #fff9}
+#create.pro-screen{background:
+ radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.62),transparent 43%),
+ radial-gradient(ellipse at 50% 100%,rgba(72,113,66,.25),transparent 52%),
+ linear-gradient(180deg,#a8cbdc,#d7e1d1 52%,#78936a)!important}
+#create .raf-charcreate{background:linear-gradient(150deg,#eee1c4,#d8c5a0)!important;border:2px solid #8d7047!important;border-radius:14px!important}
+#create .raf-cc-left{background:linear-gradient(180deg,#e9d9b8,#d7c29a)!important;border-right:1px solid #b59a67!important}
+#create .raf-cc-cat-title,#create .raf-cc-name label{color:#81683d!important}
+#create .raf-cc-nav-btn{color:#455b58!important;border-left-color:transparent!important}
+#create .raf-cc-nav-btn:hover{background:#ffffff65!important;color:#243b43!important}
+#create .raf-cc-nav-btn.on{background:linear-gradient(90deg,#d9c18d,#efe2c2)!important;border-left-color:#a67b3a!important;color:#354b4b!important;box-shadow:inset 0 0 0 1px #c3a66c55!important}
+#create .raf-cc-center{background:radial-gradient(ellipse at 50% 20%,#eaf4f2,#b7d0ca 54%,#829b72)!important}
+#create .raf-cc-right{background:linear-gradient(180deg,#f0e4ca,#dfcba5)!important;border-left:1px solid #b59a67!important}
+#create .raf-cc-panel-title{color:#566f67!important}
+#create .raf-cc-hint{color:#65736a!important}
+#create .pro-choice-row button,#create .class-choice{background:linear-gradient(180deg,#fff7e7,#e0d0ad)!important;color:#43534f!important;border-color:#aa8b58!important}
+#create .pro-choice-row button.selected,#create .class-choice.selected{background:linear-gradient(180deg,#dcc18a,#b58d51)!important;color:#352d21!important;border-color:#7b572d!important}
+#create .raf-cc-footer-hint{color:#6b725e!important}
+.creator-race-panel{background:linear-gradient(145deg,#f8efd9,#e6d5b2)!important;border:1px solid #b69a69!important;box-shadow:inset 0 0 24px #b38c3d12!important}
+.creator-race-heading b{color:#415a58!important}.creator-race-heading small{color:#76816d!important}
+.creator-race-selected{color:#496d50!important}
+#skillsBase .pro-main{background:linear-gradient(180deg,#f7efdf,#e9d8b7)!important}
+#skillsBase .pro-side{background:linear-gradient(180deg,#dfcfab,#d2bd92)!important}
+#skillsBase .class-choice{background:linear-gradient(180deg,#fff7e8,#dfcfac)!important;color:#344c50!important;border-color:#a88b5b!important}
+#skillsBase .class-choice small{color:#66736b!important}
+#skillsBase .class-choice.selected{background:linear-gradient(180deg,#e8d19a,#c4a56b)!important;color:#342d22!important}
+#skillsBase .skill-card{background:linear-gradient(145deg,#fff7e7,#e5d5b6)!important;border-color:#baa071!important;color:#394b48!important}
+#skillsBase .skill-card .sk-name{color:#354f50!important}
+#skillsBase .skill-card .sk-desc{color:#66736b!important}
+#skillsBase .skill-card .sk-cost{color:#8b672f!important}
+#avatarConfirm .pro-side{background:linear-gradient(180deg,#e8d9b9,#d9c69f)!important}
+#avatarSummary{color:#394e4c!important}
+#avatarConfirm .pro-side div[style*="rgba(246,223,154"]{background:#f6ecd8!important;border-color:#bfa36e!important;color:#78613c!important}
+#studioIntro.pro-screen{background:
+ radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.7),transparent 42%),
+ radial-gradient(ellipse at 20% 85%,rgba(71,116,71,.55),transparent 48%),
+ radial-gradient(ellipse at 80% 80%,rgba(67,111,83,.5),transparent 46%),
+ linear-gradient(180deg,#8db9d0 0%,#d9e4d5 48%,#7d9b67 100%)!important}
+.pro-screen#studioIntro .pro-card{background:linear-gradient(145deg,rgba(247,238,215,.96),rgba(222,205,165,.96))!important;border-color:#9d7a44!important;backdrop-filter:blur(6px);box-shadow:0 24px 70px #263a3b40!important}
+.pro-screen#studioIntro .pro-header{background:linear-gradient(90deg,#29465a,#456a70)!important}
+.pro-screen#studioIntro .pro-main{background:transparent!important}
+.pro-screen#studioIntro .pro-header .logo{color:#f4dfad!important}
+.pro-screen#studioIntro .pro-title{color:#354f54!important}
+.pro-screen#studioIntro .pro-sub{color:#64776b!important}
+.raf-launcher-title{color:#344f57!important;text-shadow:0 2px 0 #fff9,0 5px 20px #46634b35!important}
+.raf-launcher-subtitle,.raf-launcher-kicker{color:#6c6247!important;text-shadow:0 1px #fff8!important}
+.raf-launcher-button{background:linear-gradient(180deg,#f7edd5,#dbc59a)!important;border:1px solid #9e7b45!important;color:#405452!important;box-shadow:0 5px 16px #374c3a24!important}
+.raf-launcher-button.primary{background:linear-gradient(180deg,#d9b66e,#a6783b)!important;color:#fff8e8!important}
+.raf-launcher-footer{color:#6f735e!important}
+.raf-race-card{width:min(1180px,97vw)!important;max-height:94vh!important}
+.raf-race-body{grid-template-columns:minmax(0,1.65fr) minmax(250px,.75fr)!important}
+.raf-race-main{padding:26px!important}
+.raf-race-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:13px!important}
+.raf-race-grid .race-card{border:2px solid #b7a276!important;border-radius:13px!important;background:linear-gradient(180deg,#e9e5d7,#c9d2c3)!important;box-shadow:0 8px 18px #33453620!important;overflow:hidden;cursor:pointer}
+.raf-race-grid .race-card.available{border-color:#a78648!important}
+.raf-race-grid .race-card.selected{border:3px solid #9f7737!important;box-shadow:0 0 0 3px #e0c47d66,0 10px 22px #42573c35!important}
+.raf-race-grid .race-card.locked{cursor:not-allowed!important;filter:saturate(.72)}
+.raf-race-grid .race-card canvas{width:100%!important;aspect-ratio:1.08!important;max-height:190px!important;display:block;background:linear-gradient(#c7dfe5,#9eb79b)!important}
+.raf-race-grid .race-card .info{background:linear-gradient(180deg,#f5ecd8,#dfd0af)!important;border-top:1px solid #b9a073!important;padding:12px!important}
+.raf-race-grid .race-card .info b{color:#394e4c!important;font:700 15px Georgia,serif!important}
+.raf-race-grid .race-card .info small{color:#67736a!important;font:11px/1.45 system-ui!important}
+.raf-race-grid .race-card .badge{background:#537655!important;color:#fff9e9!important;letter-spacing:1px}
+.raf-race-grid .race-card.locked .badge{background:#707979!important;color:#fff!important}
+.race-lock-overlay{position:absolute;inset:0 0 78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(37,49,52,.40);color:white;text-align:center;text-shadow:0 2px 5px #14221e;backdrop-filter:blur(1.5px);pointer-events:none}
+.race-lock-overlay span{font-size:27px}.race-lock-overlay b{font:800 12px system-ui;letter-spacing:1px;text-transform:uppercase}.race-lock-overlay small{font:11px/1.35 system-ui;max-width:90%;color:#f5f1e6}
+.raf-race-side{background:linear-gradient(180deg,#e3d3b0,#d1bc92)!important;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:30px!important}
+.raf-crest{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#d2af66,#8c6234);border:3px solid #f1dca6;color:#fff2cb;font:48px Georgia,serif;box-shadow:0 6px 18px #3c4d3b32}
+.raf-section-kicker{font:800 10px system-ui;letter-spacing:2px;color:#8a6935;text-transform:uppercase}
+.raf-race-side h2{font:800 27px Georgia,serif;color:#385453;margin:0}
+.raf-race-side p{color:#65736a;font:13px/1.6 system-ui}
+.raf-race-traits{padding:0;margin:4px 0 10px;list-style:none;color:#4c6153;font:12px/2 system-ui}
+.raf-race-traits li span{color:#9a7236;padding-right:7px}
+.raf-locked-note{margin-top:auto;padding:12px;border-left:3px solid #a98448;background:#f3e8d2;color:#6d654f;font:11px/1.55 system-ui}
+.raf-race-footer{background:linear-gradient(90deg,#e8d5af,#f6ecd9)!important}
+.raf-race-footer .pro-secondary{min-height:42px}
+.raf-race-footer .pro-primary{min-height:44px}
+.race-inline-human{display:flex;align-items:center;gap:12px;margin:12px 0;padding:12px;border:1px solid #b69b69;border-radius:10px;background:#fff7e6}
+.race-inline-icon{font-size:26px;color:#a27a3b}
+.race-inline-human b{display:block;color:#3a5353}.race-inline-human small{color:#737967;font-size:11px}
+.race-inline-check{margin-left:auto;color:#4f8653;font-size:24px;font-weight:900}
+@media(max-width:900px){
+ .raf-race-card{width:98vw!important;height:96vh!important;max-height:96vh!important}
+ .raf-race-body{grid-template-columns:1fr!important;overflow:auto!important}
+ .raf-race-main{padding:15px!important;overflow:visible!important}
+ .raf-race-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ .raf-race-grid .race-card canvas{max-height:125px!important}
+ .raf-race-side{display:none!important}
+ .raf-race-footer{flex-wrap:wrap}
+ .raf-race-footer .btns{margin-left:auto}
+ #create .raf-cc-body{grid-template-columns:132px minmax(0,1fr)!important}
+ #create .raf-cc-right{grid-column:1/-1;max-height:28vh;overflow:auto}
+}
+@media(max-width:560px){
+ .pro-screen:not(#studioIntro){padding:8px!important}
+ #create .raf-charcreate{width:99vw!important;height:98vh!important;max-height:98vh!important}
+ #create .raf-cc-body{grid-template-columns:92px minmax(0,1fr)!important}
+ #create .raf-cc-left{padding:8px 5px!important}
+ #create .raf-cc-nav-btn{padding:8px 6px!important;font-size:11px!important}
+ .raf-race-footer .pro-secondary,.raf-race-footer .pro-primary{font-size:11px!important;padding:10px 12px!important}
+}
+</style>
 </head>
 <body class="intro-active">
 <canvas id="gameCanvas"></canvas>
@@ -792,17 +916,17 @@ body:has(#afSplash:not(.is-gone)) #studioIntro{visibility:hidden!important;point
         </div>
 
         <div class="raf-cc-panel" data-panel="race" id="panelRace">
-          <section class="creator-race-panel" aria-label="Choix du peuple">
-            <div class="creator-race-heading"><span>✦</span><div><b>CHOISIS TON PEUPLE</b><small>Traits et bonus racial</small></div></div>
-            <div class="creator-race-grid" id="raceGrid"></div>
-            <div class="creator-race-selected" id="raceSelectedLabel">Peuple sélectionné : Humain</div>
+          <section class="creator-race-panel creator-race-inline" aria-label="Peuple de départ">
+            <div class="creator-race-heading"><span>✦</span><div><b>PEUPLE DE DÉPART</b><small>Choix disponible à l'étape suivante</small></div></div>
+            <div class="race-inline-human"><span class="race-inline-icon">♙</span><div><b>Humain</b><small>Peuple disponible · polyvalent et adaptable</small></div><span class="race-inline-check">✓</span></div>
+            <p class="raf-cc-hint">Les autres peuples seront débloqués dans une prochaine mise à jour.</p>
           </section>
         </div>
       </aside>
     </div>
     <div class="pro-footer raf-cc-footer">
-      <div class="raf-cc-footer-hint">Personnalise ton héros, puis valide son apparence.</div>
-      <div class="btns"><button id="raceConfirmBtn" class="pro-primary">VALIDER</button></div>
+      <div class="raf-cc-footer-hint">Étape 1 · Personnalise ton héros avant de choisir son peuple.</div>
+      <div class="btns"><button id="createNextBtn" class="pro-primary">CHOISIR LE PEUPLE →</button></div>
     </div>
   </div>
 </div>
@@ -833,7 +957,39 @@ body:has(#afSplash:not(.is-gone)) #studioIntro{visibility:hidden!important;point
   </div>
 </div>
 
-<div id="raceChoice" hidden aria-hidden="true"></div>
+<div id="raceChoice" class="pro-screen raf-race-screen" hidden aria-hidden="true">
+  <div class="pro-card raf-race-card">
+    <div class="pro-header">
+      <div class="logo">RAFORI FANTASY</div>
+      <div class="step">Étape <b>2</b> / 3 · Choix de ton peuple</div>
+    </div>
+    <div class="pro-body raf-race-body">
+      <main class="pro-main raf-race-main">
+        <div class="raf-section-kicker">LES PEUPLES D'ASTRÉA</div>
+        <h2 class="pro-title">Choisis ton peuple</h2>
+        <p class="pro-sub">Chaque peuple possède son histoire et ses talents. Pour cette première édition, l'aventure commence avec les humains.</p>
+        <div id="raceGrid" class="creator-race-grid raf-race-grid"></div>
+        <div id="raceSelectedLabel" class="creator-race-selected">Peuple choisi : Humain</div>
+      </main>
+      <aside class="pro-side raf-race-side">
+        <div class="raf-crest">♜</div>
+        <div class="raf-section-kicker">PEUPLE DISPONIBLE</div>
+        <h2>Les Humains</h2>
+        <p>Des bâtisseurs, des voyageurs et des aventuriers. Leur adaptabilité leur permet de suivre de nombreuses voies.</p>
+        <ul class="raf-race-traits">
+          <li><span>✦</span> Peuple polyvalent</li>
+          <li><span>✦</span> +1 défense</li>
+          <li><span>✦</span> Départ dans les terres humaines</li>
+        </ul>
+        <div class="raf-locked-note">Les Elfes, Nains et Semi-humains restent visibles, mais seront disponibles dans une prochaine mise à jour.</div>
+      </aside>
+    </div>
+    <div class="pro-footer raf-race-footer">
+      <button id="raceBack" class="pro-secondary">← RETOUR À L'APPARENCE</button>
+      <div class="btns"><button id="raceConfirmBtn" class="pro-primary">CONTINUER VERS LA CLASSE →</button></div>
+    </div>
+  </div>
+</div>
 
 <div id="skillsBase" class="pro-screen" hidden>
   <div class="pro-card">
@@ -4019,13 +4175,30 @@ class Game{
     });
     bindBtn("rafPrologueNext", ()=>{const prologue=$("rafPrologue");if(prologue)prologue.hidden=true;document.body.classList.remove("intro-active");$("overlay").style.display="none";this.started=true;this.menuOpen=false;this.input.keys.clear();this.rpg.campaignIntroSeen=true;this.rpg.save(true);if(!this.clock.running){try{this.clock.start();}catch(e){}}AudioEngine.resume();setTimeout(()=>{try{AudioEngine.resume();}catch(_){}},180);requestPointerLockSafe(this.renderer.domElement);setTimeout(()=>requestPointerLockSafe(this.renderer.domElement),120);});
     bindBtn("createBtn", ()=>{temp.name=$("cName").value.trim()||"Aventurier";});
+    bindBtn("createNextBtn", ()=>{
+      temp.name=$("cName").value.trim()||"Aventurier";
+      temp.people="humain";
+      $("create").hidden=true;
+      $("raceChoice").hidden=false;
+      $("raceChoice").setAttribute("aria-hidden","false");
+      this.buildRaceChoice(temp);
+    });
     bindBtn("avatarBack", ()=>{if(this._avatarRenderer){this._avatarRenderer.stopped=true;try{this._avatarRenderer.renderer.dispose();}catch(e){}this._avatarRenderer=null;}$("avatarConfirm").hidden=true;$("create").hidden=false;this.buildCreateScreen(temp);});
-    bindBtn("avatarConfirmBtn", ()=>{if(this._avatarRenderer){this._avatarRenderer.stopped=true;try{this._avatarRenderer.renderer.dispose();}catch(e){}this._avatarRenderer=null;}$("avatarConfirm").hidden=true;this.showLoading("Choix de la race","Préparation...",()=>{$("raceChoice").hidden=false;this.buildRaceChoice(temp);});});
-    bindBtn("raceBack", ()=> {$("raceChoice").hidden=true;$("create").hidden=false;this.buildCreateScreen(temp);});
-    bindBtn("raceConfirmBtn", ()=>{temp.name=$("cName").value.trim()||"Aventurier";if(!temp.people){const lab=$("raceSelectedLabel");if(lab)lab.textContent="Choisis d'abord un peuple.";return;}if(this._createPreview&&this._createPreview.dispose)this._createPreview.dispose();$("create").hidden=true;this.showLoading("Préparation de ton héros","Chargement de la classe innée...",()=>{$("skillsBase").hidden=false;this.buildBaseSkillsScreen(temp);});});
-    bindBtn("skillsBack", ()=> {$("skillsBase").hidden=true;$("create").hidden=false;this.buildCreateScreen(temp);});
+    bindBtn("avatarConfirmBtn", ()=>{if(this._avatarRenderer){this._avatarRenderer.stopped=true;try{this._avatarRenderer.renderer.dispose();}catch(e){}this._avatarRenderer=null;}$("avatarConfirm").hidden=true;temp.people="humain";$("raceChoice").hidden=false;$("raceChoice").setAttribute("aria-hidden","false");this.buildRaceChoice(temp);});
+    bindBtn("raceBack", ()=> {$("raceChoice").hidden=true;$("raceChoice").setAttribute("aria-hidden","true");$("create").hidden=false;this.buildCreateScreen(temp);});
+    bindBtn("raceConfirmBtn", ()=>{
+      temp.name=$("cName").value.trim()||"Aventurier";
+      temp.people="humain";
+      if(this._createPreview&&this._createPreview.dispose)this._createPreview.dispose();
+      $("raceChoice").hidden=true;$("raceChoice").setAttribute("aria-hidden","true");
+      this.showLoading("Préparation de ton héros","Chargement de la classe innée...",()=>{
+        $("skillsBase").hidden=false;
+        this.buildBaseSkillsScreen(temp);
+      });
+    });
+    bindBtn("skillsBack", ()=> {$("skillsBase").hidden=true;$("raceChoice").hidden=false;$("raceChoice").setAttribute("aria-hidden","false");temp.people="humain";this.buildRaceChoice(temp);});
     bindBtn("skillsConfirmBtn", ()=>{
-      PLAYER_PROFILE.name=temp.name;PLAYER_PROFILE.gender=temp.gender||"masculin";PLAYER_PROFILE.hairStyle=temp.hairStyle||((temp.gender==="feminin")?"long":"hero");PLAYER_PROFILE.earType=temp.earType||"normal";PLAYER_PROFILE.noseType=temp.noseType||"moyen";PLAYER_PROFILE.mouthType=temp.mouthType||"normale";PLAYER_PROFILE.jawType=temp.jawType||"douce";PLAYER_PROFILE.beard=temp.gender==="feminin"?"none":(temp.beard||"none");PLAYER_PROFILE.skin=temp.skin;PLAYER_PROFILE.eye=temp.eye;PLAYER_PROFILE.hair=temp.hair;PLAYER_PROFILE.shirt=temp.shirt;PLAYER_PROFILE.pants=temp.pants;PLAYER_PROFILE.boot=temp.boot;PLAYER_PROFILE.physique=temp.physique;PLAYER_PROFILE.faceShape=temp.faceShape;PLAYER_PROFILE.bodyHeight=temp.bodyHeight;PLAYER_PROFILE.bodyWidth=temp.bodyWidth;PLAYER_PROFILE.armLength=temp.armLength;PLAYER_PROFILE.legLength=temp.legLength;PLAYER_PROFILE.people=temp.people;PLAYER_PROFILE.outfitStyle=temp.outfitStyle||"aventurier";PLAYER_PROFILE.classId=temp.classId;
+      PLAYER_PROFILE.name=temp.name;PLAYER_PROFILE.gender=temp.gender||"masculin";PLAYER_PROFILE.hairStyle=temp.hairStyle||((temp.gender==="feminin")?"long":"hero");PLAYER_PROFILE.earType=temp.earType||"normal";PLAYER_PROFILE.noseType=temp.noseType||"moyen";PLAYER_PROFILE.mouthType=temp.mouthType||"normale";PLAYER_PROFILE.jawType=temp.jawType||"douce";PLAYER_PROFILE.beard=temp.gender==="feminin"?"none":(temp.beard||"none");PLAYER_PROFILE.skin=temp.skin;PLAYER_PROFILE.eye=temp.eye;PLAYER_PROFILE.hair=temp.hair;PLAYER_PROFILE.shirt=temp.shirt;PLAYER_PROFILE.pants=temp.pants;PLAYER_PROFILE.boot=temp.boot;PLAYER_PROFILE.physique=temp.physique;PLAYER_PROFILE.faceShape=temp.faceShape;PLAYER_PROFILE.bodyHeight=temp.bodyHeight;PLAYER_PROFILE.bodyWidth=temp.bodyWidth;PLAYER_PROFILE.armLength=temp.armLength;PLAYER_PROFILE.legLength=temp.legLength;PLAYER_PROFILE.people="humain";PLAYER_PROFILE.outfitStyle=temp.outfitStyle||"aventurier";PLAYER_PROFILE.classId=temp.classId;
       this.rpg.classes=[temp.classId];this.rpg.baseSkill=temp.baseSkill;this.rpg.learnClassSpells(temp.classId);
       if(temp.baseSkill){const spKey={base_spark:"spark",base_fireball:"fireball",base_frost:"frost",base_lightning:"lightning",base_heal:"heal"}[temp.baseSkill];if(spKey&&!this.rpg.known.includes(spKey)){this.rpg.known.push(spKey);this.rpg.slots[0]=spKey;}if(temp.baseSkill==="base_analysis"){this.rpg.baseSkill="analysis";}}
       this.scene.remove(this.player.mesh);this.player=new Player(this.scene);this.rpg.refresh();
@@ -4173,26 +4346,69 @@ class Game{
   }
 
   buildRaceChoice(temp){
-    const grid=$("raceGrid");grid.innerHTML="";
+    temp.people="humain";
+    const grid=$("raceGrid");
+    if(!grid)return;
+    grid.innerHTML="";
     Object.entries(PEOPLES).forEach(([key,p])=>{
-      const card=document.createElement("div");card.className="race-card"+(temp.people===key?" selected":"");card.dataset.race=key;
+      const available=key==="humain";
+      const card=document.createElement("div");
+      card.className="race-card raf-race-card-item"+(available?" available selected":" locked");
+      card.dataset.race=key;
+      card.setAttribute("role",available?"button":"group");
+      card.setAttribute("aria-disabled",available?"false":"true");
+      card.tabIndex=available?0:-1;
       const cv=document.createElement("canvas");card.appendChild(cv);
-      const info=document.createElement("div");info.className="info";info.innerHTML=`<b>${p.i} ${p.n}</b><small>${p.desc}<br>${p.trait}</small>`;card.appendChild(info);
-      const badge=document.createElement("div");badge.className="badge";badge.textContent=p.n;card.appendChild(badge);
-      card.onclick=()=>{temp.people=key;grid.querySelectorAll(".race-card").forEach(c=>c.classList.toggle("selected",c.dataset.race===key));$("raceSelectedLabel").textContent=`Race sélectionnée : ${p.n}`;$("raceConfirmBtn").disabled=false;};
+      const info=document.createElement("div");info.className="info";
+      info.innerHTML=`<b>${p.i} ${p.n}</b><small>${p.desc}<br>${p.trait}</small>`;
+      card.appendChild(info);
+      const badge=document.createElement("div");badge.className="badge";
+      badge.textContent=available?"DISPONIBLE":"BIENTÔT";
+      card.appendChild(badge);
+      if(!available){
+        const lock=document.createElement("div");lock.className="race-lock-overlay";
+        lock.innerHTML='<span>🔒</span><b>Peuple verrouillé</b><small>Disponible dans une prochaine mise à jour</small>';
+        card.appendChild(lock);
+      }
+      const chooseHuman=()=>{
+        if(!available)return;
+        temp.people="humain";
+        grid.querySelectorAll(".race-card").forEach(c=>c.classList.toggle("selected",c.dataset.race==="humain"));
+        const label=$("raceSelectedLabel");if(label)label.textContent="Peuple choisi : Humain";
+        const confirm=$("raceConfirmBtn");if(confirm)confirm.disabled=false;
+      };
+      card.addEventListener("click",chooseHuman);
+      card.addEventListener("keydown",e=>{if(available&&(e.key==="Enter"||e.key===" ")){e.preventDefault();chooseHuman();}});
       requestAnimationFrame(()=>{
-        const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(1);r.setSize(cv.clientWidth||200,cv.clientWidth||200,false);
-        const sc=new THREE.Scene();sc.background=new THREE.Color(0x0a1218);
-        const cam=new THREE.PerspectiveCamera(45,1,0.1,100);cam.position.set(0,2,-3.5);cam.lookAt(0,1.5,0);
-        sc.add(new THREE.HemisphereLight(0xcfe6ff,0x6b7a4a,0.65));
-        const d=new THREE.DirectionalLight(0xffe8bf,0.9);d.position.set(2,4,2);sc.add(d);
-        const hm=buildHumanoid({skin:temp.skin,shirt:temp.shirt,pants:temp.pants,boot:temp.boot||0x2a1d14,hair:temp.hair,belt:0x6b4a2b,eye:temp.eye||0x1a1a1a,physique:temp.physique,faceShape:temp.faceShape,people:key,gender:temp.gender,hairStyle:temp.hairStyle,earType:temp.earType,noseType:temp.noseType,mouthType:temp.mouthType,jawType:temp.jawType,beard:temp.beard});sc.add(hm.group);
-        let rot=Math.random()*6.28;
-        const tick=()=>{if(!card.parentNode){r.dispose();return;}requestAnimationFrame(tick);rot+=0.01;hm.group.rotation.y=rot;hm.group.position.y=Math.sin(Date.now()*0.002)*0.03;r.render(sc,cam);};tick();
+        if(!card.isConnected)return;
+        let renderer=null;
+        try{
+          renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:"low-power"});
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1));
+          const w=Math.max(120,cv.clientWidth||200),h=Math.max(120,cv.clientHeight||180);
+          renderer.setSize(w,h,false);
+          const sc=new THREE.Scene();sc.background=new THREE.Color(available?0xd8e6e0:0xd9dce0);
+          const cam=new THREE.PerspectiveCamera(45,w/h,.1,100);cam.position.set(0,2,-3.5);cam.lookAt(0,1.5,0);
+          sc.add(new THREE.HemisphereLight(0xf7fbff,0x66754c,1.05));
+          const d=new THREE.DirectionalLight(0xffe8bf,1.1);d.position.set(2,4,2);sc.add(d);
+          const fill=new THREE.DirectionalLight(0xb8d9ef,.55);fill.position.set(-2,2,-2);sc.add(fill);
+          const hm=buildHumanoid({skin:temp.skin,shirt:temp.shirt,pants:temp.pants,boot:temp.boot||0x2a1d14,hair:temp.hair,belt:0x6b4a2b,eye:temp.eye||0x1a1a1a,physique:temp.physique,faceShape:temp.faceShape,people:key,gender:temp.gender,hairStyle:temp.hairStyle,earType:temp.earType,noseType:temp.noseType,mouthType:temp.mouthType,jawType:temp.jawType,beard:temp.beard});
+          sc.add(hm.group);
+          let rot=key==="humain"?0:Math.PI*.08;
+          const tick=()=>{
+            if(!card.isConnected){renderer.dispose();return;}
+            requestAnimationFrame(tick);
+            if(available){rot+=.006;hm.group.rotation.y=rot;}
+            hm.group.position.y=Math.sin(Date.now()*.0015)*.018;
+            renderer.render(sc,cam);
+          };
+          tick();
+        }catch(err){console.warn("[RAFORI] aperçu de peuple",key,err);if(renderer)renderer.dispose();}
       });
       grid.appendChild(card);
     });
-    $("raceSelectedLabel").textContent=`Peuple sélectionné : ${PEOPLES[temp.people||"humain"].n}`;$("raceConfirmBtn").disabled=false;
+    const label=$("raceSelectedLabel");if(label)label.textContent="Peuple choisi : Humain";
+    const confirm=$("raceConfirmBtn");if(confirm)confirm.disabled=false;
   }
 
   buildBaseSkillsScreen(temp){
