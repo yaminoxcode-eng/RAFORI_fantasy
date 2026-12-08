@@ -3235,18 +3235,9 @@ class RPG{
     return `<div class="mRow"><div class="mCol"><div class="mPanel"><h4>📢 Notifications</h4>${notifHTML}</div></div><div class="mCol"><div class="mPanel"><h4>🏰 Donjons actifs (${actives.length})</h4>${dgHTML}${reHTML?`<h4 style="margin-top:12px">⏳ En reconstruction</h4>${reHTML}`:""}</div><div class="mPanel"><h4>🕳 Grottes proches</h4>${cavesHTML}</div></div><div class="mCol"><div class="mPanel"><h4>🌍 Positions</h4><div class="eq"><span class="ic">📍</span><span class="nm"><b>Ta position</b><small>x ${Math.round(p.x)} · z ${Math.round(p.z)}</small></span></div><div class="eq"><span class="ic">🌳</span><span class="nm"><b>Lyndrasile</b><small>${Math.round(Math.hypot(LYNDRASILE.x-p.x,LYNDRASILE.z-p.z))} m</small></span></div>${Object.entries(CAPITALS).map(([race,cap])=>`<div class="eq"><span class="ic">${PEOPLES[race].i}</span><span class="nm"><b>${cap.name}</b><small>${Math.round(Math.hypot(cap.x-p.x,cap.z-p.z))} m · Gardien : ${cap.guardian} (Niv ${cap.guardianLevel})</small></span></div>`).join("")}</div></div></div>`;
   }
   tab_quests(st,p){
-    const active=this.quests.filter(q=>!q.done);const done=this.quests.filter(q=>q.done);
-    const seals=(this.seals||[]).length,won=!!this.dragonAncestralDefeated;
-    const intro=this.quests.find(q=>q.id==="q_first_blood"),wood=this.quests.find(q=>q.id==="q_gather_wood"),craft=this.quests.find(q=>q.id==="q_craft_sword");
-    let chapter,title,story,objective,progress=0;
-    if(won){chapter="ÉPILOGUE";title="L'Horizon restauré";story="Le Dragon Ancestral est tombé. Les quatre peuples peuvent enfin reconstruire leur avenir. Mais les terres restent ouvertes à l'exploration.";objective="Explorer le monde, terminer les donjons et poursuivre la progression.";progress=100;}
-    else if(seals>=4){chapter="CHAPITRE IV · LA MENACE ANCESTRALE";title="Le dernier gardien";story="Les quatre Sceaux résonnent à l'unisson. Lyndrasile peut maintenant ouvrir la voie au Dragon Ancestral.";objective="Retourner à Lyndrasile et défier le Dragon Ancestral.";progress=85;}
-    else if(seals>0){chapter="CHAPITRE III · LES QUATRE SCEAUX";title="Réunir les peuples";story="Un premier gardien est tombé. Chaque capitale protège un Sceau : retrouve les autres peuples et mérite leur confiance en vainquant leurs gardiens.";objective=`Sceaux récupérés : ${seals}/4. Chercher les capitales et vaincre leurs gardiens.`;progress=35+seals*12;}
-    else if((this.level||1)>=3||(this.kills||0)>=5||(this.dungeons||0)>0){chapter="CHAPITRE II · LES PEUPLES DIVISÉS";title="Trouver les capitales";story="Les premières épreuves t'ont endurci. Les quatre peuples détiennent chacun un Sceau, mais leurs gardiens ne reconnaissent que les aventuriers prêts à les affronter.";objective="Explorer la carte, progresser et rejoindre les quatre capitales.";progress=25;}
-    else {chapter="PROLOGUE · L'AVENTURIER INCONNU";title="Les premières braises";story="Le monde est sauvage et inhabité. Explore ses territoires, récolte des ressources et prépare ton équipement.";objective="Commencer par vaincre des ennemis, récolter du bois et fabriquer ton premier équipement.";const checks=[intro?.done,wood?.done,craft?.done].filter(Boolean).length;progress=Math.round(checks/3*25);}
-    const renderQ=(q)=>`<div class="quest${q.done?" done":""}"><h5>${q.done?"✅":"⏳"} ${q.title}${q.dynamic?" 🆕":""}</h5><p>${q.desc}</p><div class="prog"><i style="width:${Math.min(100,q.progress/q.target*100)}%"></i></div><small style="font-size:11px;color:#6a7a7a">Progression : ${q.progress}/${q.target}</small><div class="reward">🎁 ${q.reward.xp} XP · ${q.reward.gold} or</div></div>`;
-    const campaign=`<div class="mPanel" style="border:1px solid rgba(205,165,78,.65);background:linear-gradient(135deg,rgba(103,74,34,.12),rgba(37,76,69,.12));margin-bottom:12px"><div style="font-size:10px;letter-spacing:1.5px;color:#c69a45;font-weight:800">${chapter}</div><h3 style="margin:6px 0;color:var(--ink)">${title}</h3><p style="font-size:12px;line-height:1.55;margin:0 0 8px">${story}</p><div class="prog"><i style="width:${Math.min(100,progress)}%"></i></div><p style="font-size:12px;margin:8px 0 0"><b>Objectif principal :</b> ${objective}</p><small style="color:#7a7a7a">Progression de l'histoire : ${Math.min(100,progress)}%</small></div>`;
-    return `${campaign}<div class="mRow"><div class="mCol"><div class="mPanel"><h4>⏳ En cours (${active.length})</h4>${active.length?active.map(renderQ).join(""):`<p style="font-size:12px;color:#6a7a7a;margin:0">Aucune quête en cours.</p>`}</div></div><div class="mCol"><div class="mPanel"><h4>✅ Terminées (${done.length})</h4>${done.length?done.map(renderQ).join(""):`<p style="font-size:12px;color:#6a7a7a;margin:0">Aucune quête terminée.</p>`}</div></div></div>`;
+    const active=this.quests.filter(q=>!q.done),done=this.quests.filter(q=>q.done);
+    const renderQ=q=>`<div class="quest${q.done?" done":""}"><h5>${q.done?"✅":"⏳"} ${q.title}</h5><p>${q.desc}</p><div class="prog"><i style="width:${Math.min(100,q.progress/q.target*100)}%"></i></div><small>Progression : ${q.progress}/${q.target}</small><div class="reward">🎁 ${q.reward.xp} XP · ${q.reward.gold} or</div></div>`;
+    return `<div class="mPanel" style="margin-bottom:12px"><h3>📖 Chroniques à écrire</h3><p>Les anciennes légendes, les capitales, les tours et les missions qui leur étaient liées ont été retirées. L'histoire des quatre peuples sera reconstruite séparément, étape par étape.</p></div><div class="mRow"><div class="mCol"><div class="mPanel"><h4>⏳ En cours (${active.length})</h4>${active.length?active.map(renderQ).join(""):"<p>Aucune quête en cours.</p>"}</div></div><div class="mCol"><div class="mPanel"><h4>✅ Terminées (${done.length})</h4>${done.length?done.map(renderQ).join(""):"<p>Aucune quête terminée.</p>"}</div></div></div>`;
   }
   tab_options(st,p){
     const vol=(typeof AudioEngine!=="undefined"&&AudioEngine._vol!==undefined)?AudioEngine._vol:0.4;
@@ -3311,6 +3302,11 @@ class Minimap{
     const S=this.cv.width,c=S/2,sc=c/this.R,x=this.ctx,sz=S*1.12;
     x.clearRect(0,0,S,S);x.save();x.beginPath();x.arc(c,c,c,0,6.283);x.clip();
     x.drawImage(this.tc,c-sz/2+(this.lx-px)*sc,c-sz/2+(this.lz-pz)*sc,sz,sz);
+    const gridN=18,cell=(this.R*2)/gridN,territories=[];
+    for(let gy=0;gy<gridN;gy++){territories[gy]=[];for(let gx=0;gx<gridN;gx++){const wx=px+(gx+0.5-gridN/2)*cell,wz=pz+(gy+0.5-gridN/2)*cell;territories[gy][gx]=territoryAt(wx,wz)?.race||null;}}
+    x.save();x.strokeStyle="rgba(255,235,170,.95)";x.lineWidth=2;
+    for(let gy=0;gy<gridN;gy++)for(let gx=0;gx<gridN;gx++){const id=territories[gy][gx];if(!id)continue;const xx=c+(gx+0.5-gridN/2)*cell*sc,yy=c+(gy+0.5-gridN/2)*cell*sc;if(gx<gridN-1&&territories[gy][gx+1]!==id){x.beginPath();x.moveTo(xx+cell*sc/2,yy-cell*sc/2);x.lineTo(xx+cell*sc/2,yy+cell*sc/2);x.stroke();}if(gy<gridN-1&&territories[gy+1][gx]!==id){x.beginPath();x.moveTo(xx-cell*sc/2,yy+cell*sc/2);x.lineTo(xx+cell*sc/2,yy+cell*sc/2);x.stroke();}}
+    x.restore();
     if(waypoint){const wdx=(waypoint.x-px)*sc,wdz=(waypoint.z-pz)*sc;const wdist=Math.hypot(wdx,wdz);const maxR=c-15;let fx,fz;if(wdist<maxR){fx=c+wdx;fz=c+wdz;}else{fx=c+wdx/wdist*maxR;fz=c+wdz/wdist*maxR;}x.save();x.strokeStyle="rgba(255,92,87,.9)";x.lineWidth=2;x.setLineDash([6,5]);x.beginPath();x.moveTo(c,c);x.lineTo(fx,fz);x.stroke();x.setLineDash([]);x.restore();x.save();x.translate(fx,fz);x.rotate(Math.atan2(wdz,wdx)+Math.PI/2);x.fillStyle="#ff5c57";x.strokeStyle="#fff";x.lineWidth=2;x.beginPath();x.moveTo(0,-9);x.lineTo(-6,4);x.lineTo(-3,4);x.lineTo(-3,9);x.lineTo(3,9);x.lineTo(3,4);x.lineTo(6,4);x.closePath();x.fill();x.stroke();x.restore();}
     x.globalAlpha=1;
     for(const dg of dungeons||[]){const dx=(dg.x-px)*sc,dz=(dg.z-pz)*sc;if(Math.hypot(dx,dz)<c-10){x.fillStyle=dg.isActive()?"#8a3aff":"#555";x.beginPath();x.arc(c+dx,c+dz,6,0,6.283);x.fill();}}
@@ -14739,20 +14735,20 @@ body.intro-active #rafMobileActions,body.intro-active #rafMobileTopBtns,body.int
     try{ var g=window.__game; var c=g&&g.rpg&&g.rpg.classes&&g.rpg.classes[0]; if(c&&window.CLASSES&&CLASSES[c]) cls=CLASSES[c].n; }catch(_){}
     return [
       {k:"Chapitre I",t:"La paix des Quatre Sceaux",art:ART.seals,
-       l:["Il y a mille ans, quatre peuples déposèrent leurs armes. Humains, elfes, nains et semi-humains forgèrent ensemble quatre Sceaux de lumière.",
-          "Ces Sceaux enfermèrent sous l'Horizon une puissance si vaste que même les dieux refusèrent de la nommer."]},
+       l:["L'origine des quatre peuples n'est pas encore définie. Leur histoire sera écrite dans une prochaine étape.",
+          "Le passé du continent reste volontairement inconnu."]},
       {k:"Chapitre II",t:"Les jours dorés",art:ART.village,
-       l:["Depuis, les villages ont poussé comme du blé. Des marchands traversent les routes, des enfants jouent près des fontaines, des gardes dorment le sourire aux lèvres.",
-          "On a fini par croire que la légende n'était qu'une histoire pour endormir les petits."]},
+       l:["Aucune ville, aucun village et aucun personnage non-joueur n'habite encore ce monde.",
+          "Les anciennes légendes ont été retirées pour laisser place à une nouvelle histoire."]},
       {k:"Chapitre III",t:"La lumière vacille",art:ART.crack,
-       l:["Puis, une nuit sans lune, un Sceau a craqué. Un seul. Mais les animaux ont fui les forêts, les ruines ont rouvert leurs portes, et des créatures que personne n'avait vues depuis des siècles ont commencé à rôder près des villages.",
+       l:["Les terres sont sauvages. Les peuples possèdent chacun un territoire, mais leur passé et leurs relations restent à écrire.",
           RACE_LINE[pk]||RACE_LINE.humain]},
       {k:"Chapitre IV",t:"L'ombre sur l'Horizon",art:ART.dragon,
-       l:["Dans les capitales, les gardiens des Sceaux se sont tus. Dans les montagnes, quelque chose a ouvert l'œil.",
-          "Les vieux récits parlent du Dragon Ancestral. Ils disent qu'il attend, patient, que la dernière lumière s'éteigne."]},
+       l:["Les anciennes capitales et leurs gardiens n'existent plus dans cette version du monde.",
+          "Aucune menace centrale ni prophétie n'est imposée à la nouvelle histoire."]},
       {k:"Chapitre V",t:"Lyndrasile écoute",art:ART.tree,
-       l:["Au cœur du monde, l'Arbre-Monde Lyndrasile a senti un nouveau souffle franchir la frontière entre les mondes. Un étranger. Quelqu'un qui n'a pas de place dans les prophéties.",
-          "« Quand les quatre lumières s'éteindront, une volonté nouvelle décidera du destin de l'Horizon. »"]},
+       l:["Le monde est ouvert et son histoire sera définie avec les quatre peuples.",
+          "« Les terres attendent les récits qui leur donneront un avenir. »"]},
       {k:"Ton histoire commence",t:name+(cls?", "+cls:"")+" · "+pn,art:ART.hero,final:true,
        l:["Tu n'es encore personne. Un nom, une lame, un peu de courage. Mais chaque grand récit a commencé par un premier pas sur la route.",
           "Explore les villages, apprends les pouvoirs de ta classe, forge-toi des alliés — et découvre pourquoi c'est toi que le monde a appelé."]}
@@ -17267,6 +17263,8 @@ let tries=0;const timer=setInterval(()=>{const g=window.__game;if(g&&install(g))
     Game.prototype.spawnNationDungeons=function(){this.dungeons=[];};
     Game.prototype.rafSpawnSettlementLife=function(){this.bandits=[];this.travelers=[];this.villageNpcs=[];this.npcs=[];return 0;};
   }
+  if(typeof RPG!=="undefined"&&RPG.prototype){RPG.prototype.updateSealHud=function(){};}
+  if(window.RAFORI_ECOLOGY){window.RAFORI_ECOLOGY.updateResidents=function(g){if(g){g.npcs=[];g.cityGuards=[];}};window.RAFORI_ECOLOGY.updatePopulation=function(dt,g){if(g){g.npcs=[];g.cityGuards=[];}};}
   if(typeof RPG!=="undefined"&&RPG.prototype){
     const oldLoad=RPG.prototype.load;
     if(oldLoad&&!RPG.prototype._rafLoreLoadWrapped){
