@@ -2335,6 +2335,9 @@ class Chunk{
     const hs=[];for(const v of vill)for(const h of v.houses)if(h.x>=ox&&h.x<ox+S&&h.z>=oz&&h.z<oz+S)hs.push(h);
     const walls=mk(sh.wallGeo,sh.paintMat,hs.length),roofs=mk(sh.houseRoofGeo,sh.paintMat,hs.length),doors=mk(sh.doorGeo,sh.doorMat,hs.length);
     const windows=mk(sh.windowGeo,sh.windowMat,hs.length*4);
+    const lowWalls=mk(sh.boxGeo,sh.lowBuildingMat,hs.length),lowRoofs=mk(sh.roofGeo,sh.lowRoofMat,hs.length),lowWindows=mk(sh.boxGeo,sh.lowWindowMat,hs.length*2);
+    this.buildingLod=[];
+    const zeroLodMatrix=new THREE.Matrix4().makeScale(0,0,0);
     hs.forEach((h,i)=>{
       placeInst(walls,i,h.x,h.y-1,h.z,h.w,h.hgt+1,h.d,h.rot,h.wall);
       placeInst(roofs,i,h.x,h.y+h.hgt,h.z,h.w*1.15,2.4,h.d*1.15,h.rot,h.roof);
@@ -2344,6 +2347,19 @@ class Chunk{
        placeInst(windows,i*4+1,h.x+fx*(h.d/2+0.02)+rx*h.w*0.28,wy,h.z+fz*(h.d/2+0.02)+rz*h.w*0.28,1,1.1,1,h.rot);
        placeInst(windows,i*4+2,h.x+rx*(h.w/2+0.02),wy,h.z+rz*(h.w/2+0.02),1,1.1,1,h.rot+Math.PI/2);
        placeInst(windows,i*4+3,h.x-rx*(h.w/2+0.02),wy,h.z-rz*(h.w/2+0.02),1,1.1,1,h.rot-Math.PI/2);}
+      // Silhouette simplifiée pour les maisons lointaines ; les fenêtres s'allument à la nuit.
+      placeInst(lowWalls,i,h.x,h.y-1,h.z,h.w,h.hgt+1,h.d,h.rot,0xc3ad86);
+      placeInst(lowRoofs,i,h.x,h.y+h.hgt+0.7,h.z,h.w*0.78,1.55,h.d*0.78,h.rot,0x76513f);
+      const glowX1=h.x+fx*(h.d/2+0.035)-rx*h.w*0.25,glowX2=h.x+fx*(h.d/2+0.035)+rx*h.w*0.25;
+      const glowZ1=h.z+fz*(h.d/2+0.035)-rz*h.w*0.25,glowZ2=h.z+fz*(h.d/2+0.035)+rz*h.w*0.25;
+      placeInst(lowWindows,i*2,glowX1,wy,glowZ1,0.23,0.34,0.035,h.rot);
+      placeInst(lowWindows,i*2+1,glowX2,wy,glowZ2,0.23,0.34,0.035,h.rot);
+      const highRefs=[{mesh:walls,index:i,matrix:bm(walls,i)},{mesh:roofs,index:i,matrix:bm(roofs,i)},{mesh:doors,index:i,matrix:bm(doors,i)}];
+      for(let wi=0;wi<4;wi++)highRefs.push({mesh:windows,index:i*4+wi,matrix:bm(windows,i*4+wi)});
+      const lowRefs=[{mesh:lowWalls,index:i,matrix:bm(lowWalls,i)},{mesh:lowRoofs,index:i,matrix:bm(lowRoofs,i)}];
+      const nightRefs=[{mesh:lowWindows,index:i*2,matrix:bm(lowWindows,i*2)},{mesh:lowWindows,index:i*2+1,matrix:bm(lowWindows,i*2+1)}];
+      lowRefs.concat(nightRefs).forEach(ref=>ref.mesh.setMatrixAt(ref.index,zeroLodMatrix));
+      this.buildingLod.push({x:h.x,z:h.z,high:highRefs,low:lowRefs,night:nightRefs,level:-1,nightVisible:false});
       this.colliders.push({k:"building",buildingType:h.kind||"house",name:h.kind==="armory"?"Armurerie":h.kind==="grocery"?"Épicerie":h.kind==="alchemist"?"Apothicairerie":"Maison",x:h.x,z:h.z,w:h.w,d:h.d,rot:h.rot,doorX:h.x+Math.sin(h.rot)*h.d/2,doorZ:h.z+Math.cos(h.rot)*h.d/2,r:Math.max(h.w,h.d)*0.55});
     });
     const deco=(geo,mat,x,y,z,sx=1,sy=1,sz=1,rot=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.y=rot;m.castShadow=true;this.group.add(m);return m;};
@@ -2356,7 +2372,7 @@ class Chunk{
         this.colliders.push({k:"building",buildingType:"guild",name:"Guilde",x:v.guild.x,z:v.guild.z,w:4,d:4,rot:0,doorX:v.guild.x,doorZ:v.guild.z+2,r:3});
       }
     }
-    for(const im of[trunks,oak,lo,hi,rk,walls,roofs,doors,windows]){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;}
+    for(const im of[trunks,oak,lo,hi,rk,walls,roofs,doors,windows,lowWalls,lowRoofs,lowWindows]){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;}
   }
   dispose(){this.terrain.geometry.dispose();this.parts.forEach(p=>p.dispose());}
 }
@@ -2377,7 +2393,10 @@ class World{
       wallGeo:NAT.wall,houseRoofGeo:NAT.roof,doorGeo:NAT.door,windowGeo:NAT.window,
       doorMat:M({color:0xffffff,roughness:0.8,vertexColors:true}),
       paintMat:M({color:0xffffff,roughness:0.9,vertexColors:true,side:THREE.DoubleSide}),
-      windowMat:M({color:0xffffff,roughness:0.35,vertexColors:true,emissive:0x254d59,emissiveIntensity:0.28}),
+      windowMat:M({color:0xffffff,roughness:0.35,vertexColors:true,emissive:0xd58a35,emissiveIntensity:0.06}),
+      lowBuildingMat:M({color:0xffffff,roughness:1,vertexColors:true}),
+      lowRoofMat:M({color:0xffffff,roughness:0.96,vertexColors:true}),
+      lowWindowMat:M({color:0xffffff,roughness:0.65,vertexColors:true,emissive:0xffb653,emissiveIntensity:0}),
       wellGeo:NAT.well,wellMat:M({color:0xffffff,roughness:0.95,vertexColors:true,side:THREE.DoubleSide}),
       herbGeo:NAT.herb,herbMat:M({color:0xffffff,roughness:0.7,vertexColors:true,side:THREE.DoubleSide,emissive:0x1a4a2a,emissiveIntensity:0.15}),
       bushGeo:new THREE.DodecahedronGeometry(0.48,1),bushMat:M({color:0x4d8139,roughness:0.98,flatShading:true}),
@@ -2405,7 +2424,7 @@ class World{
       mat.needsUpdate=true;
     }
     this._rafEnvTime=0;
-    this.water=new THREE.Mesh(new THREE.PlaneGeometry(CONFIG.regionWidth+2000,CONFIG.regionDepth+2000).rotateX(-Math.PI/2),M({color:0x2f86a8,transparent:true,opacity:0.82,roughness:0.15}));
+    this.water=new THREE.Mesh(new THREE.PlaneGeometry(CONFIG.regionWidth+2000,CONFIG.regionDepth+2000).rotateX(-Math.PI/2),new THREE.MeshPhysicalMaterial({color:0x2f86a8,transparent:true,opacity:0.88,roughness:0.12,metalness:0.18,clearcoat:0.82,clearcoatRoughness:0.12,reflectivity:0.72}));
     this.water.position.y=CONFIG.waterLevel;scene.add(this.water);
     this.water.userData.rafBaseY=CONFIG.waterLevel;
     this.water.material.onBeforeCompile=(shader)=>{
@@ -5141,7 +5160,7 @@ class Game{
     if(HitStop.timer>0){HitStop.timer-=dt;}
     else{try{if(this.menuOpen||!this.started){this.input.consumeLook();for(const e of this.enemies)if(e.hpBar)e.hpBar.style.display="none";}else this.step(dt);}catch(e){if(window.__dbgErr)window.__dbgErr("loop",e);else console.error("[loop]",e);}}
     try{
-    try{this.particles.update(dt);if(this.world){this.world.cull(this.camera);if(this.world.animateEnvironment)this.world.animateEnvironment(dt);}if(typeof AudioEngine!=="undefined"&&AudioEngine.update)AudioEngine.update(dt,this);this.renderer.render(this.scene,this.camera);}catch(e){
+    try{this.particles.update(dt);if(this.world){this.world.cull(this.camera);if(this.world.updateRenderPipeline)this.world.updateRenderPipeline(this);if(this.world.animateEnvironment)this.world.animateEnvironment(dt);}if(typeof AudioEngine!=="undefined"&&AudioEngine.update)AudioEngine.update(dt,this);this.renderer.render(this.scene,this.camera);}catch(e){
       // Laisser remonter la première erreur afin que le diagnostic géométrique ci-dessous puisse réellement s'exécuter.
       // Après le premier diagnostic, éviter de spammer la console et de relancer un balayage coûteux chaque frame.
       if(!this._renderErrorLogged) throw e;
@@ -5559,6 +5578,150 @@ window.addEventListener("error",function(ev){
     }
   });
 })();
+
+/* ================= RAFORI WORLD STREAM / LOD / INTERIORS ================= */
+(function(){
+  "use strict";
+  if(typeof World==="undefined"||typeof Game==="undefined"||typeof THREE==="undefined")return;
+  World.prototype.updateRenderPipeline=function(game){
+    if(!game||!game.player||!game.player.position)return;
+    const p=game.player.position,S=CONFIG.chunkSize||64,changed=new Set(),zero=new THREE.Matrix4().makeScale(0,0,0);
+    const chunks=Array.from(this.chunks.values()).map(ch=>({chunk:ch,dx:ch.cx*S+S*.5-p.x,dz:ch.cz*S+S*.5-p.z}));
+    chunks.sort((a,b)=>(a.dx*a.dx+a.dz*a.dz)-(b.dx*b.dx+b.dz*b.dz));
+    const buckets={building:[],vehicle:[],npc:[],wildlife:[],enemy:[],loot:[],magic:[]};
+    const add=(type,obj,x,z,mesh)=>{
+      if(!Number.isFinite(x)||!Number.isFinite(z))return;
+      const dx=x-p.x,dz=z-p.z,d2=dx*dx+dz*dz;
+      buckets[type].push({type:type,object:obj,mesh:mesh||null,x:x,z:z,distance2:d2,lod:d2<65*65?0:(d2<175*175?1:2)});
+    };
+    for(const sector of chunks){
+      const ch=sector.chunk;
+      if(ch.buildingLod)for(const house of ch.buildingLod){
+        const dx=house.x-p.x,dz=house.z-p.z,d2=dx*dx+dz*dz,level=d2<92*92?0:1;
+        if(house.level!==level){
+          for(const ref of house.high){ref.mesh.setMatrixAt(ref.index,level===0?ref.matrix:zero);changed.add(ref.mesh);}
+          for(const ref of house.low){ref.mesh.setMatrixAt(ref.index,level===1?ref.matrix:zero);changed.add(ref.mesh);}
+          house.level=level;
+        }
+        const showNight=level===1&&(this._rafNightStrength||0)>.35;
+        if(house.nightVisible!==showNight){
+          for(const ref of house.night){ref.mesh.setMatrixAt(ref.index,showNight?ref.matrix:zero);changed.add(ref.mesh);}
+          house.nightVisible=showNight;
+        }
+        add("building",house,house.x,house.z,null);
+      }
+      if(ch.colliders)for(const o of ch.colliders){
+        if(o.k==="building"&&!ch.buildingLod)add("building",o,o.x,o.z,null);
+      }
+    }
+    const live=(list,type)=>{
+      if(!Array.isArray(list))return;
+      for(const obj of list){
+        if(!obj)continue;
+        const mesh=obj.group||obj.mesh||obj.root||obj,pos=(mesh&&mesh.position)||obj.position||null;
+        if(pos)add(type,obj,pos.x,pos.z,mesh);
+      }
+    };
+    live(game.horses,"vehicle");live(game.npcs,"npc");live(game.wildlife,"wildlife");
+    live(game.enemies,"enemy");live(game.drops,"loot");live(game.summons,"magic");
+    live(game.arrowProjectiles,"magic");live(game.spellProjectiles,"magic");
+    const order=["building","vehicle","npc","wildlife","enemy","loot","magic"],sorted=[];
+    for(const type of order){
+      buckets[type].sort((a,b)=>a.distance2-b.distance2);
+      for(const entry of buckets[type]){
+        sorted.push(entry);const mesh=entry.mesh;
+        if(mesh&&mesh.traverse&&entry.lod!==mesh.userData.rafRenderLod){
+          mesh.userData.rafRenderLod=entry.lod;
+          mesh.traverse(child=>{
+            if(!child.isMesh)return;
+            if(child.userData.rafBaseCastShadow===undefined)child.userData.rafBaseCastShadow=child.castShadow;
+            if(child.userData.rafBaseReceiveShadow===undefined)child.userData.rafBaseReceiveShadow=child.receiveShadow;
+            child.castShadow=entry.lod===0&&child.userData.rafBaseCastShadow;
+            child.receiveShadow=entry.lod<2&&child.userData.rafBaseReceiveShadow;
+          });
+        }
+      }
+    }
+    for(const mesh of changed)mesh.instanceMatrix.needsUpdate=true;
+    this.renderBuckets=buckets;this.renderEntities=sorted;
+    this.renderStats={sectors:chunks.length,buildings:buckets.building.length,vehicles:buckets.vehicle.length,npcs:buckets.npc.length,wildlife:buckets.wildlife.length,enemies:buckets.enemy.length,loot:buckets.loot.length};
+  };
+  World.prototype.updateLightingState=function(dayStrength,nightStrength,playerPosition){
+    this._rafDayStrength=dayStrength||0;this._rafNightStrength=nightStrength||0;
+    if(this.shared&&this.shared.windowMat)this.shared.windowMat.emissiveIntensity=.035+this._rafNightStrength*.72;
+    if(this.shared&&this.shared.lowWindowMat)this.shared.lowWindowMat.emissiveIntensity=this._rafNightStrength*1.35;
+    if(this.water&&this.water.material){
+      this.water.material.roughness=.105+this._rafNightStrength*.055;
+      this.water.material.metalness=.16+this._rafNightStrength*.12;
+      this.water.material.opacity=.84+.035*(1-this._rafNightStrength);
+    }
+    if(this.lightShafts){
+      this.lightShafts.visible=this._rafDayStrength>.38;
+      if(playerPosition)this.lightShafts.position.set(playerPosition.x,playerPosition.y+15,playerPosition.z);
+      if(this.lightShaftMaterial)this.lightShaftMaterial.opacity=.012+this._rafDayStrength*.035;
+    }
+  };
+  const oldAnimateEnvironment=World.prototype.animateEnvironment;
+  if(typeof oldAnimateEnvironment==="function"){
+    World.prototype.animateEnvironment=function(dt){
+      oldAnimateEnvironment.call(this,dt);
+      if(!this.lightShafts){
+        this.lightShafts=new THREE.Group();
+        this.lightShaftMaterial=new THREE.MeshBasicMaterial({color:0xffe9c7,transparent:true,opacity:.035,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
+        const lowMem=(navigator.deviceMemory&&navigator.deviceMemory<=4)||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+        if(!lowMem)for(let i=0;i<5;i++){
+          const beam=new THREE.Mesh(new THREE.ConeGeometry(2.5+i*.3,30,7,1,true),this.lightShaftMaterial);
+          beam.position.set((i-2)*9,0,(i%2?6:-6));beam.rotation.z=(i-2)*.055;beam.renderOrder=2;this.lightShafts.add(beam);
+        }
+        this.scene.add(this.lightShafts);
+      }
+    };
+  }
+  const originalEnter=Game.prototype.enterBuilding,originalExit=Game.prototype.exitBuilding;
+  if(typeof originalEnter==="function"&&typeof originalExit==="function"&&!Game.prototype._rafInteriorCacheWrapped){
+    Game.prototype._rafInteriorCacheWrapped=true;
+    Game.prototype.enterBuilding=function(o){
+      if(this.interior)return;
+      const type=(o&&o.buildingType)||"house",name=(o&&o.name)||"Bâtiment";
+      if(!this._rafInteriorCache)this._rafInteriorCache=new Map();
+      const cached=this._rafInteriorCache.get(type),returnPos=this.player.position.clone(),returnYaw=this.cam.yaw;
+      if(cached&&cached.group){
+        this.interior={returnPos:returnPos,returnYaw:returnYaw,x:cached.x,z:cached.z,baseY:cached.baseY,type:type,name:name,group:cached.group,openedAt:Date.now()};
+        cached.group.visible=true;this.player.position.set(cached.x,cached.baseY+.05,cached.z+3.2);
+        this.player.vel.set(0,0,0);this.player.floorY=cached.baseY+.05;
+        this.cam.yaw=Math.PI;this.cam.pitch=.12;this._nearCache=null;
+        if(this.rpg)this.rpg.toast("Entrée : "+name+" · F pour sortir");
+        return;
+      }
+      originalEnter.call(this,o||{});
+      const room=this.interior;if(!room||!room.group)return;
+      const slot=this._rafInteriorCache.size,x=50000+slot*44,z=52000,baseY=1000;
+      room.x=x;room.z=z;room.baseY=baseY;room.group.position.set(x,baseY,z);room.group.visible=true;
+      this.player.position.set(x,baseY+.05,z+3.2);this.player.vel.set(0,0,0);this.player.floorY=baseY+.05;
+      this.cam.yaw=Math.PI;this.cam.pitch=.12;
+      this._rafInteriorCache.set(type,{group:room.group,x:x,z:z,baseY:baseY});this._nearCache=null;
+    };
+    Game.prototype.exitBuilding=function(){
+      const room=this.interior;if(!room)return;
+      if(room.group)room.group.visible=false;
+      this.player.position.copy(room.returnPos);this.player.vel.set(0,0,0);this.player.floorY=null;
+      this.cam.yaw=room.returnYaw;this.interior=null;this._nearCache=null;
+    };
+  }
+  const originalDayNight=Game.prototype.dayNight;
+  if(typeof originalDayNight==="function"&&!Game.prototype._rafDayNightWrapped){
+    Game.prototype._rafDayNightWrapped=true;
+    Game.prototype.dayNight=function(dt){
+      originalDayNight.call(this,dt);
+      if(!this.world||!this.world.updateLightingState)return;
+      const sh=Math.sin((this.tod-.25)*6.2832),cl=v=>Math.min(1,Math.max(0,v)),sm=v=>v*v*(3-2*v);
+      const day=sm(cl((sh+.05)/.35)),night=sm(cl((-sh+.05)/.35));
+      this.world.updateLightingState(day,night,this.player&&this.player.position);
+    };
+  }
+  console.info("[RAFORI WORLD] Tri par secteurs/types, LOD bâtiments, éclairage jour/nuit et intérieurs réutilisables prêts.");
+})();
+
 /* ===================== BOOT ===================== */
 window.addEventListener("load",()=>{
   try{
