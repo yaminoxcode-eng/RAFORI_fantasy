@@ -2046,7 +2046,8 @@ const GEN={
   well(){const parts=[],ring=new THREE.CylinderGeometry(0.85,0.9,0.7,14,1,true);ring.translate(0,0.35,0);parts.push(GEN.paint(ring,(x,y,z)=>{const a=Math.atan2(z,x),b=0.6+0.3*GEN.h3(Math.floor(a*7),Math.floor(y*4),1);return[b,b*0.98,b*0.93];}));const inner=new THREE.CylinderGeometry(0.62,0.62,0.7,14,1,true);inner.translate(0,0.35,0);inner.scale(-1,1,1);parts.push(GEN.flat(inner,[0.4,0.38,0.36]));const top=new THREE.RingGeometry(0.62,0.9,14);top.rotateX(-Math.PI/2);top.translate(0,0.7,0);parts.push(GEN.flat(top,[0.7,0.68,0.64]));const water=new THREE.CircleGeometry(0.62,14);water.rotateX(-Math.PI/2);water.translate(0,0.3,0);parts.push(GEN.flat(water,[0.15,0.3,0.45]));const W=[0.33,0.22,0.12];for(const s of[-1,1])parts.push(GEN.box(s*0.75-0.05,s*0.75+0.05,0.5,1.7,-0.05,0.05,W));parts.push(GEN.box(-0.8,0.8,1.65,1.75,-0.04,0.04,W));const bucket=new THREE.CylinderGeometry(0.1,0.08,0.16,8);bucket.translate(0,1.2,0);parts.push(GEN.flat(bucket,[0.3,0.2,0.12]));parts.push(GEN.box(-0.01,0.01,1.28,1.65,-0.01,0.01,[0.7,0.65,0.5]));for(const s of[-1,1]){const pl=new THREE.BoxGeometry(1.2,0.05,1.3);pl.rotateZ(-s*0.7);pl.translate(s*0.4,2.1,0);parts.push(GEN.flat(pl,[0.6,0.28,0.2]));}const g=GEN.merge(parts);g.translate(0,-0.27,0);return g;}
 };
 function buildNature(){
-  return{trunk:GEN.trunk(),oak:GEN.oakLow(),pineLo:GEN.pine("lo"),pineHi:GEN.pine("hi"),rock:GEN.rockLow(),
+  window.RAFORI_VEGETATION_CATALOG=["Chêne","Pin","Bouleau","Palmier","Acacia","Cactus","Fougère","Roseau","Buisson","Herbes hautes","Fleurs sauvages et edelweiss","Herbes médicinales"];
+  return{trunk:GEN.trunk(),oak:GEN.oakLow(),pineLo:GEN.pine("lo"),pineHi:GEN.pine("hi"),
     grass:GEN.tuft(4,0.5,0.35,3),herb:GEN.herb(),flowerHead:GEN.flowerHead(),flowerStem:GEN.flowerStem(),crystal:GEN.crystal(),
     wall:GEN.wall(),roof:GEN.roof(),door:GEN.door(),window:GEN.window(),well:GEN.well()};
 }
@@ -2290,7 +2291,7 @@ class Chunk{
     this.group.add(terrain);this.terrain=terrain;
     const rng=mulberry32((cx*73856093)^(cz*19349663)^CONFIG.seed);
     const free=(x,z)=>Math.hypot(x,z)>8&&!vill.some(v=>Math.hypot(v.x-x,v.z-z)<v.radius+5);
-    const oaks=[],pines=[],birches=[],rocks=[],herbs=[],ferns=[],logs=[];
+    const oaks=[],pines=[],birches=[],palms=[],acacias=[],cacti=[],reeds=[],rocks=[],herbs=[],ferns=[],logs=[];
     const centerBiome=zoneAt(ox+S/2,oz+S/2),treeFactor=centerBiome==="forest"?1.34:0.92;
     for(let i=0;i<Math.floor(CONFIG.treesPerChunk*treeFactor);i++){
       const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z),s=0.8+rng()*0.9,r=rng(),rot=rng()*6.28,biome=zoneAt(x,z);
@@ -2305,6 +2306,11 @@ class Chunk{
       for(let i=0;i<13;i++){const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z);if(y>W+1&&y<24&&free(x,z))ferns.push({x,y,z,s:0.45+rng()*0.55,rot:rng()*6.28});}
       for(let i=0;i<4;i++){const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z);if(y>W+1&&y<20&&free(x,z))logs.push({x,y,z,s:0.75+rng()*0.75,rot:rng()*6.28});}
     }
+    // Espèces de climat chaud, zones humides et terres sèches.
+    for(let i=0;i<7;i++){const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z),zn=zoneAt(x,z);if(y>W+1&&y<9&&free(x,z)&&(zn==="beach"||zn==="marsh"||(zn==="meadow"&&rng()>0.55)))palms.push({x,y,z,s:0.8+rng()*0.65,rot:rng()*6.28});}
+    for(let i=0;i<7;i++){const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z),zn=zoneAt(x,z);if(y>W+1&&y<22&&free(x,z)&&(zn==="meadow"||zn==="plains")&&rng()>0.32)acacias.push({x,y,z,s:0.8+rng()*0.55,rot:rng()*6.28});}
+    for(let i=0;i<8;i++){const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z);if(zoneAt(x,z)==="desert"&&y>W+0.8&&free(x,z))cacti.push({x,y,z,s:0.75+rng()*0.9,rot:rng()*6.28});}
+    for(let i=0;i<20;i++){const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z);if(zoneAt(x,z)==="marsh"&&y>W+0.2&&free(x,z))reeds.push({x,y,z,s:0.7+rng()*0.75,rot:rng()*6.28});}
     for(let i=0;i<10;i++){const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z),sx=0.5+rng()*1.3,a=rng(),b=rng(),rot=rng()*6.28;if(y>W+0.5&&free(x,z))rocks.push({x,y,z,sx,sy:sx*(0.5+a*0.4),sz:sx*(0.7+b*0.5),rot});}
     for(let i=0;i<14;i++){const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z);if(y>W+1&&free(x,z)&&zoneAt(x,z)!=="desert")herbs.push({x,y,z});}
     const mk=(geo,mat,n)=>{const m=new THREE.InstancedMesh(geo,mat,Math.max(1,n));m.count=n;m.castShadow=true;m.receiveShadow=true;m.instanceColor=new THREE.BufferAttribute(new Float32Array(Math.max(1,n)*3).fill(1),3);m.frustumCulled=false;this.group.add(m);this.parts.push(m);return m;};
@@ -2316,6 +2322,14 @@ class Chunk{
     pines.forEach((t,i)=>{const k=t.snow?0x91a4a8:tint4([0x2a9a50,0x357f50,0x4c8b5d][Math.floor(rng()*3)],rng);placeInst(lo,i,t.x,t.y+2.6*t.s,t.z,t.s,t.s,t.s,t.rot,k);placeInst(hi,i,t.x,t.y+4.4*t.s,t.z,t.s,t.s,t.s,t.rot,t.snow?0xdce7ee:k);});
     const birch=mk(sh.oakGeo,sh.leafMat,birches.length);
     birches.forEach((t,i)=>placeInst(birch,i,t.x,t.y+3.7*t.s,t.z,1.12*t.s,1.18*t.s,1.12*t.s,t.rot,tint4(0x9dbb72,rng)));
+    const palmTrunks=mk(sh.palmTrunkGeo,sh.palmTrunkMat,palms.length),palmFronds=mk(sh.palmFrondGeo,sh.palmLeafMat,palms.length*6);
+    palms.forEach((t,i)=>{placeInst(palmTrunks,i,t.x,t.y,t.z,t.s,t.s,t.s,t.rot);for(let j=0;j<6;j++){const a=j*Math.PI/3+t.rot;placeInst(palmFronds,i*6+j,t.x+Math.sin(a)*0.18*t.s,t.y+3.55*t.s,t.z+Math.cos(a)*0.18*t.s,0.85*t.s,0.9*t.s,0.85*t.s,a,0x4c8c3f);}});
+    const acaciaTrunks=mk(sh.acaciaTrunkGeo,sh.acaciaTrunkMat,acacias.length),acaciaCanopies=mk(sh.oakGeo,sh.leafMat,acacias.length);
+    acacias.forEach((t,i)=>{placeInst(acaciaTrunks,i,t.x,t.y,t.z,t.s,t.s,t.s,t.rot);placeInst(acaciaCanopies,i,t.x,t.y+3.0*t.s,t.z,1.9*t.s,0.58*t.s,1.65*t.s,t.rot,tint4(0x709345,rng));});
+    const cactusStems=mk(sh.cactusStemGeo,sh.cactusMat,cacti.length),cactusLeft=mk(sh.cactusArmLGeo,sh.cactusMat,cacti.length),cactusRight=mk(sh.cactusArmRGeo,sh.cactusMat,cacti.length);
+    cacti.forEach((t,i)=>{placeInst(cactusStems,i,t.x,t.y,t.z,t.s,t.s,t.s,t.rot);placeInst(cactusLeft,i,t.x,t.y+0.72*t.s,t.z,t.s,t.s,t.s,t.rot);placeInst(cactusRight,i,t.x,t.y+0.84*t.s,t.z,t.s,t.s,t.s,t.rot);});
+    const reedMesh=mk(sh.reedGeo,sh.reedMat,reeds.length*3);
+    reeds.forEach((t,i)=>{for(let j=0;j<3;j++){const a=t.rot+j*2.094;placeInst(reedMesh,i*3+j,t.x+Math.cos(a)*0.22*t.s,t.y,t.z+Math.sin(a)*0.22*t.s,0.8*t.s,0.85*t.s,0.8*t.s,a);}});
     const fern=mk(sh.herbGeo,sh.herbMat,ferns.length);
     ferns.forEach((t,i)=>placeInst(fern,i,t.x,t.y+0.01,t.z,t.s,t.s,t.s,t.rot,tint4(0x5b9c4b,rng)));
     const logMesh=mk(sh.logGeo,sh.logMat,logs.length);
@@ -2340,14 +2354,14 @@ class Chunk{
     herbMesh.instanceMatrix.needsUpdate=true;if(herbMesh.instanceColor)herbMesh.instanceColor.needsUpdate=true;
     herbs.forEach((t,i)=>this.colliders.push({x:t.x,z:t.z,r:0.3,k:"herb",kindName:"Herbe médicinale",id:`herb:${t.x.toFixed(2)}:${t.z.toFixed(2)}`,hits:0,visuals:[{mesh:herbMesh,index:i,matrix:bm(herbMesh,i)}]}));
     // Massifs de petites fleurs sauvages : variation de couleur et densité sans objets individuels coûteux.
-    const flowerSites=[];for(let i=0;i<60;i++){const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z),zone=zoneAt(x,z);if(y>W+0.8&&y<18&&(zone==="meadow"||zone==="forest"||zone==="plains")&&free(x,z))flowerSites.push({x,y,z,s:0.55+rng()*0.65,rot:rng()*6.28,c:[0xffe8a1,0xff8eb7,0xc6b3ff,0xffffff,0xffb96a][Math.floor(rng()*5)]});}
+    const flowerSites=[];for(let i=0;i<72;i++){const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z),zone=zoneAt(x,z);if(y>W+0.8&&((y<18&&(zone==="meadow"||zone==="forest"||zone==="plains"))||(zone==="alpine"&&y>52&&y<132))&&free(x,z)){const alpine=zone==="alpine";flowerSites.push({x,y,z,s:0.55+rng()*0.65,rot:rng()*6.28,c:alpine?0xf4f1e8:[0xffe8a1,0xff8eb7,0xc6b3ff,0xffffff,0xffb96a][Math.floor(rng()*5)]});}}
     if(flowerSites.length){const stemMat=new THREE.MeshStandardMaterial({color:0x4f8b3c,roughness:0.9}),petalMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.72,emissive:0x171020,emissiveIntensity:0.12});const stems=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.012,0.018,0.22,5),stemMat,flowerSites.length),petals=new THREE.InstancedMesh(new THREE.SphereGeometry(0.065,6,5),petalMat,flowerSites.length);stems.count=petals.count=flowerSites.length;stems.frustumCulled=petals.frustumCulled=false;flowerSites.forEach((f,i)=>{placeInst(stems,i,f.x,f.y+0.11*f.s,f.z, f.s,f.s,f.s,f.rot);placeInst(petals,i,f.x,f.y+0.23*f.s,f.z, f.s,f.s*0.72,f.s,f.rot,f.c);});stems.instanceMatrix.needsUpdate=petals.instanceMatrix.needsUpdate=true;this.group.add(stems,petals);this.parts.push(stems,petals);}
     for(let i=0;i<4;i++){const x=ox+rng()*S,z=oz+rng()*S,y=heightAt(x,z),zone=zoneAt(x,z);if((zone==="crystal"||zone==="rocky")&&y>W+1&&free(x,z)){const crystal=new THREE.Mesh(sh.crystalGeo,sh.crystalMat);crystal.position.set(x,y,z);crystal.rotation.y=(x*12.9898+z*78.233)%6.28;crystal.scale.setScalar(0.9+Math.abs((x*3.7+z*1.3)%1)*0.6);this.group.add(crystal);this.colliders.push({x,z,r:0.4,k:"manacrystal",kindName:"Cristal de mana",id:`mc:${x.toFixed(2)}:${z.toFixed(2)}`,hits:0,visuals:[]});}}
     const rg=mulberry32((cx*83492791)^(cz*2971215073)^CONFIG.seed^0x5bd1);
     const grassL=[],flowL=[],FPAL=[0xffffff,0xffd84a,0xff6f91,0xb38cff,0xff9a3d];
     for(let i=0;i<105;i++){
       const x=ox+rg()*S,z=oz+rg()*S,y=heightAt(x,z),zn=zoneAt(x,z),s=0.7+rg()*0.9,rot=rg()*6.28,pf=rg(),pc=rg();
-      if(y<=W+1.4||y>26||!free(x,z)||zn==="desert"||zn==="crystal"||zn==="volcanic"||zn==="rocky")continue;
+      if(y<=W+1.4||y>26||!free(x,z)||zn==="desert"||zn==="crystal"||zn==="volcanic"||zn==="rocky"||zn==="alpine")continue;
       const col2=new THREE.Color(zn==="forest"?0x8ee070:zn==="taiga"?0x7ac090:zn==="marsh"?0x80d090:0xd8f088).offsetHSL((rg()-0.5)*0.05,0,(rg()-0.5)*0.1);
       grassL.push({x,y,z,s,rot,col:col2});
       if(pf<0.14&&zn!=="forest"&&zn!=="taiga"&&zn!=="marsh")flowL.push({x:x+0.4,y:heightAt(x+0.4,z),z,rot,s:0.8+pc*0.5,col:FPAL[Math.floor(pc*FPAL.length)%FPAL.length]});
@@ -2405,7 +2419,7 @@ class Chunk{
         this.colliders.push({k:"building",buildingType:"guild",name:"Guilde",x:v.guild.x,z:v.guild.z,w:4,d:4,rot:0,doorX:v.guild.x,doorZ:v.guild.z+2,r:3});
       }
     }
-    for(const im of[trunks,oak,lo,hi,birch,fern,logMesh,stumpMesh,rk,snowRockCaps,snowTreeCaps,walls,roofs,doors,windows,steps,lowWalls,lowRoofs,lowWindows]){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;}
+    for(const im of[trunks,oak,lo,hi,birch,palmTrunks,palmFronds,acaciaTrunks,acaciaCanopies,cactusStems,cactusLeft,cactusRight,reedMesh,fern,logMesh,stumpMesh,rk,snowRockCaps,snowTreeCaps,walls,roofs,doors,windows,steps,lowWalls,lowRoofs,lowWindows]){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;}
   }
   dispose(){this.terrain.geometry.dispose();this.parts.forEach(p=>p.dispose());}
 }
@@ -2437,6 +2451,10 @@ class World{
       wellGeo:NAT.well,wellMat:M({color:0xffffff,roughness:0.95,vertexColors:true,side:THREE.DoubleSide}),
       herbGeo:NAT.herb,herbMat:M({color:0xffffff,roughness:0.7,vertexColors:true,side:THREE.DoubleSide,emissive:0x1a4a2a,emissiveIntensity:0.15}),
       bushGeo:new THREE.DodecahedronGeometry(0.48,1),bushMat:M({color:0x4d8139,roughness:0.98,flatShading:true}),
+      palmTrunkGeo:new THREE.CylinderGeometry(0.15,0.23,4.1,7).translate(0,2.05,0),palmTrunkMat:M({color:0x8b6845,roughness:0.96}),palmFrondGeo:new THREE.ConeGeometry(0.13,2.45,4).rotateZ(0.92).translate(0,1.08,0),palmLeafMat:M({color:0x4f8a3c,roughness:0.92,side:THREE.DoubleSide}),
+      acaciaTrunkGeo:new THREE.CylinderGeometry(0.12,0.23,3.3,6).translate(0,1.65,0),acaciaTrunkMat:M({color:0x705038,roughness:0.98}),
+      cactusStemGeo:new THREE.CylinderGeometry(0.15,0.21,1.55,7).translate(0,0.775,0),cactusArmLGeo:new THREE.CylinderGeometry(0.055,0.08,0.78,6).rotateZ(-0.85).translate(-0.23,0.26,0),cactusArmRGeo:new THREE.CylinderGeometry(0.055,0.08,0.78,6).rotateZ(0.85).translate(0.23,0.26,0),cactusMat:M({color:0x438b4d,roughness:0.98}),
+      reedGeo:new THREE.ConeGeometry(0.035,1.25,4).translate(0,0.625,0),reedMat:M({color:0x56834a,roughness:0.98}),
       grassGeo:NAT.grass,grassMat:M({color:0xffffff,roughness:0.9,vertexColors:true,side:THREE.DoubleSide}),
       flowerHeadGeo:NAT.flowerHead,flowerStemGeo:NAT.flowerStem,petalMat:M({color:0xffffff,roughness:0.6,vertexColors:true,side:THREE.DoubleSide}),
       crystalGeo:NAT.crystal,crystalMat:M({color:0xffffff,vertexColors:true,roughness:0.15,metalness:0.25,emissive:0x3050a0,emissiveIntensity:1.1}),
@@ -10913,28 +10931,12 @@ window.addEventListener("load",()=>{
 
   /* ----- Animation bras / arme du joueur ----- */
   function ensureWeaponPivot(player){
-    if(!player || !player.mesh) return null;
-    if(player._rafWeaponPivot) return player._rafWeaponPivot;
-    var pivot = new THREE.Group();
-    pivot.position.set(0.35, 1.15, 0.15);
-    player.mesh.add(pivot);
-    player._rafWeaponPivot = pivot;
-    // Reparent weapon model if any
-    if(player._rafWeaponModel){
-      try{
-        player.mesh.remove(player._rafWeaponModel);
-        pivot.add(player._rafWeaponModel);
-        player._rafWeaponModel.position.set(0.15, -0.2, 0);
-      }catch(_){}
-    }
-    if(player._weaponArm && player._weaponArm !== player._rafWeaponModel){
-      try{
-        player.mesh.remove(player._weaponArm);
-        pivot.add(player._weaponArm);
-        player._weaponArm.position.set(0.15, -0.2, 0);
-      }catch(_){}
-    }
-    return pivot;
+    if(!player||!player.weaponMesh||!player.h||!player.h.aR||!player.h.aR.low)return null;
+    if(player._rafWeaponPivot&&player._rafWeaponPivot.parent)return player._rafWeaponPivot;
+    var weapon=player.weaponMesh,parent=weapon.parent||player.h.aR.low,pivot=new THREE.Group();
+    pivot.name="RAFORI_WEAPON_HAND_PIVOT";pivot.position.copy(weapon.position);pivot.rotation.copy(weapon.rotation);
+    parent.remove(weapon);weapon.position.set(0,0,0);weapon.rotation.set(0,0,0);pivot.add(weapon);parent.add(pivot);
+    player._rafWeaponPivot=pivot;player._rafWeaponBase={position:pivot.position.clone(),rotation:pivot.rotation.clone()};return pivot;
   }
 
   /* ----- Calcul degats ----- */
@@ -11061,10 +11063,10 @@ window.addEventListener("load",()=>{
             if(this.mesh) this.mesh.rotation.z = Math.sin(t * Math.PI) * 0.08 * (c === 1 ? -1 : 1);
           } else {
             // idle / sheathe
-            pivot.rotation.x *= 0.8;
-            pivot.rotation.y *= 0.8;
-            pivot.rotation.z *= 0.8;
-            pivot.position.z += (0.15 - pivot.position.z) * Math.min(1, dt * 8);
+            var baseR=this._rafWeaponBase&&this._rafWeaponBase.rotation;
+            if(baseR){pivot.rotation.x+=(baseR.x-pivot.rotation.x)*Math.min(1,dt*8);pivot.rotation.y+=(baseR.y-pivot.rotation.y)*Math.min(1,dt*8);pivot.rotation.z+=(baseR.z-pivot.rotation.z)*Math.min(1,dt*8);}
+            else{pivot.rotation.x*=0.8;pivot.rotation.y*=0.8;pivot.rotation.z*=0.8;}
+            var baseZ=(this._rafWeaponBase&&this._rafWeaponBase.position.z)||0;pivot.position.z += (baseZ - pivot.position.z) * Math.min(1, dt * 8);
             if(this.mesh) this.mesh.rotation.z *= 0.85;
           }
         }
