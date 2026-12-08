@@ -2342,11 +2342,11 @@ class Chunk{
       placeInst(walls,i,h.x,h.y-1,h.z,h.w,h.hgt+1,h.d,h.rot,h.wall);
       placeInst(roofs,i,h.x,h.y+h.hgt,h.z,h.w*1.15,2.4,h.d*1.15,h.rot,h.roof);
       placeInst(doors,i,h.x+Math.sin(h.rot)*h.d/2,h.y,h.z+Math.cos(h.rot)*h.d/2,1,1.9,0.15,h.rot);
-      {const rx=Math.cos(h.rot),rz=-Math.sin(h.rot),fx=Math.sin(h.rot),fz=Math.cos(h.rot),wy=h.y+1.0;
-       placeInst(windows,i*4,h.x+fx*(h.d/2+0.02)-rx*h.w*0.28,wy,h.z+fz*(h.d/2+0.02)-rz*h.w*0.28,1,1.1,1,h.rot);
-       placeInst(windows,i*4+1,h.x+fx*(h.d/2+0.02)+rx*h.w*0.28,wy,h.z+fz*(h.d/2+0.02)+rz*h.w*0.28,1,1.1,1,h.rot);
-       placeInst(windows,i*4+2,h.x+rx*(h.w/2+0.02),wy,h.z+rz*(h.w/2+0.02),1,1.1,1,h.rot+Math.PI/2);
-       placeInst(windows,i*4+3,h.x-rx*(h.w/2+0.02),wy,h.z-rz*(h.w/2+0.02),1,1.1,1,h.rot-Math.PI/2);}
+      const rx=Math.cos(h.rot),rz=-Math.sin(h.rot),fx=Math.sin(h.rot),fz=Math.cos(h.rot),wy=h.y+1.0;
+      placeInst(windows,i*4,h.x+fx*(h.d/2+0.02)-rx*h.w*0.28,wy,h.z+fz*(h.d/2+0.02)-rz*h.w*0.28,1,1.1,1,h.rot);
+      placeInst(windows,i*4+1,h.x+fx*(h.d/2+0.02)+rx*h.w*0.28,wy,h.z+fz*(h.d/2+0.02)+rz*h.w*0.28,1,1.1,1,h.rot);
+      placeInst(windows,i*4+2,h.x+rx*(h.w/2+0.02),wy,h.z+rz*(h.w/2+0.02),1,1.1,1,h.rot+Math.PI/2);
+      placeInst(windows,i*4+3,h.x-rx*(h.w/2+0.02),wy,h.z-rz*(h.w/2+0.02),1,1.1,1,h.rot-Math.PI/2);
       // Silhouette simplifiée pour les maisons lointaines ; les fenêtres s'allument à la nuit.
       placeInst(lowWalls,i,h.x,h.y-1,h.z,h.w,h.hgt+1,h.d,h.rot,0xc3ad86);
       placeInst(lowRoofs,i,h.x,h.y+h.hgt+0.7,h.z,h.w*0.78,1.55,h.d*0.78,h.rot,0x76513f);
@@ -5666,7 +5666,7 @@ window.addEventListener("error",function(ev){
     World.prototype.animateEnvironment=function(dt){
       oldAnimateEnvironment.call(this,dt);
       if(!this.lightShafts){
-        this.lightShafts=new THREE.Group();
+        this.lightShafts=new THREE.Group();this.lightShafts.visible=false;
         this.lightShaftMaterial=new THREE.MeshBasicMaterial({color:0xffe9c7,transparent:true,opacity:.035,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
         const lowMem=(navigator.deviceMemory&&navigator.deviceMemory<=4)||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
         if(!lowMem)for(let i=0;i<5;i++){
