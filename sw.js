@@ -1,5 +1,5 @@
 /* RAFORI Fantasy — cache léger de la page de jeu */
-const RAFORI_CACHE = "rafori-fantasy-v32-shell-v7";
+const RAFORI_CACHE = "rafori-fantasy-v32-shell-v8";
 const APP_PATH = new URL("./index.html", self.location.href).pathname;
 
 self.addEventListener("install", event => {
