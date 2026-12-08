@@ -14,7 +14,7 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
-<title>RAFORI FANTASY</title>
+<title>RAFORI FANTASY — V22 · L’Île des Trois Terres</title>
 <style>
 :root{--ink:#1d2a2a;--panel:rgba(250,246,232,.96);--accent:#2f7d5b;--hud:#fffbe8;--danger:#d6453a;--gold:#f2c14e;--pro-border:rgba(255,220,150,.28);}
 *{box-sizing:border-box}
@@ -968,7 +968,7 @@ function rawH(x,z){
  const fd=Math.sqrt(((x+360)/1080)**2+((z+1040)/820)**2),fm=smooth(cl((1.18-fd)/0.5,0,1));
  const forest=fm*(5+(fbm(x*0.0048+120,z*0.0048-90)-0.48)*24);
  const vd=Math.hypot(x+1120,z-180),cone=Math.pow(Math.max(0,1-vd/760),1.36)*188;
- const rim=Math.exp(-Math.pow((vd-112)/21,2))*36,bowl=vd<78?-Math.pow(1-vd/78,1.15)*126:0;
+ const rim=Math.exp(-Math.pow((vd-112)/21,2))*36,bowl=vd<108?-(broad+forest+cone-8)*(1-smooth(cl(vd/108,0,1))):0;
  const foothills=Math.max(0,1-vd/1100)*8,land=broad+forest+cone+rim+bowl+foothills,seabed=CONFIG.waterLevel-3.2;
  return seabed+shore*(land-seabed);
 }
@@ -5063,7 +5063,7 @@ rawH=function(x,z){
  const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rad=Math.sqrt((x/2380)**2+(z/2050)**2),shore=smooth(cl((1.045-rad)/.105,0,1));
  const broad=4+(fbm(x*.0018+50,z*.0018-20)-.48)*13+(valueNoise(x*.009,z*.009)-.5)*3.2+(valueNoise(x*.035,z*.035)-.5)*.65;
  const fd=Math.sqrt(((x+360)/1080)**2+((z+1040)/820)**2),fm=smooth(cl((1.18-fd)/.5,0,1)),forest=fm*(5+(fbm(x*.0048+120,z*.0048-90)-.48)*24);
- const vd=Math.hypot(x+1120,z-180),cone=Math.pow(Math.max(0,1-vd/760),1.36)*188,rim=Math.exp(-Math.pow((vd-112)/21,2))*36,bowl=vd<78?-Math.pow(1-vd/78,1.15)*126:0;
+ const vd=Math.hypot(x+1120,z-180),cone=Math.pow(Math.max(0,1-vd/760),1.36)*188,rim=Math.exp(-Math.pow((vd-112)/21,2))*36,bowl=vd<108?-(broad+forest+cone-8)*(1-smooth(cl(vd/108,0,1))):0;
  const foothills=Math.max(0,1-vd/1100)*8;return seabed+shore*(broad+forest+cone+rim+bowl+foothills-seabed);
 };
 zoneAt=function(x,z){
@@ -5148,7 +5148,7 @@ function buildWorldLandmarks(game){
  if(game._rafV22Landmarks)return;
  const scene=game.scene,vx=-1120,vz=180,cy=heightAt(vx,vz),basalt=M(0x454744),moss=M(0x4c7949),bark=M(0x4c3c2e);
  const rim=put(scene,new THREE.TorusGeometry(112,8,12,64),basalt,vx,cy+80,vz,Math.PI/2);
- const lava=put(scene,new THREE.CircleGeometry(58,48),lavaMat,vx,cy+1.3,vz,-Math.PI/2);
+ const lava=put(scene,new THREE.CircleGeometry(34,48),lavaMat,vx,cy+1.3,vz,-Math.PI/2);
  const glow=new THREE.PointLight(0xff5924,5,185,2);glow.position.set(vx,cy+9,vz);scene.add(glow);
  const smokeMaterial=new THREE.MeshStandardMaterial({color:0x646867,transparent:true,opacity:.23,roughness:1,depthWrite:false}),smoke=[];
  for(let i=0;i<16;i++){const p=put(scene,new THREE.SphereGeometry(8+(i%4)*1.8,9,7),smokeMaterial,vx+(Math.random()-.5)*30,cy+18+i*8,vz+(Math.random()-.5)*30);p.userData={base:p.position.y,phase:Math.random()*6.28,drift:(Math.random()-.5)*1.7};smoke.push(p);}
