@@ -4076,6 +4076,42 @@ class MountableHorse{
   dispose(){if(this.hpBar&&this.hpBar.parentNode)this.hpBar.parentNode.removeChild(this.hpBar);this.hpBar=null;this.hpBarEl=null;}
 }
 
+/* RAF_EARLY_NULL_ATTRIBUTE_GUARD
+   Three.js r128 appelle WebGLAttributes.get(attribute) sans garde si une
+   propriété d'attribut existe mais vaut null. Nettoyer juste avant chaque
+   rendu, avant WebGLBindingStates.setupVertexAttributes().
+*/
+(function(){
+ const T=window.THREE;
+ if(!T||!T.WebGLRenderer||T.WebGLRenderer.prototype.__rafEarlyNullGuard)return;
+ const original=T.WebGLRenderer.prototype.render;
+ T.WebGLRenderer.prototype.render=function(scene,camera){
+  if(scene&&typeof scene.traverse==="function"){
+   scene.traverse(function(o){
+    const g=o&&o.geometry;
+    if(!g)return;
+    const attrs=g.attributes;
+    if(attrs&&typeof attrs==="object"){
+     for(const key of Object.keys(attrs)){
+      const a=attrs[key];
+      if(a==null){try{g.deleteAttribute(key)}catch(e){try{delete attrs[key]}catch(_){}}}
+     }
+    }
+    if(g.morphAttributes&&typeof g.morphAttributes==="object"){
+     for(const key of Object.keys(g.morphAttributes)){
+      const list=g.morphAttributes[key];
+      if(Array.isArray(list)){
+       const clean=list.filter(a=>a!=null);
+       if(clean.length!==list.length)g.morphAttributes[key]=clean;
+      }
+     }
+    }
+   });
+  }
+  return original.call(this,scene,camera);
+ };
+ T.WebGLRenderer.prototype.__rafEarlyNullGuard=true;
+})();
 class Game{
   constructor(){
     const mobileDevice=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
