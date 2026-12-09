@@ -4088,6 +4088,14 @@ class MountableHorse{
  T.WebGLRenderer.prototype.render=function(scene,camera){
   if(scene&&typeof scene.traverse==="function"){
    scene.traverse(function(o){
+    // Three.js r128 peut aussi appeler WebGLAttributes.get(null)
+    // pour instanceMatrix / instanceColor, même si geometry.attributes est propre.
+    if(o && o.isInstancedMesh){
+     if(o.instanceMatrix==null){
+      try{o.instanceMatrix=new T.InstancedBufferAttribute(new Float32Array(16),16);}catch(e){}
+     }
+     if(o.instanceColor===null)o.instanceColor=undefined;
+    }
     const g=o&&o.geometry;
     if(!g)return;
     const attrs=g.attributes;
