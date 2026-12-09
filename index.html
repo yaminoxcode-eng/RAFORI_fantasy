@@ -16760,7 +16760,7 @@ function ensureUI(){
  $("rqSize").onclick=()=>{tracker.classList.toggle("compact");tracker.classList.remove("collapsed");};
 }
 function activeMain(r){
- const order=["q_first_blood","q_gather_wood","q_craft_sword","q_prologue_analysis","q_prologue_guardian","q_four_peoples","q_world_tree"];
+ const order=["q_first_blood","q_gather_wood","q_prologue_analysis","q_prologue_guardian","q_four_peoples","q_world_tree"];
  for(const id of order){const q=(r.quests||[]).find(x=>x.id===id);if(q&&!q.done)return q;}
  return (r.quests||[]).find(q=>q.campaign&&!q.done)||null;
 }
@@ -19262,7 +19262,7 @@ let tries=0;const timer=setInterval(()=>{const g=window.__game;if(g&&install(g))
   }
   if(typeof RPG!=="undefined"&&RPG.prototype){
     RPG.prototype.updateSealHud=function(){};
-    RPG.prototype.rafEnsureStoryQuests=function(){this.quests=(this.quests||[]).filter(q=>["q_first_blood","q_gather_wood","q_craft_sword","q_dungeon"].includes(q.id)||!!q.dynamic);return false;};
+    RPG.prototype.rafEnsureStoryQuests=function(){this.quests=(this.quests||[]).filter(q=>["q_first_blood","q_gather_wood","q_dungeon"].includes(q.id)||!!q.dynamic);return false;};
     RPG.prototype.generateQuest=function(){const lvl=this.level||1;const pool=[{title:"Chasse sauvage",desc:"Vaincre 6 créatures",type:"kill",target:6,reward:{xp:30+lvl*8,gold:20+lvl*4}},{title:"Récolte de ressources",desc:"Récolter 12 ressources",type:"gather",target:12,reward:{xp:25+lvl*7,gold:18+lvl*4}},{title:"Artisanat",desc:"Fabriquer 2 objets",type:"craft",target:2,reward:{xp:35+lvl*8,gold:25+lvl*5}},{title:"Exploration",desc:"Découvrir un donjon",type:"dungeon",target:1,reward:{xp:45+lvl*9,gold:30+lvl*5}}];const q=pool[Math.floor(Math.random()*pool.length)];return{...q,id:"wild_"+Date.now().toString(36)+"_"+Math.floor(Math.random()*9999),progress:0,done:false,dynamic:true};};
   }
   if(window.RAFORI_ECOLOGY){window.RAFORI_ECOLOGY.updateResidents=function(g){if(g){g.npcs=[];g.cityGuards=[];}};window.RAFORI_ECOLOGY.updatePopulation=function(dt,g){if(g){g.npcs=[];g.cityGuards=[];}};}
@@ -19270,7 +19270,7 @@ let tries=0;const timer=setInterval(()=>{const g=window.__game;if(g&&install(g))
     const oldLoad=RPG.prototype.load;
     if(oldLoad&&!RPG.prototype._rafLoreLoadWrapped){
       RPG.prototype._rafLoreLoadWrapped=true;
-      RPG.prototype.load=function(){const out=oldLoad.apply(this,arguments);this.quests=(this.quests||[]).filter(q=>["q_first_blood","q_gather_wood","q_craft_sword","q_dungeon"].includes(q.id)||!!q.dynamic);this.seals=[];this.dragonAncestralDefeated=false;return out;};
+      RPG.prototype.load=function(){const out=oldLoad.apply(this,arguments);this.quests=(this.quests||[]).filter(q=>["q_first_blood","q_gather_wood","q_dungeon"].includes(q.id)||!!q.dynamic);this.seals=[];this.dragonAncestralDefeated=false;return out;};
     }
   }
   window.RAFORI_WORLD_RESET={version:"32.9.0",civilizationsRemoved:true,npcsRemoved:true,towersRemoved:true,oldCampaignRemoved:true,territories:["humain","elfe","nain","semi"]};
