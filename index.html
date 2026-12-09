@@ -685,7 +685,7 @@ body:has(#afSplash:not(.is-gone)) #studioIntro{visibility:hidden!important;point
  .raf-race-footer .pro-secondary,.raf-race-footer .pro-primary{font-size:11px!important;padding:10px 12px!important}
 }
 </style>
-</head>
+<style id="raf-hide-craft-tab">#mTabs [data-tab="craft"]{display:none!important}</style></head>
 <body class="intro-active">
 <canvas id="gameCanvas"></canvas>
 <div id="screenFx" class="ui-layer"><div class="flash red" id="fxRed"></div><div class="flash white" id="fxWhite"></div></div>
@@ -1036,7 +1036,7 @@ body:has(#afSplash:not(.is-gone)) #studioIntro{visibility:hidden!important;point
     </header>
     <nav id="mTabs">
       <button class="mTab on" data-tab="stats">📊 Stats</button>
-      <button class="mTab" data-tab="bag">🎒 Sac</button><button class="mTab" data-tab="craft">⚒️ Artisanat</button>
+      <button class="mTab" data-tab="bag">🎒 Sac</button>
       
       <button class="mTab" data-tab="world">🌍 Monde</button>
       <button class="mTab" data-tab="quests">📜 Quêtes</button><button class="mTab" data-tab="bestiary">📖 Bestiaire</button>
@@ -17253,7 +17253,178 @@ let tries=0;const timer=setInterval(()=>{const g=window.__game;if(g&&install(g))
 </script>
 
 
-<script src="./rafori-expansion-edene.js"></script>
+
+<script id="raf-edene-v2">
+/* RAFORI EDENE STORY — additive patch, V32.9.1 */
+(function(){
+"use strict";
+if(window.__RAFORI_EDENE_V2__)return;window.__RAFORI_EDENE_V2__=true;
+const KINGDOMS=[
+{id:"durnharg",name:"Durnharg",people:"Nains",emblem:"⚒️",color:0x78818e},
+{id:"vaeloria",name:"Vaeloria",people:"Elfes",emblem:"🌿",color:0x4f9a69},
+{id:"alderane",name:"Aldérane",people:"Humains",emblem:"☀️",color:0xd5ae58},
+{id:"tharok",name:"Tharok",people:"Semi-humains",emblem:"🐺",color:0x9a6548},
+{id:"elyndor",name:"Elyndor",people:"Peuples mêlés",emblem:"🔮",color:0x8174b5},
+{id:"drakarys",name:"Drakarys",people:"Dragons",emblem:"🐉",color:0xb95742}
+];
+window.RAFORI_KINGDOMS=KINGDOMS;
+window.RAFORI_NEW_VEGETATION=["Saule-lanterne","Arbre aux feuilles d'argent","Cèdre rouge","Épine-de-lune","Fougère géante","Fleur des brumes","Champignon-lanterne","Roseau cristallin","Arbre tortueux","Herbe étoilée"];
+window.RAFORI_MAGICAL_CREATURES=["Luciole géante","Renard spectral","Cerf lunaire","Jeune griffon","Serpent de cristal"];
+function install(g){
+ if(!g||!g.scene||!g.player||!g.renderer||!window.THREE)return false;
+ const T=THREE;
+ // Réparation ciblée des attributs de géométrie Three.js avant chaque rendu.
+ if(!g.renderer.__rafGeometryGuard){
+  const original=g.renderer.render.bind(g.renderer);
+  g.renderer.render=function(scene,camera){
+   scene.traverse(o=>{
+    if(!o||!(o.isMesh||o.isLine||o.isPoints||o.isLineSegments||o.isLineLoop)||!o.geometry)return;
+    const geo=o.geometry,attrs=geo.attributes;
+    if(!attrs||typeof attrs!=="object"){o.visible=false;return;}
+    for(const key of Object.keys(attrs)){
+     const a=attrs[key];
+     const bad=!a||typeof a!=="object"||(a.isInterleavedBufferAttribute&&(!a.data||!a.data.array||!Number.isFinite(a.data.count)))||(a.isBufferAttribute&&(!a.array||!Number.isFinite(a.count)));
+     if(bad){try{geo.deleteAttribute(key)}catch(_){delete attrs[key]}}
+    }
+    const p=geo.attributes.position;
+    if(!p||!p.array||!Number.isFinite(p.count)||typeof p.getX!=="function"){o.visible=false;return;}
+    const mats=Array.isArray(o.material)?o.material:[o.material];
+    if(mats.some(m=>m&&m.vertexColors)&&(!geo.attributes.color||geo.attributes.color.count!==p.count)){
+     geo.setAttribute("color",new T.BufferAttribute(new Float32Array(p.count*3).fill(1),3));
+    }
+    if(mats.some(m=>m&&m.map)&&(!geo.attributes.uv||geo.attributes.uv.count!==p.count))geo.setAttribute("uv",new T.BufferAttribute(new Float32Array(p.count*2),2));
+    if(mats.some(m=>m&&(m.isMeshStandardMaterial||m.isMeshPhongMaterial||m.isMeshLambertMaterial))&&(!geo.attributes.normal||geo.attributes.normal.count!==p.count)){
+     try{geo.computeVertexNormals()}catch(_){o.visible=false}
+    }
+    if(geo.index&&(!geo.index.array||typeof geo.index.getX!=="function"))geo.setIndex(null);
+   });
+   return original(scene,camera);
+  };
+  g.renderer.__rafGeometryGuard=true;
+ }
+ if(g.__rafEdeneWorldBuilt)return true;
+ g.__rafEdeneWorldBuilt=true;
+ const waterY=(typeof CONFIG!=="undefined"?CONFIG.waterLevel:-3);
+ const island={x:1600,z:-1600};
+ const humanPort={x:-650,z:-650};
+ const elder={x:-590,z:-650};
+ const group=new T.Group();group.name="RAFORI_EDENE_ISLAND";group.position.set(island.x,waterY,island.z);
+ const mat=(color,roughness=.9)=>new T.MeshStandardMaterial({color,roughness,flatShading:true});
+ const sand=mat(0xd8c18c),grass=mat(0x527b45),wood=mat(0x765034),stone=mat(0x777c78),roof=mat(0x704632),leaf=mat(0x416f3b);
+ function mesh(parent,geo,m,x,y,z){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
+ // Île indépendante, relief visible au-dessus de l'eau.
+ mesh(group,new T.CylinderGeometry(82,96,7,48),sand,0,1.5,0);
+ mesh(group,new T.CylinderGeometry(69,78,9,40),grass,0,7,0);
+ // Plage, forêt dense avec troncs et feuillages attachés.
+ const trees=[[-42,-25],[-27,24],[-10,-37],[13,30],[36,-22],[45,7],[-46,4],[4,45],[28,42],[-16,9],[18,-5],[-3,18]];
+ trees.forEach((p,i)=>{
+  const h=5.5+(i%4)*.7;
+  mesh(group,new T.CylinderGeometry(.55,.85,h,7),wood,p[0],11+h/2,p[1]);
+  mesh(group,new T.ConeGeometry(5.2+(i%3),9+(i%4),7),leaf,p[0],15+h,p[1]);
+  if(i%3===0)mesh(group,new T.SphereGeometry(1.7,7,6),mat(0x9b78c7),p[0]+1,19+h,p[1]);
+ });
+ // Village forestier de départ, au centre de l'île.
+ const houses=[[-13,-7],[12,-12],[-12,13],[15,11]];
+ houses.forEach((p,i)=>{
+  mesh(group,new T.BoxGeometry(10,6,8),stone,p[0],13,p[1]);
+  mesh(group,new T.ConeGeometry(7,4.5,4),roof,p[0],18.2,p[1]);
+  mesh(group,new T.BoxGeometry(1.5,3,.25),wood,p[0],11.5,p[1]+4.1);
+ });
+ // Place et panneau du village.
+ mesh(group,new T.CylinderGeometry(8,8,.35,12),sand,0,11.7,0);
+ mesh(group,new T.CylinderGeometry(.35,.5,4,7),wood,-2,14,6);
+ mesh(group,new T.BoxGeometry(5,2.1,.35),wood,-2,16,6);
+ // Sentier qui sort du village et traverse la forêt vers le port au sud-est.
+ mesh(group,new T.BoxGeometry(5,.25,50),sand,15,12,39);
+ mesh(group,new T.BoxGeometry(7,.25,18),sand,15,12,68);
+ // Quai et capitainerie d'EDENE.
+ mesh(group,new T.BoxGeometry(18,1.1,30),wood,15,11.8,87);
+ for(let z=75;z<=98;z+=11)for(const x of [8,22])mesh(group,new T.CylinderGeometry(.55,.7,5,6),wood,x,9.5,z);
+ mesh(group,new T.BoxGeometry(13,8,11),stone,-7,15,77);
+ mesh(group,new T.ConeGeometry(10,4,4),roof,-7,21,77);
+ // Bateau de transport.
+ const boat=new T.Group();boat.name="Bateau du navigateur";boat.position.set(15,12,107);group.add(boat);
+ mesh(boat,new T.BoxGeometry(12,1.8,23),wood,0,0,0);
+ mesh(boat,new T.CylinderGeometry(.25,.25,12,6),wood,0,7,-2);
+ mesh(boat,new T.BoxGeometry(.3,7,6),mat(0xe8dfc7),0,11,-2);
+ g.scene.add(group);
+ // Port d'arrivée dans le territoire humain, proche de la ville à visiter.
+ const hp=new T.Group();hp.name="RAFORI_PORT_ALDERANE";hp.position.set(humanPort.x,waterY,humanPort.z);
+ mesh(hp,new T.BoxGeometry(24,1,38),wood,0,1,24);
+ for(let z=8;z<=40;z+=16)for(const x of [-9,9])mesh(hp,new T.CylinderGeometry(.6,.8,5,6),wood,x,-1,z);
+ mesh(hp,new T.BoxGeometry(15,8,12),stone,19,5,9);mesh(hp,new T.ConeGeometry(11,4,4),roof,19,11,9);
+ g.scene.add(hp);
+ const stateKey="rafori_main_story_v2";
+ let story={stage:"village",paid:false,arrived:false,elderMet:false};
+ try{story=Object.assign(story,JSON.parse(localStorage.getItem(stateKey)||"{}"))}catch(_){}
+ const save=()=>{try{localStorage.setItem(stateKey,JSON.stringify(story))}catch(_){}};
+ // Tous les nouveaux personnages commencent au village d'EDENE, pas dans la forêt ni dans un autre royaume.
+ const player=g.player;
+ if(story.stage==="village"||story.stage==="forest"||story.stage==="port"){
+  player.position.set(island.x-4,waterY+17,island.z-4);
+  if(player.vel&&player.vel.set)player.vel.set(0,0,0);
+ }
+ g.cam.yaw=Math.PI;
+ const panel=document.createElement("div");panel.id="rafEdenePanel";
+ panel.style.cssText="position:fixed;z-index:15000;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(450px,92vw);padding:16px;border:1px solid #d5aa54;border-radius:14px;background:linear-gradient(145deg,#172832f7,#09131df7);color:#fff1d2;font:14px system-ui;display:none;box-shadow:0 12px 40px #000b";
+ panel.innerHTML='<b id="rafEdeneTitle" style="display:block;color:#edcf87;font-size:18px;margin-bottom:8px"></b><div id="rafEdeneText" style="line-height:1.5;margin-bottom:12px"></div><button id="rafEdeneAction" style="width:100%;padding:11px;border:1px solid #d5aa54;border-radius:9px;background:#8b652f;color:#fff4d8;font-weight:800"></button><button id="rafEdeneClose" style="width:100%;padding:8px;border:0;background:transparent;color:#c9c2b2">Fermer</button>';
+ document.body.appendChild(panel);
+ const title=panel.querySelector("#rafEdeneTitle"),body=panel.querySelector("#rafEdeneText"),action=panel.querySelector("#rafEdeneAction");
+ const open=(t,b,a,fn)=>{title.textContent=t;body.textContent=b;action.textContent=a;action.onclick=fn;panel.style.display="block";g.menuOpen=true;};
+ const close=()=>{panel.style.display="none";g.menuOpen=false;};
+ panel.querySelector("#rafEdeneClose").onclick=close;
+ const village={x:island.x-4,z:island.z-4};
+ const forestExit={x:island.x+15,z:island.z+68};
+ const navigator={x:island.x+15,z:island.z+87};
+ const humanLanding={x:humanPort.x,z:humanPort.z+38};
+ const oldAdventurer={x:elder.x,z:elder.z};
+ function payAndSail(){
+  if(!g.rpg||g.rpg.gold<10){open("Le navigateur","La traversée coûte 10 pièces d’or. Reviens lorsque tu auras les 10 pièces nécessaires.","Compris",close);return;}
+  if(story.paid){open("Le navigateur","Tu as déjà payé la traversée. Embarque, nous partons pour Aldérane.","Embarquer",sail);return;}
+  g.rpg.gold-=10;story.paid=true;story.stage="paid";save();if(g.rpg.refresh)g.rpg.refresh();if(g.rpg.save)g.rpg.save(true);
+  open("Le navigateur","Dix pièces d’or reçues. Monte à bord : je te conduis au port du royaume des humains.","Embarquer",sail);
+ }
+ function sail(){
+  close();story.stage="sailing";save();
+  const start=performance.now(),duration=4200;
+  function move(now){const p=Math.min(1,(now-start)/duration);boat.position.x=Math.sin(p*Math.PI)*8;boat.position.z=107-p*260;boat.position.y=12+Math.sin(p*Math.PI)*1.3;
+   if(p<1)requestAnimationFrame(move);else{
+    story.arrived=true;story.stage="human_port";save();
+    player.position.set(humanLanding.x,waterY+3,humanLanding.z);
+    if(player.vel&&player.vel.set)player.vel.set(0,0,0);
+    g.cam.yaw=Math.PI;
+    open("Port d’Aldérane","Le navigateur t’a déposé au port du royaume humain. L’ancien aventurier se trouve dans la ville, suis le chemin indiqué.","Continuer",()=>{
+     close();g.waypoint={x:oldAdventurer.x,y:heightAt(oldAdventurer.x,oldAdventurer.z),z:oldAdventurer.z};story.stage="find_elder";save();
+     if(g.rpg&&g.rpg.toast)g.rpg.toast("Nouvel objectif : retrouver l’ancien aventurier dans la ville humaine.");
+    });
+   }
+  }requestAnimationFrame(move);
+ }
+ function interact(e){
+  if(e.code!=="KeyF"||!g.started||g.menuOpen||panel.style.display==="block")return;
+  const p=player.position,d=(q)=>Math.hypot(p.x-q.x,p.z-q.z);
+  if(d(village)<17&&story.stage==="village"){
+   e.preventDefault();e.stopImmediatePropagation();
+   open("Le guide du village","Tu viens de commencer ton aventure. Quitte le village par le sentier qui traverse la forêt. En sortant des arbres, tu trouveras le port d’EDENE. Le navigateur pourra ensuite te conduire au royaume des humains.","J’ai compris",()=>{story.stage="forest";save();close();});
+  }else if(d(forestExit)<17&&story.stage==="forest"){
+   e.preventDefault();e.stopImmediatePropagation();story.stage="port";save();
+   open("Sortie de la forêt","La forêt s’ouvre devant toi. Le port d’EDENE est juste en contrebas. Le navigateur attend les voyageurs.","Aller au navigateur",close);
+  }else if(d(navigator)<21&&(story.stage==="port"||story.stage==="paid")){
+   e.preventDefault();e.stopImmediatePropagation();open("Le navigateur d’EDENE","Je fais la traversée jusqu’au port d’Aldérane pour 10 pièces d’or. Là-bas, tu pourras rejoindre la ville et rencontrer l’ancien aventurier.","Payer 10 pièces d’or",payAndSail);
+  }else if(d(oldAdventurer)<18&&story.stage==="find_elder"){
+   e.preventDefault();e.stopImmediatePropagation();story.elderMet=true;story.stage="elder_met";save();
+   open("L’ancien aventurier","Te voilà enfin. Ton voyage commence ici. Je vais te raconter l’histoire des six royaumes et ce qui menace leurs frontières…","Poursuivre",()=>{close();if(g.rpg&&g.rpg.toast)g.rpg.toast("Première étape du scénario accomplie.");if(g.rpg&&g.rpg.save)g.rpg.save(true);});
+  }
+ }
+ window.addEventListener("keydown",interact,true);
+ // Petit indicateur de progression, sans imposer une autre tâche dans le menu U.
+ if(g.rpg&&g.rpg.toast)setTimeout(()=>g.rpg.toast("Départ : parle au guide du village, puis suis le sentier à travers la forêt."),1800);
+ console.info("[RAFORI] Île d’EDENE et scénario de départ installés.");
+ return true;
+}
+let tries=0;const timer=setInterval(()=>{const g=window.__game;if(g&&install(g))clearInterval(timer);if(++tries>100)clearInterval(timer)},250);
+})();
+</script>
 </body>
 </html><script>
 /* ============================================================
