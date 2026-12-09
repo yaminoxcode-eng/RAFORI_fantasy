@@ -14305,7 +14305,7 @@ body.intro-active #rafMobileActions,body.intro-active #rafMobileTopBtns,body.int
     document.body.append(box,top);
 
     /* ---------- Hub : regroupe tous les menus ---------- */
-    var TILES=[["stats","📊","Stats"],["bag","🎒","Sac"],["craft","⚒️","Artisanat"],["world","🌍","Monde"],["quests","📜","Quêtes"],["spells","🔮","Sorts"],
+    var TILES=[["stats","📊","Stats"],["bag","🎒","Sac"],["world","🌍","Monde"],["quests","📜","Quêtes"],["spells","🔮","Sorts"],
                ["skills","🧠","Compét."],["shop","🛍️","Boutique"],["map","🗺️","Carte"],["goals","🎯","Objectifs"],["options","⚙️","Options"],["save","💾","Sauver"]];
     var hub=document.createElement("div"); hub.id="rafHub";
     hub.innerHTML='<div class="card"><header><b>Menu</b><button type="button" class="x" aria-label="Fermer">✕</button></header>'+
@@ -17347,6 +17347,20 @@ function install(g){
  mesh(boat,new T.BoxGeometry(12,1.8,23),wood,0,0,0);
  mesh(boat,new T.CylinderGeometry(.25,.25,12,6),wood,0,7,-2);
  mesh(boat,new T.BoxGeometry(.3,7,6),mat(0xe8dfc7),0,11,-2);
+ // Deux personnages visibles : guide du village et navigateur au quai.
+ function makeNpc(parent,x,y,z,shirt,hat){
+  const n=new T.Group();n.position.set(x,y,z);
+  mesh(n,new T.CylinderGeometry(.42,.55,1.35,7),mat(shirt),0,1.05,0);
+  mesh(n,new T.SphereGeometry(.38,10,8),mat(0xc99570),0,2.0,0);
+  mesh(n,new T.ConeGeometry(.46,.45,7),mat(hat),0,2.42,0);
+  for(const side of [-1,1]){
+   const arm=mesh(n,new T.CylinderGeometry(.13,.16,.9,6),mat(0xc99570),side*.56,1.18,0);arm.rotation.z=side*.18;
+   mesh(n,new T.CylinderGeometry(.17,.19,.72,6),mat(0x3c3028),side*.2,.36,0);
+  }
+  parent.add(n);return n;
+ }
+ makeNpc(group,-4,11.8,-1,0x4e7892,0xb18a43).name="Guide du village d’EDENE";
+ makeNpc(group,15,8.8,84,0x345d72,0xc9a64a).name="Navigateur d’EDENE";
  g.scene.add(group);
  // Port d'arrivée dans le territoire humain, proche de la ville à visiter.
  const hp=new T.Group();hp.name="RAFORI_PORT_ALDERANE";hp.position.set(humanPort.x,waterY,humanPort.z);
@@ -17361,7 +17375,7 @@ function install(g){
  // Tous les nouveaux personnages commencent au village d'EDENE, pas dans la forêt ni dans un autre royaume.
  const player=g.player;
  if(story.stage==="village"||story.stage==="forest"||story.stage==="port"){
-  player.position.set(island.x-4,waterY+17,island.z-4);
+  player.position.set(island.x-4,waterY+12.5,island.z-4);
   if(player.vel&&player.vel.set)player.vel.set(0,0,0);
  }
  g.cam.yaw=Math.PI;
