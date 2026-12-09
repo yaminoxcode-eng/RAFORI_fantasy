@@ -17270,6 +17270,26 @@ const KINGDOMS=[
 window.RAFORI_KINGDOMS=KINGDOMS;
 window.RAFORI_NEW_VEGETATION=["Saule-lanterne","Arbre aux feuilles d'argent","Cèdre rouge","Épine-de-lune","Fougère géante","Fleur des brumes","Champignon-lanterne","Roseau cristallin","Arbre tortueux","Herbe étoilée"];
 window.RAFORI_MAGICAL_CREATURES=["Luciole géante","Renard spectral","Cerf lunaire","Jeune griffon","Serpent de cristal"];
+// Installer le garde-fou avant la création de Game, donc avant le tout premier rendu.
+(function(){
+ const T=window.THREE;if(!T||!T.WebGLRenderer||T.WebGLRenderer.prototype.__rafGeometryGuard)return;
+ const original=T.WebGLRenderer.prototype.render;
+ T.WebGLRenderer.prototype.render=function(scene,camera){
+  if(scene&&scene.traverse)scene.traverse(o=>{
+   if(!o||!(o.isMesh||o.isLine||o.isPoints||o.isLineSegments||o.isLineLoop)||!o.geometry)return;
+   const geo=o.geometry,attrs=geo.attributes;if(!attrs||typeof attrs!=="object"){o.visible=false;return;}
+   for(const key of Object.keys(attrs)){const a=attrs[key];const bad=!a||typeof a!=="object"||(a.isInterleavedBufferAttribute&&(!a.data||!a.data.array||!Number.isFinite(a.data.count)))||(a.isBufferAttribute&&(!a.array||!Number.isFinite(a.count)));if(bad){try{geo.deleteAttribute(key)}catch(_){delete attrs[key]}}}
+   const p=geo.attributes.position;if(!p||!p.array||!Number.isFinite(p.count)||typeof p.getX!=="function"){o.visible=false;return;}
+   const mats=Array.isArray(o.material)?o.material:[o.material];
+   if(mats.some(m=>m&&m.vertexColors)&&(!geo.attributes.color||geo.attributes.color.count!==p.count))geo.setAttribute("color",new T.BufferAttribute(new Float32Array(p.count*3).fill(1),3));
+   if(mats.some(m=>m&&m.map)&&(!geo.attributes.uv||geo.attributes.uv.count!==p.count))geo.setAttribute("uv",new T.BufferAttribute(new Float32Array(p.count*2),2));
+   if(mats.some(m=>m&&(m.isMeshStandardMaterial||m.isMeshPhongMaterial||m.isMeshLambertMaterial))&&(!geo.attributes.normal||geo.attributes.normal.count!==p.count)){try{geo.computeVertexNormals()}catch(_){o.visible=false}}
+   if(geo.index&&(!geo.index.array||typeof geo.index.getX!=="function"))geo.setIndex(null);
+  });
+  return original.call(this,scene,camera);
+ };
+ T.WebGLRenderer.prototype.__rafGeometryGuard=true;
+})();
 function install(g){
  if(!g||!g.scene||!g.player||!g.renderer||!window.THREE)return false;
  const T=THREE;
