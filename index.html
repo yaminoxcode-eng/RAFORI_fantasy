@@ -2916,7 +2916,7 @@ class RPG{
     this.quests=[
       {id:"q_first_blood",title:"Premier combat",desc:"Vaincre 5 créatures hostiles",type:"kill",target:5,progress:0,reward:{xp:30,gold:20},done:false},
       {id:"q_gather_wood",title:"Récolte",desc:"Récolter 10 unités de bois",type:"gather",target:10,progress:0,reward:{xp:20,gold:15},done:false},
-      {id:"q_craft_sword",title:"Premier équipement",desc:"Fabriquer une épée en bois",type:"craft",target:1,progress:0,reward:{xp:25,gold:25},done:false},
+      
       {id:"q_dungeon",title:"Exploration",desc:"Terminer un donjon",type:"dungeon",target:1,progress:0,reward:{xp:100,gold:80},done:false}
     ];
     this.quests.push(this.generateQuest(),this.generateQuest());
@@ -2927,7 +2927,7 @@ class RPG{
       {title:"Chasse aux gobelins",desc:"Vaincre 8 ennemis",type:"kill",target:8,reward:{xp:20+lvl*8,gold:15+lvl*5}},
       {title:"Récolte de bois",desc:"Récolter 15 bois",type:"gather",target:15,reward:{xp:25+lvl*6,gold:20+lvl*5}},
       {title:"Herboriste",desc:"Cueillir 10 herbes",type:"gather",target:10,reward:{xp:20+lvl*7,gold:18+lvl*4}},
-      {title:"Artisan",desc:"Fabriquer 3 objets",type:"craft",target:3,reward:{xp:35+lvl*9,gold:30+lvl*6}},
+      
       {title:"Exploration",desc:"Terminer un donjon",type:"dungeon",target:1,reward:{xp:80+lvl*15,gold:60+lvl*10}},
       {title:"Entraînement",desc:"Lancer 15 sorts",type:"spell",target:15,reward:{xp:40+lvl*10,gold:25+lvl*6}},
       {title:"Bûcheron confirmé",desc:"Récolter 30 bois",type:"gather",target:30,reward:{xp:60+lvl*12,gold:50+lvl*8}},
